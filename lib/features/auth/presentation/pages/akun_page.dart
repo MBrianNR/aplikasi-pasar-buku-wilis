@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'dart:io';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../buku/presentation/pages/toko_saya_page.dart';
+import 'edit_akun_page.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../../../main_shell/presentation/pages/main_shell.dart';
 
@@ -75,19 +77,21 @@ class AkunPage extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(24, 12, 20, 18),
                   child: Row(children: [
                     ClipOval(
-                      child: Image.asset(
-                        'assets/images/avatar_default.jpg',
-                        width: 64,
-                        height: 64,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          width: 64,
-                          height: 64,
-                          color: AppColors.sky100,
-                          alignment: Alignment.center,
-                          child: const Icon(Icons.person, color: Colors.white, size: 40),
-                        ),
-                      ),
+                      child: authVm.fotoProfilPath == null
+                          ? Image.asset(
+                              'assets/images/avatar_default.jpg',
+                              width: 64,
+                              height: 64,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                width: 64,
+                                height: 64,
+                                color: AppColors.sky100,
+                                alignment: Alignment.center,
+                                child: const Icon(Icons.person, color: Colors.white, size: 40),
+                              ),
+                            )
+                          : Image.file(File(authVm.fotoProfilPath!), width: 64, height: 64, fit: BoxFit.cover),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -110,7 +114,14 @@ class AkunPage extends StatelessWidget {
                   ]),
                 ),
                 _menuItem(context, ikon: Icons.favorite_border, judul: 'Wishlist'),
-                _menuItem(context, ikon: Icons.person_outline, judul: 'Akun'),
+                _menuItem(
+                  context,
+                  ikon: Icons.person_outline,
+                  judul: 'Akun',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => EditAkunPage(authVm: authVm)),
+                  ),
+                ),
                 _menuItem(context, ikon: Icons.star_border, judul: 'Ulasan Produk'),
                 _pemisah(),
                 _menuItem(context, ikon: Icons.chat_bubble_outline, judul: 'Live Chat'),

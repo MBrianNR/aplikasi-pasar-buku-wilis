@@ -608,92 +608,86 @@ class _BerandaPageState extends State<BerandaPage> {
         ),
       );
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final b in data)
-          Padding(
-              padding: const EdgeInsets.only(right: 12), child: _kartuBuku(b)),
-      ]),
+    final lebarKartu = (MediaQuery.sizeOf(context).width - 50) / 2;
+    return SizedBox(
+      height: 278,
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (var i = 0; i < data.length; i++) ...[
+              if (i > 0) const SizedBox(width: 12),
+              SizedBox(width: lebarKartu, child: _kartuBuku(data[i])),
+            ],
+          ]),
+        ),
+      ),
     );
   }
 
   Widget _kartuBuku(BukuTemuan b) => GestureDetector(
         onTap: () => _bukaDetailBuku(b),
-        child: Container(
-          width: 162,
-          decoration: BoxDecoration(
-            color: Colors.white,
+        child: Material(
+          color: AppColors.sky50,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.sky200),
+            side: const BorderSide(color: AppColors.sky200),
           ),
           clipBehavior: Clip.antiAlias,
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(
-              width: 162,
-              height: 214,
-              child: BukuCover(
-                source: b.gambarUrl ?? b.gambar,
-                fallbackAsset: b.gambar,
+              width: double.infinity,
+              height: 165,
+              child: ColoredBox(
+                color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: 3 / 4,
+                      child: BukuCover(
+                        source: b.gambarUrl ?? b.gambar,
+                        fallbackAsset: b.gambar,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(b.info,
-                        style: sans(10.5,
-                            weight: FontWeight.w600, color: AppColors.primary)),
-                    const SizedBox(height: 4),
-                    Text(
-                      b.judul,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: sans(13.5,
-                          weight: FontWeight.w700,
-                          color: AppColors.ink,
-                          height: 1.25),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(b.penulis,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        b.judul,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: sans(13.5,
+                            weight: FontWeight.w700,
+                            color: AppColors.ink,
+                            height: 1.2),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(b.penulis,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sans(11.5, color: AppColors.muted)),
+                      const SizedBox(height: 8),
+                      Text(
+                        b.harga,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: sans(12, color: AppColors.muted)),
-                    const SizedBox(height: 8),
-                    const Divider(height: 1),
-                    const SizedBox(height: 8),
-                    Text(
-                      b.harga,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: sans(13.5,
-                          weight: FontWeight.w800,
-                          color: AppColors.primary,
-                          height: 1.2),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 3),
-                          decoration: BoxDecoration(
-                              color: AppColors.slate100,
-                              borderRadius: BorderRadius.circular(6)),
-                          child: Text(
-                            b.kios,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: sans(10,
-                                weight: FontWeight.w600,
-                                color: AppColors.body),
-                          ),
-                        ),
+                        style: sans(13,
+                            weight: FontWeight.w700,
+                            color: AppColors.primary),
                       ),
                     ]),
-                  ]),
+              ),
             ),
           ]),
         ),

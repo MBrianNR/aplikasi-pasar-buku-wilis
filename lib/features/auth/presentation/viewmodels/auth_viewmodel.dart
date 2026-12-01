@@ -15,6 +15,12 @@ class AuthViewModel extends ChangeNotifier {
   User _currentUser = User.guest;
   bool _isLoading = false;
   String? _errorMessage;
+  String jenisKelamin = 'Pilih Jenis Kelamin';
+  String tanggalLahir = 'Pilih Tanggal Lahir';
+  String nomorTelepon = 'Masukkan Nomor Telepon';
+  String kataSandi = '••••••••';
+  String? fotoProfilPath;
+  Set<String> kategoriFavorit = {};
 
   AuthViewModel({
     required this.loginUseCase,
@@ -28,6 +34,26 @@ class AuthViewModel extends ChangeNotifier {
   User get currentUser => _currentUser;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  void updateProfile({
+    required String nama,
+    required String email,
+    required String jenisKelamin,
+    required String tanggalLahir,
+    required String nomorTelepon,
+    required String kataSandi,
+    required String? fotoProfilPath,
+    required Set<String> kategoriFavorit,
+  }) {
+    _currentUser = User(nama: nama.trim(), email: email.trim());
+    this.jenisKelamin = jenisKelamin;
+    this.tanggalLahir = tanggalLahir;
+    this.nomorTelepon = nomorTelepon;
+    this.kataSandi = kataSandi;
+    this.fotoProfilPath = fotoProfilPath;
+    this.kategoriFavorit = Set.of(kategoriFavorit);
+    notifyListeners();
+  }
 
   Future<bool> login(String email, String password) async {
     _isLoading = true;
