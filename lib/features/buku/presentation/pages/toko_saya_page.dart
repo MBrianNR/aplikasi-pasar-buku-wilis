@@ -1,0 +1,359 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/common_widgets.dart';
+import '../../domain/entities/buku.dart';
+import 'edit_profil_toko_page.dart';
+import '../viewmodels/stok_kategori_viewmodel.dart';
+import '../widgets/buku_cover.dart';
+
+/// Katalog buku milik kios pada halaman Toko Saya.
+class TokoSayaPage extends StatefulWidget {
+  const TokoSayaPage({super.key});
+
+  @override
+  State<TokoSayaPage> createState() => _TokoSayaPageState();
+}
+
+class _TokoSayaPageState extends State<TokoSayaPage> {
+  final _cari = TextEditingController();
+  late final StokKategoriViewModel _stokVm;
+  String _filter = 'Semua';
+  String _namaToko = 'Toko Buku Barokah';
+  String _pemilik = 'H. Ridwan';
+  String _nomorKios = 'Kios A-04';
+  String _tahun = '1994';
+  String _whatsapp = '+62 812-3456-7890';
+  String _statusKios = 'Buka';
+  String _jamBuka = 'Senin - Minggu: 08.30 - 18.00 WIB';
+  String? _fotoPath;
+
+  @override
+  void initState() {
+    super.initState();
+    _stokVm = Injection.get<StokKategoriViewModel>()..mulaiPantau();
+  }
+
+  @override
+  void dispose() {
+    _cari.dispose();
+    _stokVm.berhenti();
+    super.dispose();
+  }
+
+  List<Buku> _hasil() {
+    final query = _cari.text.trim().toLowerCase();
+    return _stokVm.buku.where((buku) {
+      final cocokCari = query.isEmpty ||
+          buku.judul.toLowerCase().contains(query) ||
+          buku.penulis.toLowerCase().contains(query);
+      final cocokFilter = switch (_filter) {
+        'Tersedia' => buku.jumlah > 0,
+        'Habis' => buku.jumlah <= 0,
+        _ => true,
+      };
+      return cocokCari && cocokFilter;
+    }).toList()
+      ..sort((a, b) => (b.id ?? 0).compareTo(a.id ?? 0));
+  }
+
+  String _coverFallback(Buku buku) {
+    final kategori = buku.kategori.toLowerCase();
+    if (kategori.contains('kuliah') || kategori.contains('teknik')) {
+      return 'assets/images/kategori_3.png';
+    }
+    if (kategori.contains('kamus') || kategori.contains('bahasa')) {
+      return 'assets/images/kategori_4.png';
+    }
+    if (kategori.contains('komik')) return 'assets/images/kategori_5.png';
+    if (kategori.contains('agama')) return 'assets/images/kategori_6.png';
+    if (kategori.contains('majalah')) return 'assets/images/kategori_7.png';
+    if (kategori.contains('sastra') || kategori.contains('novel')) {
+      return 'assets/images/cover_bumi.png';
+    }
+    return 'assets/images/kategori_8.png';
+  }
+
+  Future<void> _editProfil() async {
+    final profil = await Navigator.of(context).push<ProfilTokoData>(
+      MaterialPageRoute(
+        builder: (_) => EditProfilTokoPage(
+          profil: ProfilTokoData(
+            nama: _namaToko,
+            pemilik: _pemilik,
+            kios: _nomorKios,
+            tahun: _tahun,
+            whatsapp: _whatsapp,
+            status: _statusKios,
+            jam: _jamBuka,
+            fotoPath: _fotoPath,
+          ),
+        ),
+      ),
+    );
+    if (!mounted || profil == null) return;
+    setState(() {
+      _namaToko = profil.nama;
+      _pemilik = profil.pemilik;
+      _nomorKios = profil.kios;
+      _tahun = profil.tahun;
+      _whatsapp = profil.whatsapp;
+      _statusKios = profil.status;
+      _jamBuka = profil.jam;
+      _fotoPath = profil.fotoPath;
+    });
+  }
+
+  void _fiturBelumTersedia(String fitur) =>
+      pesan(context, '$fitur belum tersedia. Pengelolaan buku dilakukan melalui website admin.');
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xFFFAF8FF),
+        body: SafeArea(
+          child: Column(children: [
+            _header(),
+            Expanded(
+              child: ListenableBuilder(
+                listenable: _stokVm,
+                builder: (context, _) => ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                  children: [
+                    _profilToko(),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 48,
+                      child: FilledButton.icon(
+                        onPressed: () => _fiturBelumTersedia('Penambahan buku'),
+                        icon: const Icon(Icons.add_circle_outline),
+                        label: Text('+ Tambah Buku Baru', style: sans(15, weight: FontWeight.w700, color: Colors.white)),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primaryDark,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _pencarian(),
+                    const SizedBox(height: 12),
+                    _filterBuku(),
+                    const SizedBox(height: 18),
+                    _judulKatalog(),
+                    const SizedBox(height: 12),
+                    if (!_stokVm.termuat && _stokVm.error == null)
+                      const Padding(
+                        padding: EdgeInsets.all(36),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (_stokVm.error != null && _stokVm.buku.isEmpty)
+                      _statusKosong('Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi.')
+                    else if (_hasil().isEmpty)
+                      _statusKosong('Tidak ada buku yang cocok dengan pencarian ini.')
+                    else
+                      _gridBuku(_hasil()),
+                  ],
+                ),
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  Widget _header() => Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: AppColors.slate200))),
+        child: Row(children: [
+          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, color: AppColors.primaryDark)),
+          Expanded(child: Text('Toko Saya', textAlign: TextAlign.center, style: sans(17, weight: FontWeight.w700))),
+          IconButton(onPressed: () => pesan(context, 'Daftar buku tersimpan belum tersedia.'), icon: const Icon(Icons.bookmark_border)),
+          IconButton(onPressed: () => pesan(context, 'Belum ada notifikasi baru.'), icon: const Icon(Icons.notifications_none)),
+        ]),
+      );
+
+  Widget _profilToko() => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          CircleAvatar(
+            radius: 27,
+            backgroundImage: _fotoPath == null
+                ? const AssetImage('assets/images/avatar_default.jpg') as ImageProvider<Object>
+                : FileImage(File(_fotoPath!)) as ImageProvider<Object>,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 7, children: [
+                Text(_namaToko, style: sans(16, weight: FontWeight.w700)),
+                Pill('Kios $_statusKios', background: const Color(0xFFE8FFF4), foreground: AppColors.green, fontSize: 10),
+              ]),
+              const SizedBox(height: 8),
+              Text('$_nomorKios • $_pemilik', style: sans(11, color: AppColors.muted)),
+              const SizedBox(height: 5),
+              Row(children: [
+                Text('★ 4.9', style: sans(11, weight: FontWeight.w700, color: const Color(0xFFE07B00))),
+                const SizedBox(width: 9),
+                Text('•', style: sans(11, color: AppColors.border)),
+                const SizedBox(width: 9),
+                ListenableBuilder(
+                  listenable: _stokVm,
+                  builder: (context, _) => Text('▣ ${_stokVm.buku.length} Buku', style: sans(11, color: AppColors.primary)),
+                ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: _editProfil,
+                  icon: const Icon(Icons.edit, size: 13),
+                  label: Text('Edit Profil', style: sans(10, weight: FontWeight.w700)),
+                  style: TextButton.styleFrom(backgroundColor: const Color(0xFFEEF0FF), visualDensity: VisualDensity.compact),
+                ),
+              ]),
+            ]),
+          ),
+        ]),
+      );
+
+  Widget _pencarian() => Container(
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          const Icon(Icons.search, size: 20, color: AppColors.primaryDark),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              controller: _cari,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(border: InputBorder.none, hintText: 'Cari judul buku', hintStyle: sans(13, color: AppColors.muted)),
+              style: sans(13),
+            ),
+          ),
+          IconButton(onPressed: () => _fiturBelumTersedia('Filter lanjutan'), icon: const Icon(Icons.tune, color: AppColors.primaryDark)),
+        ]),
+      );
+
+  Widget _filterBuku() {
+    final semua = _stokVm.buku.length;
+    final tersedia = _stokVm.buku.where((buku) => buku.jumlah > 0).length;
+    final habis = semua - tersedia;
+    return Wrap(spacing: 8, children: [
+      _chipFilter('Semua', semua),
+      _chipFilter('Tersedia', tersedia),
+      _chipFilter('Habis', habis),
+    ]);
+  }
+
+  Widget _chipFilter(String label, int jumlah) {
+    final aktif = _filter == label;
+    return ChoiceChip(
+      selected: aktif,
+      onSelected: (_) => setState(() => _filter = label),
+      label: Text('$label  $jumlah', style: sans(11, weight: FontWeight.w600, color: aktif ? Colors.white : AppColors.primaryDark)),
+      selectedColor: AppColors.primaryDark,
+      backgroundColor: Colors.white,
+      side: BorderSide.none,
+      showCheckmark: false,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      visualDensity: VisualDensity.compact,
+    );
+  }
+
+  Widget _judulKatalog() => Row(children: [
+        Expanded(child: Text('Katalog Buku Kios  (${_stokVm.buku.length} judul)', style: sans(14, weight: FontWeight.w700))),
+        TextButton.icon(
+          onPressed: () => _fiturBelumTersedia('Pengurutan katalog'),
+          iconAlignment: IconAlignment.end,
+          icon: const Icon(Icons.keyboard_arrow_down, size: 16),
+          label: Text('Terbaru', style: sans(11, color: AppColors.primaryDark)),
+        ),
+      ]);
+
+  Widget _gridBuku(List<Buku> buku) => GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: buku.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          mainAxisExtent: 366,
+        ),
+        itemBuilder: (context, index) => _kartuBuku(buku[index]),
+      );
+
+  Widget _kartuBuku(Buku buku) => Container(
+        padding: const EdgeInsets.all(9),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            height: 165,
+            width: double.infinity,
+            child: ColoredBox(
+              color: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 3 / 4,
+                    child: BukuCover(
+                      source: buku.coverUrl ?? '',
+                      fallbackAsset: _coverFallback(buku),
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 7),
+          Pill(buku.kategori.isEmpty ? 'Koleksi Buku' : buku.kategori, fontSize: 9, letterSpacing: 0, weight: FontWeight.w500),
+          const SizedBox(height: 6),
+          Text(buku.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: sans(13, weight: FontWeight.w700, height: 1.25)),
+          const SizedBox(height: 3),
+          Text(buku.penulis, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(10.5, color: AppColors.muted)),
+          const SizedBox(height: 8),
+          Text('Rp ${formatRibuan(buku.harga)}', style: sans(14, weight: FontWeight.w800, color: AppColors.primaryDark)),
+          const SizedBox(height: 2),
+          Row(children: [
+            Icon(Icons.circle, size: 7, color: buku.jumlah > 0 ? const Color(0xFF10B981) : Colors.orange),
+            const SizedBox(width: 4),
+            Expanded(child: Text(buku.jumlah > 0 ? 'Stok: ${buku.jumlah} eks' : 'Stok habis', style: sans(10, color: buku.jumlah > 0 ? AppColors.green : Colors.deepOrange))),
+          ]),
+          const Spacer(),
+          Row(children: [
+            Expanded(
+              child: SizedBox(
+                height: 34,
+                child: TextButton.icon(
+                  onPressed: () => _fiturBelumTersedia('Edit buku'),
+                  icon: const Icon(Icons.edit_note, size: 16),
+                  label: Text('Edit', style: sans(11, weight: FontWeight.w700)),
+                  style: TextButton.styleFrom(backgroundColor: const Color(0xFFEEF0FF), foregroundColor: AppColors.primaryDark, padding: EdgeInsets.zero),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            SizedBox(
+              height: 34,
+              width: 34,
+              child: IconButton.filledTonal(
+                onPressed: () => _fiturBelumTersedia('Hapus buku'),
+                icon: const Icon(Icons.delete_outline, size: 17),
+                style: IconButton.styleFrom(backgroundColor: const Color(0xFFFFEEEE), foregroundColor: Colors.red),
+                padding: EdgeInsets.zero,
+              ),
+            ),
+          ]),
+        ]),
+      );
+
+  Widget _statusKosong(String teks) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 36),
+        child: Center(child: Text(teks, textAlign: TextAlign.center, style: sans(13, color: AppColors.muted))),
+      );
+}

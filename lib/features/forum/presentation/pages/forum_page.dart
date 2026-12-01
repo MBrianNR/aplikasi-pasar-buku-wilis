@@ -121,7 +121,7 @@ class _ForumPageState extends State<ForumPage> {
           border: Border.all(color: AppColors.slate200),
         ),
         child: Row(children: [
-          const AvatarAsset('assets/images/avatar_saya.png', size: 44),
+          const AvatarAsset('assets/images/avatar_default.jpg', size: 44),
           const SizedBox(width: 10),
           Expanded(
             child: GestureDetector(

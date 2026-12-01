@@ -4,6 +4,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../buku/presentation/pages/toko_saya_page.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../../../main_shell/presentation/pages/main_shell.dart';
 
@@ -73,10 +74,20 @@ class AkunPage extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 12, 20, 18),
                   child: Row(children: [
-                    CircleAvatar(
-                      radius: 32,
-                      backgroundColor: const Color(0xFFD1D5DB),
-                      child: const Icon(Icons.person, size: 42, color: Colors.white),
+                    ClipOval(
+                      child: Image.asset(
+                        'assets/images/avatar_default.jpg',
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 64,
+                          height: 64,
+                          color: AppColors.sky100,
+                          alignment: Alignment.center,
+                          child: const Icon(Icons.person, color: Colors.white, size: 40),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -108,7 +119,14 @@ class AkunPage extends StatelessWidget {
                 _menuItem(context, ikon: Icons.verified_user_outlined, judul: 'Kebijakan Privasi'),
                 _menuItem(context, ikon: Icons.star_outline, judul: 'Beri Rating Aplikasi'),
                 _pemisah(),
-                _menuItem(context, ikon: Icons.store_outlined, judul: 'Toko Saya'),
+                _menuItem(
+                  context,
+                  ikon: Icons.store_outlined,
+                  judul: 'Toko Saya',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const TokoSayaPage()),
+                  ),
+                ),
                 _pemisah(),
                 _menuItem(
                   context,

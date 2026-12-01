@@ -25,7 +25,7 @@ class ForumViewModel extends ChangeNotifier {
   void buatPost({
     required String nama,
     required String isi,
-    String avatar = 'assets/images/avatar_saya.png',
+    String avatar = 'assets/images/avatar_default.jpg',
   }) {
     final post = PostForum(
       nama: nama,
