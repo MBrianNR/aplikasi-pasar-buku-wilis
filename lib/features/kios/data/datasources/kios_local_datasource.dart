@@ -36,6 +36,7 @@ class KiosLocalDataSourceImpl implements KiosLocalDataSource {
       pemilik: 'H. Ridwan (Pedagang Generasi Pertama, sejak 1994)',
       spesialisasi: ['Sastra Klasik Nusantara', 'Kitab Kuning Pesantren', 'Novel Sejarah Kolonial'],
       jumlahArsip: '100+ Koleksi',
+      avatar: 'assets/images/avatar_ridwan.png',
     ),
     Kios(
       kode: 'B-01',
@@ -50,6 +51,7 @@ class KiosLocalDataSourceImpl implements KiosLocalDataSource {
       pemilik: 'Pak Bambang (Pedagang Generasi Pertama, sejak 1993)',
       spesialisasi: ['Buku Lawas Terbitan 1950–1970', 'Arsip Kolonial'],
       jumlahArsip: '70+ Koleksi',
+      avatar: 'assets/images/avatar_bambang.png',
     ),
     Kios(
       kode: 'B-03',
@@ -64,6 +66,7 @@ class KiosLocalDataSourceImpl implements KiosLocalDataSource {
       pemilik: 'Cak Slamet (Pedagang Generasi Kedua, sejak 2000)',
       spesialisasi: ['Komik Nostalgia', 'Buku Filsafat'],
       jumlahArsip: '110+ Koleksi',
+      avatar: 'assets/images/avatar_slamet.png',
     ),
   ];
 

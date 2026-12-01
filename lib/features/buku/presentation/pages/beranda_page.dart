@@ -136,6 +136,7 @@ class _BerandaPageState extends State<BerandaPage> {
       kondisi: 'Tanyakan kondisi buku di kios',
       jumlahTerjual: '${buku.jumlah} tersedia di Wilis',
       namaToko: kios,
+      pemilikToko: 'Penjual di Pasar Buku Wilis',
       lokasiToko: kios,
       ringkasan:
           '${buku.judul} karya ${buku.penulis}. Stok tercatat ${buku.jumlah} eksemplar di Pasar Buku Wilis.',
@@ -390,12 +391,13 @@ class _BerandaPageState extends State<BerandaPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text('Wilis AI Lens',
                             style: sans(14,
                                 weight: FontWeight.w800, color: AppColors.ink)),
-                        const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 1.5),
@@ -477,23 +479,27 @@ class _BerandaPageState extends State<BerandaPage> {
         ),
       );
 
-  Widget _judulKategori() => Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text('Kategori Pilihan',
-                style: sans(18, weight: FontWeight.w700, color: AppColors.ink)),
-            const SizedBox(width: 8),
-            Expanded(
-                child: Text('${_kategoriRingkasDariKatalog.length} Kategori',
-                    style: sans(12.5, color: AppColors.muted))),
-            GestureDetector(
-              onTap: () => widget.onNavigate(NavTab.kategori),
-              child: Text('Lihat Semua ›',
-                  style: sans(13,
-                      weight: FontWeight.w700, color: AppColors.primary)),
-            ),
-          ]);
+  Widget _judulKategori() => Row(children: [
+        Expanded(
+          child: Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                Text('Kategori Pilihan',
+                    style: sans(18,
+                        weight: FontWeight.w700, color: AppColors.ink)),
+                Text('${_kategoriRingkasDariKatalog.length} Kategori',
+                    style: sans(12.5, color: AppColors.muted)),
+              ]),
+        ),
+        const SizedBox(width: 8),
+        GestureDetector(
+          onTap: () => widget.onNavigate(NavTab.kategori),
+          child: Text('Lihat Semua ›',
+              style: sans(13,
+                  weight: FontWeight.w700, color: AppColors.primary)),
+        ),
+      ]);
 
   Widget _kategoriUnggulan() => GestureDetector(
         onTap: () => widget.onNavigate(NavTab.kategori),
@@ -565,9 +571,14 @@ class _BerandaPageState extends State<BerandaPage> {
                       children: [
                         Row(children: [
                           IconBox(icon: _ikonKategori[k.ikon], size: 34),
-                          const Spacer(),
-                          Text(_eksemplar(k),
-                              style: sans(11, color: AppColors.muted)),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(_eksemplar(k),
+                                textAlign: TextAlign.right,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: sans(11, color: AppColors.muted)),
+                          ),
                         ]),
                         const SizedBox(height: 10),
                         Text(k.nama,

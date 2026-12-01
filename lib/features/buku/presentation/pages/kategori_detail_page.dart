@@ -222,6 +222,9 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
         harga:
             b.harga > 0 ? 'Rp ${formatRibuan(b.harga)}' : 'Tanya harga di kios',
         kios: b.pemasok.isEmpty ? 'Pasar Buku Wilis' : b.pemasok,
+        namaToko: b.pemasok.isEmpty ? 'Pasar Buku Wilis' : b.pemasok,
+        pemilikToko: 'Penjual di Pasar Buku Wilis',
+        lokasiToko: 'Pasar Buku Wilis',
         kategori: b.kategori,
         penerbit: b.pemasok.isEmpty ? 'Tidak dicantumkan' : b.pemasok,
         tahunTerbit: b.tanggal.isEmpty ? 'Belum dicantumkan' : b.tanggal,

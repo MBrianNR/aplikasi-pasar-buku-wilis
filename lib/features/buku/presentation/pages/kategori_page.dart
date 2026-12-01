@@ -110,7 +110,7 @@ class _KategoriPageState extends State<KategoriPage> {
               letterSpacing: 0.8,
             ),
             const SizedBox(width: 10),
-            Text('Malang, Jawa Timur', style: sans(12.5, color: AppColors.muted)),
+            Flexible(child: Text('Malang, Jawa Timur', style: sans(12.5, color: AppColors.muted))),
           ]),
           const SizedBox(height: 12),
           Text('Jelajahi Ribuan Lembaran Bersejarah', style: serif(28, height: 1.15)),
@@ -329,9 +329,11 @@ class _KategoriPageState extends State<KategoriPage> {
             Row(children: [
               const Icon(Icons.format_quote, size: 20, color: AppColors.primary),
               const SizedBox(width: 6),
-              Text(
+              Flexible(
+                child: Text(
                 'CATATAN PEDAGANG WILIS',
                 style: sans(11.5, weight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.8),
+                ),
               ),
             ]),
             const SizedBox(height: 10),

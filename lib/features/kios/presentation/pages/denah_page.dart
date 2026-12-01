@@ -4,6 +4,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../chat/presentation/pages/chat_kios_page.dart';
 import '../../domain/entities/kios.dart';
 import '../viewmodels/denah_viewmodel.dart';
 import '../widgets/garis_putus_painter.dart';
@@ -109,10 +110,13 @@ class _DenahPageState extends State<DenahPage> {
         radius: 16,
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+          Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
             Text('Pasar Sedang Ramai',
                 style: sans(14, weight: FontWeight.w700, color: AppColors.ink)),
-            const SizedBox(width: 8),
             const Pill('58 Kios Buka',
                 background: AppColors.greenSoft,
                 foreground: AppColors.green,
@@ -280,9 +284,14 @@ class _DenahPageState extends State<DenahPage> {
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(k.kode,
-                        style: sans(13,
-                            weight: FontWeight.w800, color: warnaTeks)),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(k.kode,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: sans(13,
+                              weight: FontWeight.w800, color: warnaTeks)),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       k.label,
@@ -484,8 +493,7 @@ class _DenahPageState extends State<DenahPage> {
         PrimaryButton(
           text: 'Hubungi Penjual',
           icon: Icons.chat_bubble_outline,
-          onPressed: () =>
-              pesan(context, 'Menghubungi penjual kios ${k.kode} (simulasi).'),
+          onPressed: () => ChatKiosPage.buka(context, kios: k),
         ),
       ]),
     );

@@ -4,10 +4,11 @@ import 'package:wilis_mobile/core/di/injection.dart';
 import 'package:wilis_mobile/core/widgets/common_widgets.dart';
 import 'package:wilis_mobile/main.dart';
 
-/// Ukuran layar ponsel supaya tata letak tidak diuji di layar landscape bawaan test.
+/// Selebar ponsel, tetapi dibuat tinggi supaya isi ListView di bagian bawah ikut dirender.
 void _layarPonsel(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.physicalSize = const Size(1080, 9000);
   tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
 }
 
 /// Jalankan splash sampai halaman Masuk tampil.
@@ -68,7 +69,7 @@ void main() {
 
     // Akun
     await _ketukTab(tester, 'Akun');
-    expect(find.text('Keluar'), findsOneWidget);
+    expect(find.text('Keluar Akun'), findsOneWidget);
   });
 
   testWidgets('Daftar: tombol aktif setelah isian lengkap dan syarat disetujui', (tester) async {

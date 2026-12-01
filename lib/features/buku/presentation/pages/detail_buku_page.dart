@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../chat/domain/entities/produk_chat.dart';
+import '../../../chat/presentation/pages/chat_kios_page.dart';
+import '../../../kios/domain/entities/kios.dart';
+import '../../../kios/domain/usecases/get_daftar_kios_usecase.dart';
 import '../../../kios/presentation/pages/denah_page.dart';
 import '../../domain/entities/buku_temuan.dart';
 import '../widgets/buku_cover.dart';
@@ -544,38 +549,27 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
       );
 
   void _chatPenjual() {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Chat Penjual', style: serif(19, weight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            Text(widget.buku.namaToko,
-                style: sans(14, weight: FontWeight.w700)),
-            Text('${widget.buku.pemilikToko} • ${widget.buku.lokasiToko}',
-                style: sans(12, color: AppColors.body)),
-            const SizedBox(height: 14),
-            Text(
-              'Tanyakan ketersediaan buku langsung kepada penjual saat berkunjung ke kios.',
-              style: sans(13, color: AppColors.body, height: 1.4),
-            ),
-            const SizedBox(height: 16),
-            PrimaryButton(
-              text: 'Lihat Lokasi Kios',
-              icon: Icons.map_outlined,
-              onPressed: () {
-                Navigator.pop(context);
-                _kunjungiKios();
-              },
-            ),
-          ],
-        ),
+    final buku = widget.buku;
+    final kode = buku.kios.replaceFirst('Kios', '').trim();
+    final daftar = Injection.get<GetDaftarKiosUseCase>().execute();
+    final kios = daftar.firstWhere(
+      (k) => k.kode == kode || k.nama.toLowerCase() == kode.toLowerCase(),
+      // Pemasok yang belum ada di denah dibuatkan data kios sementara.
+      orElse: () => Kios(
+        kode: kode,
+        nama: kode,
+        pemilik: 'Penjual $kode',
+        spesialisasi: const [],
+        jumlahArsip: '-',
+      ),
+    );
+    ChatKiosPage.buka(
+      context,
+      kios: kios,
+      produk: ProdukChat(
+        judul: buku.judul,
+        harga: buku.harga,
+        gambar: buku.galeri.isNotEmpty ? buku.galeri.first : buku.gambar,
       ),
     );
   }

@@ -8,3 +8,7 @@ String formatRibuan(int n) {
   }
   return buf.toString();
 }
+
+/// 14:05 menjadi "14.05" (pemisah titik gaya Indonesia).
+String formatJam(DateTime t) =>
+    '${t.hour.toString().padLeft(2, '0')}.${t.minute.toString().padLeft(2, '0')}';

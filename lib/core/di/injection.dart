@@ -17,6 +17,14 @@ import '../../features/buku/domain/usecases/get_buku_temuan_usecase.dart';
 import '../../features/buku/domain/usecases/get_kategori_ringkas_usecase.dart';
 import '../../features/buku/domain/usecases/get_kategori_tematik_usecase.dart';
 import '../../features/buku/presentation/viewmodels/stok_kategori_viewmodel.dart';
+import '../../features/chat/data/datasources/chat_local_datasource.dart';
+import '../../features/chat/data/repositories/chat_repository_impl.dart';
+import '../../features/chat/domain/repositories/chat_repository.dart';
+import '../../features/chat/domain/usecases/get_pesan_chat_usecase.dart';
+import '../../features/chat/domain/usecases/get_produk_chat_usecase.dart';
+import '../../features/chat/domain/usecases/hapus_percakapan_usecase.dart';
+import '../../features/chat/domain/usecases/kirim_pesan_usecase.dart';
+import '../../features/chat/domain/usecases/terima_balasan_usecase.dart';
 import '../../features/forum/data/datasources/forum_local_datasource.dart';
 import '../../features/forum/data/repositories/forum_repository_impl.dart';
 import '../../features/forum/domain/repositories/forum_repository.dart';
@@ -79,6 +87,9 @@ class Injection {
     final tentangLocalDataSource = TentangLocalDataSourceImpl();
     registerSingleton<TentangLocalDataSource>(tentangLocalDataSource);
 
+    final chatLocalDataSource = ChatLocalDataSourceImpl();
+    registerSingleton<ChatLocalDataSource>(chatLocalDataSource);
+
     // ----------------- REPOSITORIES -----------------
     final authRepository = AuthRepositoryImpl(authLocalDataSource);
     registerSingleton<AuthRepository>(authRepository);
@@ -97,6 +108,9 @@ class Injection {
 
     final tentangRepository = TentangRepositoryImpl(tentangLocalDataSource);
     registerSingleton<TentangRepository>(tentangRepository);
+
+    final chatRepository = ChatRepositoryImpl(chatLocalDataSource);
+    registerSingleton<ChatRepository>(chatRepository);
 
     // ----------------- USE CASES -----------------
     // Auth
@@ -143,6 +157,13 @@ class Injection {
     final getFasilitasPengunjungUseCase = GetFasilitasPengunjungUseCase(tentangRepository);
     registerSingleton<GetFaqUseCase>(getFaqUseCase);
     registerSingleton<GetFasilitasPengunjungUseCase>(getFasilitasPengunjungUseCase);
+
+    // Chat (ViewModel dibuat per halaman chat, satu per kios)
+    registerSingleton<GetPesanChatUseCase>(GetPesanChatUseCase(chatRepository));
+    registerSingleton<GetProdukChatUseCase>(GetProdukChatUseCase(chatRepository));
+    registerSingleton<KirimPesanUseCase>(KirimPesanUseCase(chatRepository));
+    registerSingleton<TerimaBalasanUseCase>(TerimaBalasanUseCase(chatRepository));
+    registerSingleton<HapusPercakapanUseCase>(HapusPercakapanUseCase(chatRepository));
 
     // ----------------- VIEW MODELS -----------------
     final authViewModel = AuthViewModel(
