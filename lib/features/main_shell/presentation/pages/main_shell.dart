@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../../core/di/injection.dart';
 import '../../../auth/presentation/pages/akun_page.dart';
+import '../../../auth/presentation/pages/login_page.dart';
+import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../buku/presentation/pages/beranda_page.dart';
 import '../../../buku/presentation/pages/kategori_page.dart';
 import '../../../forum/presentation/pages/forum_page.dart';
@@ -29,7 +32,29 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _tab = NavTab.beranda;
 
-  void _ke(int i) => setState(() => _tab = i);
+  void _ke(int i) {
+    if (i == NavTab.akun) {
+      _bukaAkun();
+      return;
+    }
+    setState(() => _tab = i);
+  }
+
+  Future<void> _bukaAkun() async {
+    final authVm = Injection.get<AuthViewModel>();
+    await authVm.ready;
+    if (!mounted) return;
+    if (authVm.currentUser.isLoggedIn) {
+      setState(() => _tab = NavTab.akun);
+      return;
+    }
+
+    final berhasilMasuk = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const LoginPage(returnToCaller: true)),
+    );
+    if (!mounted || berhasilMasuk != true) return;
+    setState(() => _tab = NavTab.akun);
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
