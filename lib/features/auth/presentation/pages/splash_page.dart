@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../viewmodels/auth_viewmodel.dart';
 import '../../../main_shell/presentation/pages/main_shell.dart';
 
 /// Splash screen: logo di tengah, bilah progres, lalu otomatis ke beranda.
@@ -20,12 +22,14 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
     super.initState();
     _progres = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))
       ..addStatusListener((s) {
-        if (s == AnimationStatus.completed) _keLogin();
+        if (s == AnimationStatus.completed) _keDashboard();
       })
       ..forward();
   }
 
-  void _keLogin() {
+  Future<void> _keDashboard() async {
+    if (!mounted) return;
+    await Injection.get<AuthViewModel>().ready;
     if (!mounted) return;
     Navigator.of(context).pushReplacement(PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 400),

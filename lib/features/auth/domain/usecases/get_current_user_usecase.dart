@@ -6,4 +6,5 @@ class GetCurrentUserUseCase {
   GetCurrentUserUseCase(this.repository);
 
   User execute() => repository.getCurrentUser();
+  Future<void> initialize() => repository.initialize();
 }

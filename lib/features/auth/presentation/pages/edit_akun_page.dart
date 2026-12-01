@@ -24,6 +24,8 @@ class _EditAkunPageState extends State<EditAkunPage> {
   late String _nomorTelepon;
   late String _kataSandi;
   late String? _fotoPath;
+  bool _fotoBerubah = false;
+  bool _sedangMenyimpan = false;
   late Set<String> _kategoriFavorit;
 
   static const _kategori = [
@@ -59,28 +61,19 @@ class _EditAkunPageState extends State<EditAkunPage> {
 
   Future<void> _pilihFoto() async {
     final foto = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
-    if (foto != null && mounted) setState(() => _fotoPath = foto.path);
+    if (foto != null && mounted) {
+      setState(() {
+        _fotoPath = foto.path;
+        _fotoBerubah = true;
+      });
+    }
   }
 
   Future<void> _ubahTeks({required String judul, required String nilai, required ValueChanged<String> onSimpan, bool sandi = false}) async {
-    final controller = TextEditingController(text: nilai);
     final hasil = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(judul, style: sans(17, weight: FontWeight.w700)),
-        content: TextField(
-          controller: controller,
-          obscureText: sandi,
-          autofocus: true,
-          decoration: InputDecoration(hintText: judul),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('Simpan')),
-        ],
-      ),
+      builder: (_) => _DialogUbahTeks(judul: judul, nilai: nilai, sandi: sandi),
     );
-    controller.dispose();
     if (hasil != null && hasil.isNotEmpty && mounted) onSimpan(hasil);
   }
 
@@ -145,11 +138,25 @@ class _EditAkunPageState extends State<EditAkunPage> {
     if (mounted) setState(() => _kategoriFavorit = pilihan);
   }
 
-  void _simpan() {
+  Future<void> _simpan() async {
+    if (_sedangMenyimpan) return;
     if (_nama.text.trim().isEmpty || _email.text.trim().isEmpty) {
       pesan(context, 'Nama lengkap dan email wajib diisi.');
       return;
     }
+    setState(() => _sedangMenyimpan = true);
+    if (_fotoBerubah && _fotoPath != null) {
+      try {
+        await widget.authVm.uploadProfilePhoto(_fotoPath!);
+      } catch (error) {
+        if (mounted) {
+          setState(() => _sedangMenyimpan = false);
+          pesan(context, error.toString());
+        }
+        return;
+      }
+    }
+    if (!mounted) return;
     widget.authVm.updateProfile(
       nama: _nama.text,
       email: _email.text,
@@ -170,7 +177,7 @@ class _EditAkunPageState extends State<EditAkunPage> {
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           title: Text('Akun', style: sans(18, weight: FontWeight.w700)),
-          actions: [TextButton(onPressed: _simpan, child: Text('Simpan', style: sans(13, weight: FontWeight.w700, color: AppColors.primaryDark)))],
+          actions: [TextButton(onPressed: _sedangMenyimpan ? null : _simpan, child: Text(_sedangMenyimpan ? 'Mengunggah…' : 'Simpan', style: sans(13, weight: FontWeight.w700, color: AppColors.primaryDark)))],
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
@@ -178,9 +185,14 @@ class _EditAkunPageState extends State<EditAkunPage> {
             Center(
               child: Column(children: [
                 ClipOval(
-                  child: _fotoPath == null
-                      ? Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover)
-                      : Image.file(File(_fotoPath!), width: 142, height: 142, fit: BoxFit.cover),
+                  child: _fotoPath != null && _fotoBerubah
+                      ? Image.file(File(_fotoPath!), width: 142, height: 142, fit: BoxFit.cover)
+                      : widget.authVm.currentUser.fotoProfilUrl != null
+                          ? Image.network(widget.authVm.currentUser.fotoProfilUrl!, width: 142, height: 142, fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover))
+                          : _fotoPath != null
+                              ? Image.file(File(_fotoPath!), width: 142, height: 142, fit: BoxFit.cover)
+                              : Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover),
                 ),
                 const SizedBox(height: 18),
                 OutlinedButton(onPressed: _pilihFoto, child: Text('Ubah Foto Profil', style: sans(13, weight: FontWeight.w700, color: AppColors.ink))),
@@ -232,5 +244,48 @@ class _EditAkunPageState extends State<EditAkunPage> {
             if (ikon != null) Icon(ikon, size: 18, color: AppColors.ink),
           ]),
         ),
+      );
+}
+
+/// Dialog owns its text controller so it stays alive until its route is removed.
+class _DialogUbahTeks extends StatefulWidget {
+  const _DialogUbahTeks({required this.judul, required this.nilai, required this.sandi});
+
+  final String judul;
+  final String nilai;
+  final bool sandi;
+
+  @override
+  State<_DialogUbahTeks> createState() => _DialogUbahTeksState();
+}
+
+class _DialogUbahTeksState extends State<_DialogUbahTeks> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.nilai);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.judul, style: sans(17, weight: FontWeight.w700)),
+        content: TextField(
+          controller: _controller,
+          obscureText: widget.sandi,
+          autofocus: true,
+          decoration: InputDecoration(hintText: widget.judul),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          FilledButton(onPressed: () => Navigator.pop(context, _controller.text.trim()), child: const Text('Simpan')),
+        ],
       );
 }

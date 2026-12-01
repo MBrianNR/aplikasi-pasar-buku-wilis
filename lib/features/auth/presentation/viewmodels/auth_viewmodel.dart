@@ -15,6 +15,7 @@ class AuthViewModel extends ChangeNotifier {
   User _currentUser = User.guest;
   bool _isLoading = false;
   String? _errorMessage;
+  late final Future<void> ready;
   String jenisKelamin = 'Pilih Jenis Kelamin';
   String tanggalLahir = 'Pilih Tanggal Lahir';
   String nomorTelepon = 'Masukkan Nomor Telepon';
@@ -29,11 +30,22 @@ class AuthViewModel extends ChangeNotifier {
     required this.getCurrentUserUseCase,
   }) {
     _currentUser = getCurrentUserUseCase.execute();
+    ready = _pulihkanSesi();
   }
 
   User get currentUser => _currentUser;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  Future<void> _pulihkanSesi() async {
+    try {
+      await getCurrentUserUseCase.initialize();
+      _currentUser = getCurrentUserUseCase.execute();
+    } catch (_) {
+      _currentUser = User.guest;
+    }
+    notifyListeners();
+  }
 
   void updateProfile({
     required String nama,
@@ -45,13 +57,20 @@ class AuthViewModel extends ChangeNotifier {
     required String? fotoProfilPath,
     required Set<String> kategoriFavorit,
   }) {
-    _currentUser = User(nama: nama.trim(), email: email.trim());
+    _currentUser = User(nama: nama.trim(), email: email.trim(), fotoProfilUrl: _currentUser.fotoProfilUrl);
     this.jenisKelamin = jenisKelamin;
     this.tanggalLahir = tanggalLahir;
     this.nomorTelepon = nomorTelepon;
     this.kataSandi = kataSandi;
     this.fotoProfilPath = fotoProfilPath;
     this.kategoriFavorit = Set.of(kategoriFavorit);
+    notifyListeners();
+  }
+
+  Future<void> uploadProfilePhoto(String filePath) async {
+    final updated = await getCurrentUserUseCase.repository.uploadProfilePhoto(filePath);
+    _currentUser = updated;
+    fotoProfilPath = filePath;
     notifyListeners();
   }
 
@@ -62,24 +81,6 @@ class AuthViewModel extends ChangeNotifier {
 
     try {
       _currentUser = await loginUseCase.execute(email, password);
-      _isLoading = false;
-      notifyListeners();
-      return true;
-    } catch (e) {
-      _errorMessage = e.toString();
-      _isLoading = false;
-      notifyListeners();
-      return false;
-    }
-  }
-
-  Future<bool> loginSocial() async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      _currentUser = await loginUseCase.executeSocial();
       _isLoading = false;
       notifyListeners();
       return true;

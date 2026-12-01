@@ -6,5 +6,4 @@ class LoginUseCase {
   LoginUseCase(this.repository);
 
   Future<User> execute(String email, String password) => repository.loginWithEmail(email, password);
-  Future<User> executeSocial() => repository.loginWithSocial();
 }

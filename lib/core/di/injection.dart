@@ -1,4 +1,4 @@
-import '../../features/auth/data/datasources/auth_local_datasource.dart';
+import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/get_current_user_usecase.dart';
@@ -69,8 +69,8 @@ class Injection {
 
   static void init() {
     // ----------------- DATA SOURCES -----------------
-    final authLocalDataSource = AuthLocalDataSourceImpl();
-    registerSingleton<AuthLocalDataSource>(authLocalDataSource);
+    final authRemoteDataSource = AuthRemoteDataSourceImpl();
+    registerSingleton<AuthRemoteDataSource>(authRemoteDataSource);
 
     final bukuRemoteDataSource = BukuRemoteDataSourceImpl();
     registerSingleton<BukuRemoteDataSource>(bukuRemoteDataSource);
@@ -91,7 +91,7 @@ class Injection {
     registerSingleton<ChatLocalDataSource>(chatLocalDataSource);
 
     // ----------------- REPOSITORIES -----------------
-    final authRepository = AuthRepositoryImpl(authLocalDataSource);
+    final authRepository = AuthRepositoryImpl(authRemoteDataSource);
     registerSingleton<AuthRepository>(authRepository);
 
     final bukuRepository = BukuRepositoryImpl(

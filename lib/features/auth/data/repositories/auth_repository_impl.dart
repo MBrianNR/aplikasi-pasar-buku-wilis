@@ -1,21 +1,21 @@
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
-import '../datasources/auth_local_datasource.dart';
+import '../datasources/auth_remote_datasource.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  final AuthLocalDataSource localDataSource;
+  final AuthRemoteDataSource remoteDataSource;
 
-  AuthRepositoryImpl(this.localDataSource);
+  AuthRepositoryImpl(this.remoteDataSource);
 
   @override
-  User getCurrentUser() => localDataSource.getCurrentUser();
+  User getCurrentUser() => remoteDataSource.currentUser ?? User.guest;
+
+  @override
+  Future<void> initialize() => remoteDataSource.initialize();
 
   @override
   Future<User> loginWithEmail(String email, String password) async =>
-      localDataSource.loginWithEmail(email);
-
-  @override
-  Future<User> loginWithSocial() async => localDataSource.loginWithSocial();
+      remoteDataSource.loginWithEmail(email, password);
 
   @override
   Future<User> register({
@@ -23,8 +23,11 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async =>
-      localDataSource.register(name, email);
+      remoteDataSource.register(name, email, password);
 
   @override
-  Future<void> logout() async => localDataSource.logout();
+  Future<User> uploadProfilePhoto(String filePath) => remoteDataSource.uploadProfilePhoto(filePath);
+
+  @override
+  Future<void> logout() async => remoteDataSource.logout();
 }

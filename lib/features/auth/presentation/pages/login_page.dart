@@ -55,17 +55,6 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _masukSosial() async {
-    final authVm = Injection.get<AuthViewModel>();
-    final berhasil = await authVm.loginSocial();
-    if (!mounted) return;
-    if (berhasil) {
-      _selesaiMasuk();
-    } else {
-      pesan(context, authVm.errorMessage ?? 'Tidak dapat masuk.');
-    }
-  }
-
   Future<void> _bukaDaftar() async {
     final terdaftar = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => const DaftarPage()),
@@ -148,7 +137,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 12),
                     _TombolSosial(
-                      onTap: _masukSosial,
+                      onTap: () => pesan(context, 'Login dengan akun kios/WhatsApp belum tersedia. Silakan masuk menggunakan email dan kata sandi.'),
                       leading: Container(
                         width: 26,
                         height: 26,

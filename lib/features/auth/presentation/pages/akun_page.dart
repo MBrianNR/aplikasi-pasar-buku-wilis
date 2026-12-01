@@ -77,21 +77,12 @@ class AkunPage extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(24, 12, 20, 18),
                   child: Row(children: [
                     ClipOval(
-                      child: authVm.fotoProfilPath == null
-                          ? Image.asset(
-                              'assets/images/avatar_default.jpg',
-                              width: 64,
-                              height: 64,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                width: 64,
-                                height: 64,
-                                color: AppColors.sky100,
-                                alignment: Alignment.center,
-                                child: const Icon(Icons.person, color: Colors.white, size: 40),
-                              ),
-                            )
-                          : Image.file(File(authVm.fotoProfilPath!), width: 64, height: 64, fit: BoxFit.cover),
+                      child: authVm.fotoProfilPath != null
+                          ? Image.file(File(authVm.fotoProfilPath!), width: 64, height: 64, fit: BoxFit.cover)
+                          : user.fotoProfilUrl != null
+                              ? Image.network(user.fotoProfilUrl!, width: 64, height: 64, fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => _avatarFallback())
+                              : _avatarFallback(),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -157,4 +148,18 @@ class AkunPage extends StatelessWidget {
       },
     );
   }
+
+  Widget _avatarFallback() => Image.asset(
+        'assets/images/avatar_default.jpg',
+        width: 64,
+        height: 64,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          width: 64,
+          height: 64,
+          color: AppColors.sky100,
+          alignment: Alignment.center,
+          child: const Icon(Icons.person, color: Colors.white, size: 40),
+        ),
+      );
 }
