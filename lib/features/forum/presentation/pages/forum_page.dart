@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../../../auth/presentation/pages/login_page.dart';
 import '../../domain/entities/post_forum.dart';
 import '../viewmodels/forum_viewmodel.dart';
 
@@ -25,6 +26,13 @@ class _ForumPageState extends State<ForumPage> {
   }
 
   Future<void> _buat() async {
+    final authVm = Injection.get<AuthViewModel>();
+    if (!authVm.currentUser.isLoggedIn) {
+      final berhasilMasuk = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => const LoginPage(returnToCaller: true)),
+      );
+      if (!mounted || berhasilMasuk != true) return;
+    }
     final isi = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -33,7 +41,6 @@ class _ForumPageState extends State<ForumPage> {
       builder: (_) => const _FormBuatPost(),
     );
     if (isi == null || isi.trim().isEmpty || !mounted) return;
-    final authVm = Injection.get<AuthViewModel>();
     _vm.buatPost(nama: authVm.currentUser.nama, isi: isi);
     if (!mounted) return;
     pesan(context, 'Postingan terkirim ke Forum Wilis.');

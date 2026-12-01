@@ -4,7 +4,6 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
-import '../../../main_shell/presentation/pages/main_shell.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../widgets/auth_field.dart';
 import '../widgets/eye_toggle.dart';
@@ -45,16 +44,17 @@ class _DaftarPageState extends State<DaftarPage> {
   Future<void> _daftar() async {
     if (!_form.currentState!.validate()) return;
     final authVm = Injection.get<AuthViewModel>();
-    await authVm.register(
+    final berhasil = await authVm.register(
       name: _nama.text.trim(),
       email: _email.text.trim(),
       password: _sandi.text,
     );
     if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const MainShell()),
-      (_) => false,
-    );
+    if (berhasil) {
+      Navigator.of(context).pop(true);
+    } else {
+      pesan(context, authVm.errorMessage ?? 'Pendaftaran gagal.');
+    }
   }
 
   void _ubah(String _) => setState(() {});

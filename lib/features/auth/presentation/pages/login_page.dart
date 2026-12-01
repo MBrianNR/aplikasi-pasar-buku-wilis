@@ -13,7 +13,8 @@ import 'daftar_page.dart';
 
 /// Masuk ke aplikasi.
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.returnToCaller = false});
+  final bool returnToCaller;
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
@@ -31,7 +32,11 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _keBeranda() {
+  void _selesaiMasuk() {
+    if (widget.returnToCaller) {
+      Navigator.of(context).pop(true);
+      return;
+    }
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const MainShell()),
       (_) => false,
@@ -41,16 +46,32 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _masuk() async {
     if (!_form.currentState!.validate()) return;
     final authVm = Injection.get<AuthViewModel>();
-    await authVm.login(_email.text, _sandi.text);
+    final berhasil = await authVm.login(_email.text, _sandi.text);
     if (!mounted) return;
-    _keBeranda();
+    if (berhasil) {
+      _selesaiMasuk();
+    } else {
+      pesan(context, authVm.errorMessage ?? 'Tidak dapat masuk. Periksa kembali data akun.');
+    }
   }
 
   Future<void> _masukSosial() async {
     final authVm = Injection.get<AuthViewModel>();
-    await authVm.loginSocial();
+    final berhasil = await authVm.loginSocial();
     if (!mounted) return;
-    _keBeranda();
+    if (berhasil) {
+      _selesaiMasuk();
+    } else {
+      pesan(context, authVm.errorMessage ?? 'Tidak dapat masuk.');
+    }
+  }
+
+  Future<void> _bukaDaftar() async {
+    final terdaftar = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const DaftarPage()),
+    );
+    if (!mounted || terdaftar != true) return;
+    _selesaiMasuk();
   }
 
   @override
@@ -143,7 +164,7 @@ class _LoginPageState extends State<LoginPage> {
                       children: [
                         Text('Belum punya akun? ', style: sans(14, color: AppColors.body)),
                         GestureDetector(
-                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DaftarPage())),
+                          onTap: _bukaDaftar,
                           child: Text('Daftar', style: sans(14, weight: FontWeight.w800, color: AppColors.primaryDark)),
                         ),
                       ],

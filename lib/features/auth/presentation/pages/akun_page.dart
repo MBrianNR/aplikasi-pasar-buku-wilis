@@ -5,7 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../viewmodels/auth_viewmodel.dart';
-import 'login_page.dart';
+import '../../../main_shell/presentation/pages/main_shell.dart';
 
 /// Halaman akun dengan profil dan menu bantuan pengguna.
 class AkunPage extends StatelessWidget {
@@ -16,7 +16,7 @@ class AkunPage extends StatelessWidget {
     await authVm.logout();
     if (!context.mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginPage()),
+      MaterialPageRoute(builder: (_) => const MainShell()),
       (_) => false,
     );
   }

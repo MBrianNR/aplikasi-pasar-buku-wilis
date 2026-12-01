@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
-import 'login_page.dart';
+import '../../../main_shell/presentation/pages/main_shell.dart';
 
-/// Splash screen: logo di tengah, bilah progres, lalu otomatis ke halaman Masuk.
+/// Splash screen: logo di tengah, bilah progres, lalu otomatis ke beranda.
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
   @override
@@ -29,7 +29,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
     if (!mounted) return;
     Navigator.of(context).pushReplacement(PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 400),
-      pageBuilder: (_, __, ___) => const LoginPage(),
+      pageBuilder: (_, __, ___) => const MainShell(),
       transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
     ));
   }
