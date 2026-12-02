@@ -11,7 +11,7 @@ class DenahViewModel extends ChangeNotifier {
   final GetBukuPopulerUseCase getBukuPopulerUseCase;
   final GetFasilitasPublikUseCase getFasilitasPublikUseCase;
 
-  late final List<Kios> daftarKios;
+  late List<Kios> daftarKios;
   late final List<BukuPopuler> bukuPopuler;
   late final List<Fasilitas> fasilitasPublik;
 
@@ -28,6 +28,18 @@ class DenahViewModel extends ChangeNotifier {
     daftarKios = getDaftarKiosUseCase.execute();
     bukuPopuler = getBukuPopulerUseCase.execute();
     fasilitasPublik = getFasilitasPublikUseCase.execute();
+    refreshKios();
+  }
+
+  Future<void> refreshKios() async {
+    try {
+      final hasil = await getDaftarKiosUseCase.refresh();
+      daftarKios = hasil;
+      if (_terpilih >= daftarKios.length) _terpilih = 0;
+      notifyListeners();
+    } catch (_) {
+      // Denah tetap dapat dipakai dengan slot lokal jika server sementara gagal.
+    }
   }
 
   int get terpilih => _terpilih;

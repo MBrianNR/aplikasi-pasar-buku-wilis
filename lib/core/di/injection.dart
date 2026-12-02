@@ -33,6 +33,7 @@ import '../../features/forum/domain/usecases/get_posts_usecase.dart';
 import '../../features/forum/domain/usecases/toggle_like_usecase.dart';
 import '../../features/forum/presentation/viewmodels/forum_viewmodel.dart';
 import '../../features/kios/data/datasources/kios_local_datasource.dart';
+import '../../features/kios/data/datasources/kios_remote_datasource.dart';
 import '../../features/kios/data/repositories/kios_repository_impl.dart';
 import '../../features/kios/domain/repositories/kios_repository.dart';
 import '../../features/kios/domain/usecases/get_buku_populer_usecase.dart';
@@ -81,6 +82,11 @@ class Injection {
     final kiosLocalDataSource = KiosLocalDataSourceImpl();
     registerSingleton<KiosLocalDataSource>(kiosLocalDataSource);
 
+    final kiosRemoteDataSource = KiosRemoteDataSourceImpl(
+      apiBaseUrl: authRemoteDataSource.baseUrl,
+    );
+    registerSingleton<KiosRemoteDataSource>(kiosRemoteDataSource);
+
     final forumLocalDataSource = ForumLocalDataSourceImpl();
     registerSingleton<ForumLocalDataSource>(forumLocalDataSource);
 
@@ -100,7 +106,7 @@ class Injection {
     );
     registerSingleton<BukuRepository>(bukuRepository);
 
-    final kiosRepository = KiosRepositoryImpl(kiosLocalDataSource);
+    final kiosRepository = KiosRepositoryImpl(kiosLocalDataSource, kiosRemoteDataSource);
     registerSingleton<KiosRepository>(kiosRepository);
 
     final forumRepository = ForumRepositoryImpl(forumLocalDataSource);

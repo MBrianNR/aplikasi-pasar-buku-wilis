@@ -3,6 +3,7 @@ import '../entities/kios.dart';
 
 abstract class KiosRepository {
   List<Kios> getDaftarKios();
+  Future<List<Kios>> refreshDaftarKios();
   List<BukuPopuler> getBukuPopuler();
   List<Fasilitas> getFasilitasPublik();
 }

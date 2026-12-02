@@ -9,6 +9,7 @@ import '../../../buku/presentation/pages/beranda_page.dart';
 import '../../../buku/presentation/pages/kategori_page.dart';
 import '../../../forum/presentation/pages/forum_page.dart';
 import '../../../kios/presentation/pages/denah_page.dart';
+import '../../../kios/presentation/viewmodels/denah_viewmodel.dart';
 import '../../../tentang/presentation/pages/tentang_page.dart';
 
 /// Indeks tab pada bilah navigasi bawah.
@@ -36,6 +37,9 @@ class _MainShellState extends State<MainShell> {
     if (i == NavTab.akun) {
       _bukaAkun();
       return;
+    }
+    if (i == NavTab.denah) {
+      Injection.get<DenahViewModel>().refreshKios();
     }
     setState(() => _tab = i);
   }

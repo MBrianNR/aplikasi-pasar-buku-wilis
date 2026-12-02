@@ -6,4 +6,5 @@ class GetDaftarKiosUseCase {
   GetDaftarKiosUseCase(this.repository);
 
   List<Kios> execute() => repository.getDaftarKios();
+  Future<List<Kios>> refresh() => repository.refreshDaftarKios();
 }

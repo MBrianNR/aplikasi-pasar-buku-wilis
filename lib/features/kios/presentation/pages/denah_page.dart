@@ -106,7 +106,11 @@ class _DenahPageState extends State<DenahPage> {
         ),
       );
 
-  Widget _status() => SoftCard(
+  Widget _status() {
+    final tersedia = _vm.daftarKios.where((k) => k.tersedia).length;
+    final buka = _vm.daftarKios.where((k) => k.buka && !k.tersedia).length;
+    final menunggu = _vm.daftarKios.where((k) => k.menungguVerifikasi).length;
+    return SoftCard(
         radius: 16,
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -117,7 +121,7 @@ class _DenahPageState extends State<DenahPage> {
               children: [
             Text('Ketersediaan Stan',
                 style: sans(14, weight: FontWeight.w700, color: AppColors.ink)),
-            const Pill('4 Stan Tersedia',
+            Pill('$tersedia Stan Tersedia',
                 background: AppColors.greenSoft,
                 foreground: AppColors.green,
                 fontSize: 11),
@@ -132,13 +136,14 @@ class _DenahPageState extends State<DenahPage> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'B-01 sampai B-04 siap diajukan melalui menu Toko Saya.',
+                '$buka kios buka${menunggu > 0 ? ' • $menunggu menunggu verifikasi' : ''}. Status dimuat dari data terbaru.',
                 style: sans(12, color: AppColors.body),
               ),
             ),
           ]),
         ]),
       );
+  }
 
   // ---------- Denah ----------
   Widget _denah() => Container(
@@ -221,6 +226,7 @@ class _DenahPageState extends State<DenahPage> {
             _legenda('Kios Terpilih', AppColors.primary, AppColors.primary),
             _legenda('Kios Buka', Colors.white, AppColors.sky200),
             _legenda('Stan Tersedia', AppColors.greenSoft, AppColors.green),
+          _legenda('Menunggu Verifikasi', const Color(0xFFFFF4D6), AppColors.amber),
             _legenda('Tutup / Libur', AppColors.slate200, AppColors.slate200),
           ]),
         ]),
@@ -255,11 +261,23 @@ class _DenahPageState extends State<DenahPage> {
   Widget _sel(int i, double lebar, double tinggi) {
     final k = _vm.daftarKios[i];
     final dipilih = i == _vm.terpilih;
+    final menunggu = k.menungguVerifikasi;
+    final slotKosong = k.tersedia;
     final warnaIsi = dipilih
         ? AppColors.primary
-        : (k.tersedia ? AppColors.greenSoft : (k.buka ? Colors.white : AppColors.slate200));
+        : (slotKosong
+            ? AppColors.greenSoft
+            : (menunggu
+                ? const Color(0xFFFFF4D6)
+                : (k.buka ? Colors.white : AppColors.slate200)));
     final warnaTeks =
-        dipilih ? Colors.white : (k.tersedia ? AppColors.green : (k.buka ? AppColors.ink : AppColors.muted));
+        dipilih
+            ? Colors.white
+            : (slotKosong
+                ? AppColors.green
+                : (menunggu
+                    ? const Color(0xFF9A6700)
+                    : (k.buka ? AppColors.ink : AppColors.muted)));
     return GestureDetector(
       onTap: () {
         _vm.setTerpilih(i);
@@ -279,7 +297,11 @@ class _DenahPageState extends State<DenahPage> {
                 border: Border.all(
                     color: dipilih
                         ? AppColors.sky400
-                        : (k.tersedia ? AppColors.green : (k.buka ? AppColors.sky200 : AppColors.slate200)),
+                        : (slotKosong
+                            ? AppColors.green
+                            : (menunggu
+                                ? AppColors.amber
+                                : (k.buka ? AppColors.sky200 : AppColors.slate200))),
                     width: dipilih ? 2 : 1),
               ),
               child: Column(
@@ -295,7 +317,7 @@ class _DenahPageState extends State<DenahPage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      k.tersedia ? 'Tersedia' : k.label,
+                      slotKosong ? 'Tersedia' : (menunggu ? 'Menunggu' : k.label),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: sans(9.5,
@@ -318,11 +340,15 @@ class _DenahPageState extends State<DenahPage> {
                     width: 5,
                     height: 5,
                     decoration: BoxDecoration(
-                        color: k.buka || k.tersedia ? AppColors.green : AppColors.like,
+                        color: k.menungguVerifikasi
+                            ? AppColors.amber
+                            : (k.buka || k.tersedia ? AppColors.green : AppColors.like),
                         shape: BoxShape.circle),
                   ),
                   const SizedBox(width: 3),
-                  Text(k.tersedia ? 'Tersedia' : (k.buka ? 'Buka' : 'Tutup'),
+                  Text(k.menungguVerifikasi
+                      ? 'Menunggu'
+                      : (k.tersedia ? 'Tersedia' : (k.buka ? 'Buka' : 'Tutup')),
                       style: sans(8.5,
                           weight: FontWeight.w800, color: AppColors.ink)),
                 ]),
@@ -349,6 +375,27 @@ class _DenahPageState extends State<DenahPage> {
 
   // ---------- Detail kios ----------
   Widget _detail(Kios k) {
+    if (k.menungguVerifikasi) {
+      return Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.amber, width: 1.5),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Pill('Kios ${k.kode}', background: AppColors.primary, foreground: Colors.white, fontSize: 12, letterSpacing: 0),
+            const SizedBox(width: 8),
+            const Pill('Menunggu verifikasi', background: Color(0xFFFFF4D6), foreground: Color(0xFF9A6700), fontSize: 11, letterSpacing: 0),
+          ]),
+          const SizedBox(height: 12),
+          Text('Pengajuan kios sedang diproses', style: serif(20)),
+          const SizedBox(height: 6),
+          Text('Kios ini belum tersedia untuk didaftarkan. Informasi toko akan tampil setelah admin menyetujui pengajuan.', style: sans(13, color: AppColors.muted, height: 1.45)),
+        ]),
+      );
+    }
     if (k.tersedia) {
       return Container(
         padding: const EdgeInsets.all(18),
