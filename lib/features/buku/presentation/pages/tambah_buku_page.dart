@@ -214,7 +214,7 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
           Text('Kategori / Genre Wilis *', style: sans(11, weight: FontWeight.w600)),
           const SizedBox(height: 5),
           DropdownButtonFormField<String>(
-            value: _kategori,
+            initialValue: _kategori,
             decoration: _decoration('Pilih Kategori Khusus Wilis'),
             items: [for (final item in _kategoriBuku) DropdownMenuItem(value: item, child: Text(item, style: sans(12)))],
             onChanged: (value) => setState(() => _kategori = value),
