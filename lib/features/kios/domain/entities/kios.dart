@@ -7,6 +7,7 @@ class Kios {
   final List<String> spesialisasi;
   final String jumlahArsip;
   final String? avatar;
+  final bool tersedia;
 
   const Kios({
     required this.kode,
@@ -17,6 +18,7 @@ class Kios {
     this.buka = true,
     this.tutup = '18.00',
     this.avatar,
+    this.tersedia = false,
   });
 
   String get label => nama.replaceFirst('Toko Buku ', '');

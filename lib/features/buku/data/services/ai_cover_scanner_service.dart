@@ -97,7 +97,7 @@ class AiCoverScannerService {
           ringkasan:
               'Kisah tragis Srintil yang terpilih menjadi ronggeng pujaan di pedukuhan miskin dan terhempas gejolak politik 1965.',
           tipsNawarWilis:
-              'Buku ini sering ada di tumpukan novel populer kios A-03 dan B-04. Pasaran mahasiswa biasanya sekitar Rp 50.000.',
+              'Buku ini sering ada di tumpukan novel populer kios A-03. Pasaran mahasiswa biasanya sekitar Rp 50.000.',
           gambarCover: 'assets/images/buku_ronggeng.png',
         );
       }
@@ -136,14 +136,14 @@ class AiCoverScannerService {
           kondisi: '7.8 / 10 • Kertas Berwarna Cokelat Antik',
           estimasiHargaWajar: 'Rp 15.000 - Rp 25.000 / buku',
           hargaBukuBaru: 'Sudah tidak terbit ulang',
-          kiosRekomendasi: 'Kios B-04 (Wilis Komik - Cak Slamet)',
-          kodeKios: 'B-04',
-          lokasiLorong: 'Lorong Blok B No. 04',
+          kiosRekomendasi: 'Kios A-03 (Wilis Book - Mas Hendra)',
+          kodeKios: 'A-03',
+          lokasiLorong: 'Lorong Blok A No. 03',
           akurasi: 97,
           ringkasan:
               'Komik legendaris humor dan misteri bernuansa pedesaan Jawa Barat dengan karakter Petruk, Gareng, Bagong, dan Semar.',
           tipsNawarWilis:
-              'Cak Slamet di Blok B-04 adalah pusatnya komik Tatang S di Wilis. Ambil 5 atau 10 komik untuk mendapatkan diskon langsung.',
+              'Kios A-03 memiliki koleksi komik dan manga. Tanyakan ketersediaan judul sebelum berkunjung.',
           gambarCover: 'assets/images/kategori_5.png',
         );
       }
@@ -206,9 +206,9 @@ class AiCoverScannerService {
         q.contains('inggris') ||
         q.contains('jawa')) {
       kategori = 'Kamus & Tata Bahasa';
-      kios = 'Kios B-01 (Surya Ilmu - Pak Anwar)';
-      kode = 'B-01';
-      lorong = 'Blok B No. 01';
+      kios = 'Kios A-01 (Toko Surya - Pak Surya)';
+      kode = 'A-01';
+      lorong = 'Blok A No. 01';
       hargaWajar = 'Rp 40.000 - Rp 80.000';
       hargaBaru = 'Rp 180.000';
       tips =
@@ -217,9 +217,9 @@ class AiCoverScannerService {
         q.contains('komik') ||
         q.contains('manga')) {
       kategori = 'Fiksi & Sastra Populer';
-      kios = 'Kios B-04 (Wilis Komik - Cak Slamet)';
-      kode = 'B-04';
-      lorong = 'Blok B No. 04';
+      kios = 'Kios A-03 (Wilis Book - Mas Hendra)';
+      kode = 'A-03';
+      lorong = 'Blok A No. 03';
       hargaWajar = 'Rp 25.000 - Rp 45.000';
       hargaBaru = 'Rp 88.000';
       tips =
@@ -229,9 +229,9 @@ class AiCoverScannerService {
         q.contains('antik') ||
         q.contains('arsip')) {
       kategori = 'Buku Antik & Sejarah';
-      kios = 'Kios B-02 (Pustaka Lawas - Pak Bambang)';
-      kode = 'B-02';
-      lorong = 'Blok B No. 02';
+      kios = 'Kios A-02 (Pustaka Kuno - Bu Lastri)';
+      kode = 'A-02';
+      lorong = 'Blok A No. 02';
       hargaWajar = 'Rp 85.000 - Rp 150.000';
       hargaBaru = 'Koleksi Langka / Tidak Dicetak Ulang';
       tips =
@@ -280,8 +280,8 @@ Berikan analisis dalam format JSON murni (tanpa tanda kutip markdown ```json) de
   "kondisi": "estimasi kondisi bekas (contoh: 8.5/10 • Layak Koleksi)",
   "estimasiHargaWajar": "rentang harga bekas di Pasar Wilis (contoh: Rp 35.000 - Rp 60.000)",
   "hargaBukuBaru": "harga resmi buku baru jika masih ada di toko modern",
-  "kiosRekomendasi": "nama kios di Wilis (contoh: Kios A-04 Toko Buku Barokah / Kios B-04 Wilis Komik)",
-  "kodeKios": "A-04 atau B-01 atau B-04",
+  "kiosRekomendasi": "nama kios yang terdaftar di Wilis (contoh: Kios A-04 Toko Buku Barokah)",
+  "kodeKios": "gunakan kode kios A-01 sampai C-99 yang terdaftar",
   "lokasiLorong": "Blok A atau Blok B",
   "akurasi": 95,
   "ringkasan": "sinopsis ringkas 2 kalimat mengenai isi buku",

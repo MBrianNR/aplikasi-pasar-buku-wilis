@@ -115,9 +115,9 @@ class _DenahPageState extends State<DenahPage> {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-            Text('Pasar Sedang Ramai',
+            Text('Ketersediaan Stan',
                 style: sans(14, weight: FontWeight.w700, color: AppColors.ink)),
-            const Pill('58 Kios Buka',
+            const Pill('4 Stan Tersedia',
                 background: AppColors.greenSoft,
                 foreground: AppColors.green,
                 fontSize: 11),
@@ -132,7 +132,7 @@ class _DenahPageState extends State<DenahPage> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Operasional: 08.30 – 20.00 WIB • 6 Kios Tutup',
+                'B-01 sampai B-04 siap diajukan melalui menu Toko Saya.',
                 style: sans(12, color: AppColors.body),
               ),
             ),
@@ -220,6 +220,7 @@ class _DenahPageState extends State<DenahPage> {
           Wrap(spacing: 16, runSpacing: 6, children: [
             _legenda('Kios Terpilih', AppColors.primary, AppColors.primary),
             _legenda('Kios Buka', Colors.white, AppColors.sky200),
+            _legenda('Stan Tersedia', AppColors.greenSoft, AppColors.green),
             _legenda('Tutup / Libur', AppColors.slate200, AppColors.slate200),
           ]),
         ]),
@@ -256,9 +257,9 @@ class _DenahPageState extends State<DenahPage> {
     final dipilih = i == _vm.terpilih;
     final warnaIsi = dipilih
         ? AppColors.primary
-        : (k.buka ? Colors.white : AppColors.slate200);
+        : (k.tersedia ? AppColors.greenSoft : (k.buka ? Colors.white : AppColors.slate200));
     final warnaTeks =
-        dipilih ? Colors.white : (k.buka ? AppColors.ink : AppColors.muted);
+        dipilih ? Colors.white : (k.tersedia ? AppColors.green : (k.buka ? AppColors.ink : AppColors.muted));
     return GestureDetector(
       onTap: () {
         _vm.setTerpilih(i);
@@ -278,7 +279,7 @@ class _DenahPageState extends State<DenahPage> {
                 border: Border.all(
                     color: dipilih
                         ? AppColors.sky400
-                        : (k.buka ? AppColors.sky200 : AppColors.slate200),
+                        : (k.tersedia ? AppColors.green : (k.buka ? AppColors.sky200 : AppColors.slate200)),
                     width: dipilih ? 2 : 1),
               ),
               child: Column(
@@ -294,7 +295,7 @@ class _DenahPageState extends State<DenahPage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      k.label,
+                      k.tersedia ? 'Tersedia' : k.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: sans(9.5,
@@ -317,11 +318,11 @@ class _DenahPageState extends State<DenahPage> {
                     width: 5,
                     height: 5,
                     decoration: BoxDecoration(
-                        color: k.buka ? AppColors.green : AppColors.like,
+                        color: k.buka || k.tersedia ? AppColors.green : AppColors.like,
                         shape: BoxShape.circle),
                   ),
                   const SizedBox(width: 3),
-                  Text(k.buka ? 'Buka' : 'Tutup',
+                  Text(k.tersedia ? 'Tersedia' : (k.buka ? 'Buka' : 'Tutup'),
                       style: sans(8.5,
                           weight: FontWeight.w800, color: AppColors.ink)),
                 ]),
@@ -348,6 +349,27 @@ class _DenahPageState extends State<DenahPage> {
 
   // ---------- Detail kios ----------
   Widget _detail(Kios k) {
+    if (k.tersedia) {
+      return Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.green, width: 1.5),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Pill('Kios ${k.kode}', background: AppColors.primary, foreground: Colors.white, fontSize: 12, letterSpacing: 0),
+            const SizedBox(width: 8),
+            const Pill('Tersedia untuk didaftarkan', background: AppColors.greenSoft, foreground: AppColors.green, fontSize: 11, letterSpacing: 0),
+          ]),
+          const SizedBox(height: 12),
+          Text('Stan ini belum memiliki toko', style: serif(20)),
+          const SizedBox(height: 6),
+          Text('Pengunjung dapat mengajukan nomor ${k.kode} melalui Akun → Toko Saya.', style: sans(13, color: AppColors.muted, height: 1.45)),
+        ]),
+      );
+    }
     final tersimpan = _vm.isDisimpan(k.kode);
     return Container(
       padding: const EdgeInsets.all(16),
