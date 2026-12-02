@@ -13,6 +13,8 @@ import '../models/user_model.dart';
 
 abstract class AuthRemoteDataSource {
   UserModel? get currentUser;
+  String get baseUrl;
+  Future<String> getAccessToken();
   Future<void> initialize();
   Future<UserModel> loginWithEmail(String email, String password);
   Future<UserModel> loginWithGoogle();
@@ -327,6 +329,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (token == null || token.isEmpty) throw const ApiException('Sesi akun tidak ditemukan. Silakan masuk kembali.');
     return token;
   }
+
+  @override
+  Future<String> getAccessToken() => _authToken();
 
   Map<String, dynamic> _decodeResponse(http.Response response) {
     dynamic result;

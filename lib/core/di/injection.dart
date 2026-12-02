@@ -19,6 +19,7 @@ import '../../features/buku/domain/usecases/get_kategori_ringkas_usecase.dart';
 import '../../features/buku/domain/usecases/get_kategori_tematik_usecase.dart';
 import '../../features/buku/presentation/viewmodels/stok_kategori_viewmodel.dart';
 import '../../features/chat/data/datasources/chat_local_datasource.dart';
+import '../../features/chat/data/datasources/chat_remote_datasource.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
 import '../../features/chat/domain/usecases/get_pesan_chat_usecase.dart';
@@ -96,6 +97,7 @@ class Injection {
 
     final chatLocalDataSource = ChatLocalDataSourceImpl();
     registerSingleton<ChatLocalDataSource>(chatLocalDataSource);
+    registerSingleton<ChatRemoteDataSource>(ChatRemoteDataSource(authRemoteDataSource));
 
     // ----------------- REPOSITORIES -----------------
     final authRepository = AuthRepositoryImpl(authRemoteDataSource);

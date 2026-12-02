@@ -9,6 +9,7 @@ import '../../../../core/widgets/common_widgets.dart';
 import '../../domain/entities/buku.dart';
 import 'edit_profil_toko_page.dart';
 import 'tambah_buku_page.dart';
+import '../../../chat/presentation/pages/chat_online_pages.dart';
 import '../viewmodels/stok_kategori_viewmodel.dart';
 import '../widgets/buku_cover.dart';
 
@@ -138,6 +139,15 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                   children: [
                     _profilToko(),
                     const SizedBox(height: 12),
+                    SizedBox(
+                      height: 44,
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChatInboxPage())),
+                        icon: const Icon(Icons.chat_bubble_outline),
+                        label: Text('Pesan Masuk', style: sans(14, weight: FontWeight.w700, color: AppColors.primary)),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     SizedBox(
                       height: 48,
                       child: FilledButton.icon(
