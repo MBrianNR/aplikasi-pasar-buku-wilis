@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../auth/data/datasources/auth_remote_datasource.dart';
 import '../../../kios/domain/entities/kios.dart';
 import '../../data/datasources/chat_remote_datasource.dart';
 

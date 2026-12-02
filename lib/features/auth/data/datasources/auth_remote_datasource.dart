@@ -48,6 +48,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   UserModel? get currentUser => _currentUser;
 
+  @override
   String get baseUrl {
     const authUrl = String.fromEnvironment('AUTH_API_URL');
     const apiUrl = String.fromEnvironment('API_URL');
