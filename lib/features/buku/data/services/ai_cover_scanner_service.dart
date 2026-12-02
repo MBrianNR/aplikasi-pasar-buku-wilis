@@ -1,5 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
 import '../../domain/entities/hasil_scan_buku.dart';
 
 class AiCoverScannerService {
@@ -261,8 +263,11 @@ class AiCoverScannerService {
   /// Panggilan langsung ke Google Gemini API (opsional untuk pengguna dengan Gemini API Key)
   Future<HasilScanBuku?> _analisisViaGemini(
       String judulBuku, String apiKey, String? assetPath) async {
+    // Model bisa diganti saat run: --dart-define=GEMINI_MODEL=nama-model
+    // (gemini-1.5-flash sudah dimatikan Google, jadi jangan dipakai lagi).
+    const model = String.fromEnvironment('GEMINI_MODEL', defaultValue: 'gemini-2.5-flash');
     final endpoint = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=$apiKey',
+      'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
     );
 
     final prompt = '''
@@ -303,17 +308,23 @@ Berikan analisis dalam format JSON murni (tanpa tanda kutip markdown ```json) de
       }
     });
 
-    final client = HttpClient();
+    final client = http.Client();
     try {
-      final request =
-          await client.postUrl(endpoint).timeout(const Duration(seconds: 10));
-      request.headers.contentType = ContentType.json;
-      request.write(body);
-      final response =
-          await request.close().timeout(const Duration(seconds: 10));
+      // API key dikirim lewat header (bukan query string) supaya tidak ikut
+      // tercatat di log URL.
+      final response = await client
+          .post(
+            endpoint,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
+            body: body,
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        final resText = await response.transform(utf8.decoder).join();
+        final resText = utf8.decode(response.bodyBytes);
         final jsonResponse = jsonDecode(resText) as Map<String, dynamic>;
         final candidates = jsonResponse['candidates'] as List?;
         if (candidates != null && candidates.isNotEmpty) {

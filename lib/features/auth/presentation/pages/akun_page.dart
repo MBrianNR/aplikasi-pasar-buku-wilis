@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'dart:io';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../buku/presentation/pages/pendaftaran_toko_page.dart';
 import 'edit_akun_page.dart';
@@ -78,7 +78,7 @@ class AkunPage extends StatelessWidget {
                   child: Row(children: [
                     ClipOval(
                       child: authVm.fotoProfilPath != null
-                          ? Image.file(File(authVm.fotoProfilPath!), width: 64, height: 64, fit: BoxFit.cover)
+                          ? fotoLokal(authVm.fotoProfilPath!, width: 64, height: 64, fit: BoxFit.cover)
                           : user.fotoProfilUrl != null
                               ? Image.network(user.fotoProfilUrl!, width: 64, height: 64, fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => _avatarFallback())

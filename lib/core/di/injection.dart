@@ -2,6 +2,7 @@ import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/get_current_user_usecase.dart';
+import '../../features/auth/domain/usecases/login_google_usecase.dart';
 import '../../features/auth/domain/usecases/login_usecase.dart';
 import '../../features/auth/domain/usecases/logout_usecase.dart';
 import '../../features/auth/domain/usecases/register_usecase.dart';
@@ -121,10 +122,12 @@ class Injection {
     // ----------------- USE CASES -----------------
     // Auth
     final loginUseCase = LoginUseCase(authRepository);
+    final loginGoogleUseCase = LoginGoogleUseCase(authRepository);
     final registerUseCase = RegisterUseCase(authRepository);
     final logoutUseCase = LogoutUseCase(authRepository);
     final getCurrentUserUseCase = GetCurrentUserUseCase(authRepository);
     registerSingleton<LoginUseCase>(loginUseCase);
+    registerSingleton<LoginGoogleUseCase>(loginGoogleUseCase);
     registerSingleton<RegisterUseCase>(registerUseCase);
     registerSingleton<LogoutUseCase>(logoutUseCase);
     registerSingleton<GetCurrentUserUseCase>(getCurrentUserUseCase);
@@ -177,6 +180,7 @@ class Injection {
       registerUseCase: registerUseCase,
       logoutUseCase: logoutUseCase,
       getCurrentUserUseCase: getCurrentUserUseCase,
+      loginGoogleUseCase: loginGoogleUseCase,
     );
     registerSingleton<AuthViewModel>(authViewModel);
 

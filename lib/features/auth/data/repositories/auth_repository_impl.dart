@@ -18,6 +18,15 @@ class AuthRepositoryImpl implements AuthRepository {
       remoteDataSource.loginWithEmail(email, password);
 
   @override
+  Future<User> loginWithGoogle() => remoteDataSource.loginWithGoogle();
+
+  @override
+  Future<User> loginWithGoogleToken(String idToken) => remoteDataSource.loginWithGoogleToken(idToken);
+
+  @override
+  Stream<String> get googleWebTokens => remoteDataSource.googleWebTokens;
+
+  @override
   Future<User> register({
     required String name,
     required String email,

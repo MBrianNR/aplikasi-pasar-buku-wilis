@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/utils/api_exception.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/usecases/get_current_user_usecase.dart';
+import '../../domain/usecases/login_google_usecase.dart';
 import '../../domain/usecases/login_usecase.dart';
 import '../../domain/usecases/logout_usecase.dart';
 import '../../domain/usecases/register_usecase.dart';
@@ -11,6 +13,7 @@ class AuthViewModel extends ChangeNotifier {
   final RegisterUseCase registerUseCase;
   final LogoutUseCase logoutUseCase;
   final GetCurrentUserUseCase getCurrentUserUseCase;
+  final LoginGoogleUseCase? loginGoogleUseCase;
 
   User _currentUser = User.guest;
   bool _isLoading = false;
@@ -28,6 +31,7 @@ class AuthViewModel extends ChangeNotifier {
     required this.registerUseCase,
     required this.logoutUseCase,
     required this.getCurrentUserUseCase,
+    this.loginGoogleUseCase,
   }) {
     _currentUser = getCurrentUserUseCase.execute();
     ready = _pulihkanSesi();
@@ -36,6 +40,17 @@ class AuthViewModel extends ChangeNotifier {
   User get currentUser => _currentUser;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  /// Data profil yang hanya disimpan di perangkat (belum ada di backend).
+  /// Harus dibersihkan setiap pergantian sesi supaya tidak terbawa ke akun lain.
+  void _resetProfilLokal() {
+    jenisKelamin = 'Pilih Jenis Kelamin';
+    tanggalLahir = 'Pilih Tanggal Lahir';
+    nomorTelepon = 'Masukkan Nomor Telepon';
+    kataSandi = '••••••••';
+    fotoProfilPath = null;
+    kategoriFavorit = {};
+  }
 
   Future<void> _pulihkanSesi() async {
     try {
@@ -80,10 +95,54 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _currentUser = await loginUseCase.execute(email, password);
+      final user = await loginUseCase.execute(email, password);
+      _resetProfilLokal();
+      _currentUser = user;
       _isLoading = false;
       notifyListeners();
       return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Login lewat akun Google. Mengembalikan `true` jika berhasil.
+  /// Jika pengguna hanya membatalkan, hasilnya `false` dan [errorMessage]
+  /// tetap `null` (jadi UI tidak menampilkan pesan error).
+  Future<bool> loginWithGoogle() => _loginGoogle((u) => u.execute());
+
+  /// Web: menukar ID token dari tombol Google dengan sesi aplikasi.
+  Future<bool> loginWithGoogleToken(String idToken) => _loginGoogle((u) => u.executeWithToken(idToken));
+
+  /// Web: aliran ID token yang dihasilkan tombol Google.
+  Stream<String> get googleWebTokens => loginGoogleUseCase?.webTokens ?? const Stream<String>.empty();
+
+  Future<bool> _loginGoogle(Future<User> Function(LoginGoogleUseCase) aksi) async {
+    final useCase = loginGoogleUseCase;
+    if (useCase == null) {
+      _errorMessage = 'Masuk dengan Google belum dikonfigurasi.';
+      notifyListeners();
+      return false;
+    }
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final user = await aksi(useCase);
+      _resetProfilLokal();
+      _currentUser = user;
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } on LoginDibatalkanException {
+      _isLoading = false;
+      notifyListeners();
+      return false;
     } catch (e) {
       _errorMessage = e.toString();
       _isLoading = false;
@@ -102,11 +161,13 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _currentUser = await registerUseCase.execute(
+      final user = await registerUseCase.execute(
         name: name,
         email: email,
         password: password,
       );
+      _resetProfilLokal();
+      _currentUser = user;
       _isLoading = false;
       notifyListeners();
       return true;
@@ -120,6 +181,7 @@ class AuthViewModel extends ChangeNotifier {
 
   Future<void> logout() async {
     await logoutUseCase.execute();
+    _resetProfilLokal();
     _currentUser = getCurrentUserUseCase.execute();
     notifyListeners();
   }

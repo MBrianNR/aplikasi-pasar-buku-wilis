@@ -1,8 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' show MediaType;
 
+import '../../../../core/config/google_config.dart';
 import '../../../../core/utils/api_exception.dart';
 import '../models/user_model.dart';
 
@@ -10,6 +15,9 @@ abstract class AuthRemoteDataSource {
   UserModel? get currentUser;
   Future<void> initialize();
   Future<UserModel> loginWithEmail(String email, String password);
+  Future<UserModel> loginWithGoogle();
+  Future<UserModel> loginWithGoogleToken(String idToken);
+  Stream<String> get googleWebTokens;
   Future<UserModel> register(String name, String email, String password);
   Future<UserModel> uploadProfilePhoto(String filePath);
   Future<Map<String, dynamic>?> getMyStore();
@@ -26,6 +34,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final http.Client client;
   final FlutterSecureStorage storage;
   UserModel? _currentUser;
+  bool _googleSiap = false;
+  Future<void>? _googleInit;
+  bool _mendengarWeb = false;
+  final StreamController<String> _webTokens = StreamController<String>.broadcast();
 
   AuthRemoteDataSourceImpl({http.Client? client, FlutterSecureStorage? storage})
       : client = client ?? http.Client(),
@@ -57,7 +69,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final token = await storage.read(key: _tokenKey);
     final encodedUser = await storage.read(key: _userKey);
     if (token == null || encodedUser == null || !_belumKedaluwarsa(token)) {
-      await logout();
+      await _bersihkanSesi();
       return;
     }
     try {
@@ -80,7 +92,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         }
       }
     } catch (_) {
-      await logout();
+      await _bersihkanSesi();
     }
   }
 
@@ -145,6 +157,127 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserModel> loginWithEmail(String email, String password) =>
       _kirim('login', {'email': email.trim(), 'password': password});
 
+  /// Google Sign-In (paket google_sign_in 7.x) wajib di-`initialize` sekali
+  /// sebelum dipakai. Dilakukan malas (saat pertama kali dibutuhkan) supaya
+  /// `main.dart` tidak perlu diubah.
+  ///
+  /// `GOOGLE_SERVER_CLIENT_ID` = OAuth client ID bertipe **Web application**
+  /// dari Google Cloud Console (bukan client ID Android). Contoh menjalankan:
+  /// `flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=xxxx.apps.googleusercontent.com`
+  ///
+  /// Di Android nilai ini dipakai sebagai `serverClientId`; di web sebagai
+  /// `clientId` (web tidak mendukung `serverClientId`).
+  Future<void> _siapkanGoogle() {
+    if (_googleSiap) return Future<void>.value();
+    // Satu proses inisialisasi dipakai bersama supaya pemanggilan beruntun
+    // (mis. tombol ditekan dua kali) tidak memanggil initialize() dua kali.
+    return _googleInit ??= _inisialisasiGoogle().whenComplete(() {
+      if (!_googleSiap) _googleInit = null; // gagal -> boleh dicoba lagi
+    });
+  }
+
+  Future<void> _inisialisasiGoogle() async {
+    if (!GoogleConfig.isValid) {
+      throw const ApiException(
+        'Google Client ID belum diisi dengan benar. Buka lib/core/config/google_config.dart '
+        'lalu tempel Client ID Web lengkap (berakhiran .apps.googleusercontent.com).',
+      );
+    }
+    const configured = GoogleConfig.webClientId;
+    await GoogleSignIn.instance.initialize(
+      clientId: kIsWeb ? configured : null,
+      serverClientId: !kIsWeb ? configured : null,
+    );
+    _googleSiap = true;
+  }
+
+  /// Khusus web: tombol Google dirender oleh Google sendiri, jadi hasil login
+  /// datang lewat stream ini (berisi ID token). Error dipetakan ke
+  /// [ApiException] / [LoginDibatalkanException].
+  @override
+  Stream<String> get googleWebTokens {
+    _mulaiDengarWeb();
+    return _webTokens.stream;
+  }
+
+  Future<void> _mulaiDengarWeb() async {
+    if (_mendengarWeb) return;
+    _mendengarWeb = true;
+    try {
+      await _siapkanGoogle();
+    } catch (e) {
+      debugPrint('Inisialisasi Google Sign-In gagal: $e');
+      _mendengarWeb = false;
+      _webTokens.addError(e is ApiException
+          ? e
+          : const ApiException(
+              'Konfigurasi Google Sign-In belum benar. Periksa Web Client ID di google_config.dart.',
+            ));
+      return;
+    }
+    GoogleSignIn.instance.authenticationEvents.listen(
+      (event) {
+        if (event is GoogleSignInAuthenticationEventSignIn) {
+          final token = event.user.authentication.idToken;
+          if (token != null && token.isNotEmpty) {
+            _webTokens.add(token);
+          } else {
+            _webTokens.addError(const ApiException('Google tidak mengirim token identitas.'));
+          }
+        }
+      },
+      onError: (Object e) {
+        debugPrint('Google authenticationEvents error: $e');
+        if (e is GoogleSignInException && e.code == GoogleSignInExceptionCode.canceled) {
+          _webTokens.addError(const LoginDibatalkanException());
+        } else {
+          _webTokens.addError(const ApiException('Masuk dengan Google gagal. Silakan coba lagi.'));
+        }
+      },
+    );
+  }
+
+  /// Alur: pilih akun Google di perangkat -> ambil ID token -> kirim ke
+  /// backend (`POST /api/pengunjung/google`) -> backend memverifikasi token
+  /// ke Google lalu membalas `{ data: { token, user } }` seperti login email.
+  @override
+  Future<UserModel> loginWithGoogle() async {
+    String? idToken;
+    try {
+      await _siapkanGoogle();
+      if (!GoogleSignIn.instance.supportsAuthenticate()) {
+        throw const ApiException(
+          'Masuk dengan Google belum didukung di platform ini. Jalankan aplikasi di Android.',
+        );
+      }
+      final akun = await GoogleSignIn.instance.authenticate();
+      idToken = akun.authentication.idToken;
+    } on GoogleSignInException catch (e) {
+      debugPrint('GoogleSignInException: ${e.code} ${e.description}');
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const LoginDibatalkanException();
+      }
+      if (e.code == GoogleSignInExceptionCode.clientConfigurationError) {
+        throw const ApiException(
+          'Konfigurasi Google Sign-In belum benar. Periksa SHA-1, package name, dan GOOGLE_SERVER_CLIENT_ID.',
+        );
+      }
+      throw const ApiException('Masuk dengan Google gagal. Silakan coba lagi.');
+    }
+
+    if (idToken == null || idToken.isEmpty) {
+      throw const ApiException(
+        'Google tidak mengirim token identitas. Pastikan GOOGLE_SERVER_CLIENT_ID (Web client ID) sudah diatur.',
+      );
+    }
+    return loginWithGoogleToken(idToken);
+  }
+
+  /// Menukar Google ID token dengan sesi aplikasi (JWT) dari backend.
+  @override
+  Future<UserModel> loginWithGoogleToken(String idToken) =>
+      _kirim('google', {'id_token': idToken});
+
   @override
   Future<UserModel> register(String name, String email, String password) =>
       _kirim('register', {'nama': name.trim(), 'email': email.trim(), 'password': password});
@@ -153,9 +286,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserModel> uploadProfilePhoto(String filePath) async {
     final token = await storage.read(key: _tokenKey);
     if (token == null || token.isEmpty) throw const ApiException('Sesi akun tidak ditemukan. Silakan masuk kembali.');
+    final http.MultipartFile berkas;
+    try {
+      berkas = await _berkasFoto(filePath);
+    } catch (_) {
+      throw const ApiException('Foto tidak dapat dibaca. Coba pilih foto lain.');
+    }
     final request = http.MultipartRequest('POST', Uri.parse('$blobBaseUrl/api/pengunjung/profile/photo'))
       ..headers['Authorization'] = 'Bearer $token'
-      ..files.add(await http.MultipartFile.fromPath('photo', filePath));
+      ..files.add(berkas);
     http.StreamedResponse streamed;
     try {
       streamed = await request.send().timeout(const Duration(seconds: 45));
@@ -248,10 +387,39 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     catch (_) { throw const ApiException('Pengajuan toko gagal dikirim. Periksa koneksi internet Anda.'); }
   }
 
-  @override
-  Future<void> logout() async {
+  /// Android/iOS: [path] adalah path file biasa. Web: `image_picker` memberi URL
+  /// `blob:` dan `MultipartFile.fromPath` tidak didukung, jadi byte-nya dibaca
+  /// lewat HTTP client lalu dikirim dengan content-type yang benar.
+  Future<http.MultipartFile> _berkasFoto(String path) async {
+    if (!kIsWeb) return http.MultipartFile.fromPath('photo', path);
+    final bytes = await client.readBytes(Uri.parse(path));
+    final png = bytes.length > 4 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4E &&
+        bytes[3] == 0x47;
+    return http.MultipartFile.fromBytes(
+      'photo',
+      bytes,
+      filename: png ? 'foto.png' : 'foto.jpg',
+      contentType: MediaType('image', png ? 'png' : 'jpeg'),
+    );
+  }
+
+  Future<void> _bersihkanSesi() async {
     _currentUser = null;
     await storage.delete(key: _tokenKey);
     await storage.delete(key: _userKey);
+  }
+
+  @override
+  Future<void> logout() async {
+    await _bersihkanSesi();
+    // Keluar juga dari sesi Google di perangkat supaya login berikutnya
+    // menampilkan pemilihan akun lagi. Gagal di sini tidak boleh menghalangi logout.
+    try {
+      await _siapkanGoogle();
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {}
   }
 }

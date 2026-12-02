@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../domain/entities/buku.dart';
 import 'edit_profil_toko_page.dart';
@@ -199,7 +198,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
             radius: 27,
             backgroundImage: _fotoPath == null
                 ? const AssetImage('assets/images/avatar_default.jpg') as ImageProvider<Object>
-                : FileImage(File(_fotoPath!)) as ImageProvider<Object>,
+                : fotoLokalProvider(_fotoPath!),
           ),
           const SizedBox(width: 10),
           Expanded(

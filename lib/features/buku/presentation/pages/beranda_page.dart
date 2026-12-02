@@ -160,13 +160,12 @@ class _BerandaPageState extends State<BerandaPage> {
         builder: (_) => ScanCoverBukuPage(onNavigate: widget.onNavigate),
       ),
     );
+    if (!mounted) return;
     if (hasil != null && hasil.isNotEmpty) {
       setState(() {
         _cari.text = hasil;
       });
-      if (mounted) {
-        pesan(context, 'Mencari buku: $hasil');
-      }
+      pesan(context, 'Mencari buku: $hasil');
     }
   }
 

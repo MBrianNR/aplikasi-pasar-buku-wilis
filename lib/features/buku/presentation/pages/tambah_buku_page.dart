@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 
 class TambahBukuPage extends StatefulWidget {
@@ -154,7 +153,7 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
         child: Stack(fit: StackFit.expand, children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Image.file(File(_foto[index]), fit: BoxFit.cover),
+            child: fotoLokal(_foto[index], fit: BoxFit.cover),
           ),
           Positioned(
             left: 6,

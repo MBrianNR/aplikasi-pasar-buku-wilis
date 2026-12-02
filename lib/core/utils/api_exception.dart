@@ -4,3 +4,9 @@ class ApiException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Pengguna menutup/membatalkan pemilihan akun Google. Bukan error, jadi
+/// UI tidak perlu menampilkan pesan kesalahan.
+class LoginDibatalkanException extends ApiException {
+  const LoginDibatalkanException() : super('Login dibatalkan.');
+}

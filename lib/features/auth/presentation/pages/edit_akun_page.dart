@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
@@ -87,7 +86,7 @@ class _EditAkunPageState extends State<EditAkunPage> {
         ]),
       ),
     );
-    if (hasil != null) setState(() => _jenisKelamin = hasil);
+    if (hasil != null && mounted) setState(() => _jenisKelamin = hasil);
   }
 
   Future<void> _pilihTanggalLahir() async {
@@ -97,7 +96,7 @@ class _EditAkunPageState extends State<EditAkunPage> {
       firstDate: DateTime(1920),
       lastDate: DateTime.now(),
     );
-    if (hasil != null) {
+    if (hasil != null && mounted) {
       setState(() => _tanggalLahir = '${hasil.day.toString().padLeft(2, '0')}/${hasil.month.toString().padLeft(2, '0')}/${hasil.year}');
     }
   }
@@ -186,12 +185,12 @@ class _EditAkunPageState extends State<EditAkunPage> {
               child: Column(children: [
                 ClipOval(
                   child: _fotoPath != null && _fotoBerubah
-                      ? Image.file(File(_fotoPath!), width: 142, height: 142, fit: BoxFit.cover)
+                      ? fotoLokal(_fotoPath!, width: 142, height: 142, fit: BoxFit.cover)
                       : widget.authVm.currentUser.fotoProfilUrl != null
                           ? Image.network(widget.authVm.currentUser.fotoProfilUrl!, width: 142, height: 142, fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover))
                           : _fotoPath != null
-                              ? Image.file(File(_fotoPath!), width: 142, height: 142, fit: BoxFit.cover)
+                              ? fotoLokal(_fotoPath!, width: 142, height: 142, fit: BoxFit.cover)
                               : Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover),
                 ),
                 const SizedBox(height: 18),

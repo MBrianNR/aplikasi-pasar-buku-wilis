@@ -1,14 +1,19 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/api_exception.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../main_shell/presentation/pages/main_shell.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../widgets/auth_field.dart';
 import '../widgets/eye_toggle.dart';
 import '../widgets/google_g.dart';
+import '../widgets/google_web_button.dart';
 import 'daftar_page.dart';
 
 /// Masuk ke aplikasi.
@@ -24,13 +29,50 @@ class _LoginPageState extends State<LoginPage> {
   final _email = TextEditingController();
   final _sandi = TextEditingController();
   bool _lihat = false;
+  bool _googleLoading = false;
+  StreamSubscription<String>? _googleWebSub;
+
+  @override
+  void initState() {
+    super.initState();
+    // Di web, tombol Google dirender oleh Google dan hasilnya datang lewat stream.
+    if (kIsWeb) {
+      _googleWebSub = Injection.get<AuthViewModel>().googleWebTokens.listen(
+        _masukGoogleWeb,
+        onError: (Object e) {
+          if (!mounted || e is LoginDibatalkanException) return;
+          pesan(context, e.toString());
+        },
+      );
+    }
+  }
 
   @override
   void dispose() {
+    _googleWebSub?.cancel();
     _email.dispose();
     _sandi.dispose();
     super.dispose();
   }
+
+  /// Web: tombol Google resmi (iframe dari Google). Google hanya mengizinkan
+  /// tinggi 40px dan lebar maksimal 400px, jadi tombol lain disamakan dengannya.
+  Widget _tombolGoogleWeb() => _lebarTombolWeb(
+        LayoutBuilder(
+          builder: (context, c) => SizedBox(
+            height: _tinggiTombolWeb,
+            child: Center(
+              child: _googleLoading
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2.4),
+                    )
+                  : renderGoogleWebButton(width: c.maxWidth),
+            ),
+          ),
+        ),
+      );
 
   void _selesaiMasuk() {
     if (widget.returnToCaller) {
@@ -53,6 +95,37 @@ class _LoginPageState extends State<LoginPage> {
     } else {
       pesan(context, authVm.errorMessage ?? 'Tidak dapat masuk. Periksa kembali data akun.');
     }
+  }
+
+  Future<void> _masukGoogle() async {
+    if (_googleLoading) return;
+    setState(() => _googleLoading = true);
+    final authVm = Injection.get<AuthViewModel>();
+    final berhasil = await authVm.loginWithGoogle();
+    if (!mounted) return;
+    setState(() => _googleLoading = false);
+    if (berhasil) {
+      _selesaiMasuk();
+      return;
+    }
+    // errorMessage null = pengguna hanya membatalkan pilihan akun.
+    final galat = authVm.errorMessage;
+    if (galat != null) pesan(context, galat);
+  }
+
+  Future<void> _masukGoogleWeb(String idToken) async {
+    if (_googleLoading) return;
+    setState(() => _googleLoading = true);
+    final authVm = Injection.get<AuthViewModel>();
+    final berhasil = await authVm.loginWithGoogleToken(idToken);
+    if (!mounted) return;
+    setState(() => _googleLoading = false);
+    if (berhasil) {
+      _selesaiMasuk();
+      return;
+    }
+    final galat = authVm.errorMessage;
+    if (galat != null) pesan(context, galat);
   }
 
   Future<void> _bukaDaftar() async {
@@ -130,21 +203,36 @@ class _LoginPageState extends State<LoginPage> {
                       const Expanded(child: Divider()),
                     ]),
                     const SizedBox(height: 18),
-                    _TombolSosial(
-                      onTap: () => pesan(context, 'Masuk dengan Google belum tersedia.'),
-                      leading: const GoogleG(size: 22),
-                      text: 'Masuk dengan Google',
-                    ),
-                    const SizedBox(height: 12),
-                    _TombolSosial(
-                      onTap: () => pesan(context, 'Login dengan akun kios/WhatsApp belum tersedia. Silakan masuk menggunakan email dan kata sandi.'),
-                      leading: Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(color: AppColors.sky200, borderRadius: BorderRadius.circular(8)),
-                        child: const Icon(Icons.storefront, size: 16, color: AppColors.primaryDark),
+                    if (kIsWeb)
+                      // Web: tombol resmi Google (hasilnya ditangkap di initState).
+                      _tombolGoogleWeb()
+                    else
+                      _TombolSosial(
+                        onTap: _googleLoading ? null : _masukGoogle,
+                        leading: _googleLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(strokeWidth: 2.4),
+                              )
+                            : const GoogleG(size: 22),
+                        text: 'Masuk dengan Google',
                       ),
-                      text: 'Masuk dengan Akun Kios / WhatsApp',
+                    const SizedBox(height: 12),
+                    _lebarTombolWeb(
+                      _TombolSosial(
+                        onTap: () => pesan(context, 'Login dengan akun kios/WhatsApp belum tersedia. Silakan masuk menggunakan email dan kata sandi.'),
+                        leading: Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(color: AppColors.sky200, borderRadius: BorderRadius.circular(8)),
+                          child: const Icon(Icons.storefront, size: 16, color: AppColors.primaryDark),
+                        ),
+                        text: 'Masuk dengan Akun Kios / WhatsApp',
+                        // Di web tinggi & bentuknya disamakan dengan tombol Google (40px, pill).
+                        height: kIsWeb ? _tinggiTombolWeb : 48,
+                        radius: kIsWeb ? _tinggiTombolWeb / 2 : 14,
+                      ),
                     ),
                     const SizedBox(height: 28),
                     Wrap(
@@ -188,20 +276,42 @@ class _LoginPageState extends State<LoginPage> {
       );
 }
 
+const double _tinggiTombolWeb = 40;
+const double _lebarMaksTombolWeb = 400;
+
+/// Di web, batasi lebar tombol sosial (maks 400px, tengah) supaya sama dengan
+/// lebar maksimal tombol Google. Di Android/iOS tidak mengubah apa pun.
+Widget _lebarTombolWeb(Widget child) => kIsWeb
+    ? Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _lebarMaksTombolWeb),
+          child: SizedBox(width: double.infinity, child: child),
+        ),
+      )
+    : child;
+
 class _TombolSosial extends StatelessWidget {
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Widget leading;
   final String text;
-  const _TombolSosial({required this.onTap, required this.leading, required this.text});
+  final double height;
+  final double radius;
+  const _TombolSosial({
+    required this.onTap,
+    required this.leading,
+    required this.text,
+    this.height = 48,
+    this.radius = 14,
+  });
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 48,
+        height: height,
         child: OutlinedButton(
           onPressed: onTap,
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: AppColors.slate200),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
             foregroundColor: AppColors.ink,
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [

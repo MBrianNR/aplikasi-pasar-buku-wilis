@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 
 class ProfilTokoData {
@@ -186,7 +185,7 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
               radius: 37,
               backgroundImage: _fotoPath == null
                   ? const AssetImage('assets/images/avatar_default.jpg')
-                  : FileImage(File(_fotoPath!)) as ImageProvider,
+                  : fotoLokalProvider(_fotoPath!),
             ),
             InkWell(
               onTap: _pilihFoto,
