@@ -209,22 +209,12 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
           const SizedBox(height: 4),
           Text(buku.penulis, style: sans(13, color: AppColors.body)),
           const SizedBox(height: 10),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
+          Row(
             children: [
-              const Icon(Icons.star_rounded,
-                  size: 17, color: Color(0xFFF59E0B)),
-              Text(buku.rating,
-                  style: sans(12,
-                      weight: FontWeight.w700, color: const Color(0xFFB45309))),
-              Text('•', style: sans(12, color: AppColors.border)),
-              Text('${buku.jumlahUlasan} Ulasan Pembaca',
-                  style: sans(11.5, color: AppColors.body)),
-              Text('•', style: sans(12, color: AppColors.border)),
-              Text(buku.jumlahTerjual,
-                  style: sans(11.5,
-                      weight: FontWeight.w600, color: AppColors.primary)),
+              const Icon(Icons.circle, size: 8, color: AppColors.primary),
+              const SizedBox(width: 7),
+              Text('Stok ${buku.stokTersedia}',
+                  style: sans(12, weight: FontWeight.w600, color: AppColors.primary)),
             ],
           ),
           const Divider(height: 22),
@@ -336,33 +326,11 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
               const Icon(Icons.description_outlined,
                   size: 19, color: AppColors.primary),
               const SizedBox(width: 7),
-              Text('Ringkasan & Kondisi Buku',
-                  style: sans(15, weight: FontWeight.w700)),
+              Text('Deskripsi Buku', style: sans(15, weight: FontWeight.w700)),
             ]),
             const SizedBox(height: 10),
-            Text(widget.buku.ringkasan,
+            Text(_display(widget.buku.ringkasan),
                 style: sans(13, color: AppColors.body, height: 1.55)),
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEEF2FF),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Catatan Khusus ${widget.buku.namaToko}',
-                      style: sans(11.5,
-                          weight: FontWeight.w700,
-                          color: AppColors.primaryDark)),
-                  const SizedBox(height: 4),
-                  Text(widget.buku.catatanToko,
-                      style: sans(11.5, color: AppColors.body, height: 1.4)),
-                ],
-              ),
-            ),
           ],
         ),
       );
@@ -380,13 +348,13 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                   style: sans(15, weight: FontWeight.w700)),
             ]),
             const SizedBox(height: 8),
-            _spec('Penulis', widget.buku.penulis),
-            _spec('Penerbit', widget.buku.penerbit),
-            _spec('Tahun Terbit', widget.buku.tahunTerbit),
-            _spec('Jumlah Halaman', widget.buku.jumlahHalaman),
-            _spec('Kondisi Fisik', widget.buku.kondisi,
+            _spec('Penulis', _display(widget.buku.penulis)),
+            _spec('Penerbit', _display(widget.buku.penerbit)),
+            _spec('Tahun Terbit', _display(widget.buku.tahunTerbit)),
+            _spec('Jumlah Halaman', _display(widget.buku.jumlahHalaman)),
+            _spec('Kondisi Fisik', _display(widget.buku.kondisi),
                 color: AppColors.primary),
-            _spec('Kategori', widget.buku.kategori,
+            _spec('Kategori', _display(widget.buku.kategori),
                 color: AppColors.primary, last: true),
           ],
         ),
@@ -509,6 +477,9 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
       ),
     );
   }
+
+  String _display(String value) =>
+      value.trim().isEmpty ? 'Tidak dicantumkan' : value;
 
   Widget _card(
           {required Widget child,

@@ -216,23 +216,28 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
   BukuTemuan _ubahKeBukuTemuan(Buku b) => BukuTemuan(
         gambar: _gambarUntukKategori(b.kategori),
         gambarUrl: b.coverUrl,
+        galeri: [
+          if (b.coverUrl?.trim().isNotEmpty == true) b.coverUrl!,
+          ...b.fotoTambahanUrls,
+        ],
         info: b.tanggal.isEmpty ? 'Stok ${b.jumlah} tersedia' : b.tanggal,
+        stokTersedia: b.jumlah > 0 ? '${b.jumlah} eksemplar tersedia' : 'Stok habis',
         judul: b.judul,
         penulis: b.penulis,
         harga:
             b.harga > 0 ? 'Rp ${formatRibuan(b.harga)}' : 'Tanya harga di kios',
-        kios: b.pemasok.isEmpty ? 'Pasar Buku Wilis' : b.pemasok,
-        namaToko: b.pemasok.isEmpty ? 'Pasar Buku Wilis' : b.pemasok,
-        pemilikToko: 'Penjual di Pasar Buku Wilis',
-        lokasiToko: 'Pasar Buku Wilis',
+        kios: b.kiosId?.trim().isNotEmpty == true ? b.kiosId! : 'Tidak dicantumkan',
+        namaToko: b.pemasok.trim().isEmpty ? 'Tidak dicantumkan' : b.pemasok,
+        pemilikToko: 'Tidak dicantumkan',
+        lokasiToko: b.kiosId?.trim().isNotEmpty == true ? 'Kios Blok ${b.kiosId}' : 'Tidak dicantumkan',
         kategori: b.kategori,
-        penerbit: b.pemasok.isEmpty ? 'Tidak dicantumkan' : b.pemasok,
-        tahunTerbit: b.tanggal.isEmpty ? 'Belum dicantumkan' : b.tanggal,
-        jumlahHalaman: 'Belum dicantumkan',
-        kondisi: tipisLabel(b.jumlah),
-        jumlahTerjual: '${b.jumlah} tersedia di Wilis',
-        ringkasan:
-            '${b.judul} karya ${b.penulis}. Stok tercatat ${b.jumlah} eksemplar di Pasar Buku Wilis.',
+        penerbit: b.penerbit?.trim().isNotEmpty == true ? b.penerbit! : 'Tidak dicantumkan',
+        tahunTerbit: b.tahunTerbit?.trim().isNotEmpty == true ? b.tahunTerbit! : 'Tidak dicantumkan',
+        jumlahHalaman: b.jumlahHalaman == null ? 'Tidak dicantumkan' : '${b.jumlahHalaman} halaman',
+        kondisi: b.kondisiFisik?.trim().isNotEmpty == true ? b.kondisiFisik! : 'Tidak dicantumkan',
+        jumlahTerjual: 'Tidak dicantumkan',
+        jamBuka: 'Tidak dicantumkan',
+        ringkasan: b.deskripsi?.trim().isNotEmpty == true ? b.deskripsi! : 'Tidak dicantumkan',
       );
 
   String tipisLabel(int jumlah) => jumlah < _menipis

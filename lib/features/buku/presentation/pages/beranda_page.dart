@@ -121,25 +121,35 @@ class _BerandaPageState extends State<BerandaPage> {
       'majalah' => 'assets/images/kategori_7.png',
       _ => 'assets/images/kategori_8.png',
     };
-    final kios = buku.pemasok.isEmpty ? 'Pasar Buku Wilis' : buku.pemasok;
+    final namaToko = buku.pemasok.trim().isEmpty ? 'Tidak dicantumkan' : buku.pemasok;
+    final kios = buku.kiosId?.trim().isNotEmpty == true
+        ? buku.kiosId!
+        : 'Tidak dicantumkan';
+    final galeri = [
+      if (buku.coverUrl?.trim().isNotEmpty == true) buku.coverUrl!,
+      ...buku.fotoTambahanUrls,
+    ];
     return BukuTemuan(
       gambar: gambar,
       gambarUrl: buku.coverUrl,
+      galeri: galeri,
       info: '${buku.jumlah} eksemplar tersedia',
+      stokTersedia: buku.jumlah > 0 ? '${buku.jumlah} eksemplar tersedia' : 'Stok habis',
       judul: buku.judul,
       penulis: buku.penulis,
       harga: buku.harga > 0 ? 'Rp ${formatRibuan(buku.harga)}' : 'Tanyakan harga di kios',
       kios: kios,
       kategori: buku.kategori,
-      penerbit: 'Tidak dicantumkan',
-      tahunTerbit: 'Belum dicantumkan',
-      kondisi: 'Tanyakan kondisi buku di kios',
-      jumlahTerjual: '${buku.jumlah} tersedia di Wilis',
-      namaToko: kios,
-      pemilikToko: 'Penjual di Pasar Buku Wilis',
-      lokasiToko: kios,
-      ringkasan:
-          '${buku.judul} karya ${buku.penulis}. Stok tercatat ${buku.jumlah} eksemplar di Pasar Buku Wilis.',
+      penerbit: buku.penerbit?.trim().isNotEmpty == true ? buku.penerbit! : 'Tidak dicantumkan',
+      tahunTerbit: buku.tahunTerbit?.trim().isNotEmpty == true ? buku.tahunTerbit! : 'Tidak dicantumkan',
+      jumlahHalaman: buku.jumlahHalaman == null ? 'Tidak dicantumkan' : '${buku.jumlahHalaman} halaman',
+      kondisi: buku.kondisiFisik?.trim().isNotEmpty == true ? buku.kondisiFisik! : 'Tidak dicantumkan',
+      jumlahTerjual: 'Tidak dicantumkan',
+      namaToko: namaToko,
+      pemilikToko: 'Tidak dicantumkan',
+      lokasiToko: kios == 'Tidak dicantumkan' ? kios : 'Kios Blok $kios',
+      jamBuka: 'Tidak dicantumkan',
+      ringkasan: buku.deskripsi?.trim().isNotEmpty == true ? buku.deskripsi! : 'Tidak dicantumkan',
     );
   }
 

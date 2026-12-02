@@ -8,6 +8,13 @@ class Buku {
   final int jumlah;
   final int harga;
   final String? coverUrl;
+  final String? deskripsi;
+  final String? penerbit;
+  final String? tahunTerbit;
+  final String? kondisiFisik;
+  final int? jumlahHalaman;
+  final String? kiosId;
+  final List<String> fotoTambahanUrls;
 
   const Buku({
     this.id,
@@ -19,5 +26,12 @@ class Buku {
     required this.pemasok,
     required this.harga,
     this.coverUrl,
+    this.deskripsi,
+    this.penerbit,
+    this.tahunTerbit,
+    this.kondisiFisik,
+    this.jumlahHalaman,
+    this.kiosId,
+    this.fotoTambahanUrls = const [],
   });
 }
