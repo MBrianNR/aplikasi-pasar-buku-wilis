@@ -29,5 +29,14 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<User> uploadProfilePhoto(String filePath) => remoteDataSource.uploadProfilePhoto(filePath);
 
   @override
+  Future<Map<String, dynamic>?> getMyStore() => remoteDataSource.getMyStore();
+
+  @override
+  Future<Map<String, dynamic>> uploadStoreDocument(String filePath) => remoteDataSource.uploadStoreDocument(filePath);
+
+  @override
+  Future<Map<String, dynamic>> submitStoreApplication(Map<String, dynamic> data) => remoteDataSource.submitStoreApplication(data);
+
+  @override
   Future<void> logout() async => remoteDataSource.logout();
 }

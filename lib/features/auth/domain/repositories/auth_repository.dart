@@ -6,5 +6,8 @@ abstract class AuthRepository {
   Future<User> loginWithEmail(String email, String password);
   Future<User> register({required String name, required String email, required String password});
   Future<User> uploadProfilePhoto(String filePath);
+  Future<Map<String, dynamic>?> getMyStore();
+  Future<Map<String, dynamic>> uploadStoreDocument(String filePath);
+  Future<Map<String, dynamic>> submitStoreApplication(Map<String, dynamic> data);
   Future<void> logout();
 }

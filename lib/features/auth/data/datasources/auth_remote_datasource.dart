@@ -12,6 +12,9 @@ abstract class AuthRemoteDataSource {
   Future<UserModel> loginWithEmail(String email, String password);
   Future<UserModel> register(String name, String email, String password);
   Future<UserModel> uploadProfilePhoto(String filePath);
+  Future<Map<String, dynamic>?> getMyStore();
+  Future<Map<String, dynamic>> uploadStoreDocument(String filePath);
+  Future<Map<String, dynamic>> submitStoreApplication(Map<String, dynamic> data);
   Future<void> logout();
 }
 
@@ -178,6 +181,71 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     _currentUser = UserModel(nama: current.nama, email: current.email, fotoProfilUrl: url);
     await storage.write(key: _userKey, value: jsonEncode(_currentUser!.toJson()));
     return _currentUser!;
+  }
+
+  Future<String> _authToken() async {
+    final token = await storage.read(key: _tokenKey);
+    if (token == null || token.isEmpty) throw const ApiException('Sesi akun tidak ditemukan. Silakan masuk kembali.');
+    return token;
+  }
+
+  Map<String, dynamic> _decodeResponse(http.Response response) {
+    dynamic result;
+    try { result = jsonDecode(utf8.decode(response.bodyBytes)); }
+    catch (_) { throw const ApiException('Respons server tidak dapat dibaca.'); }
+    if (response.statusCode < 200 || response.statusCode >= 300 || result is! Map || result['success'] != true) {
+      final message = result is Map && result['message'] is String ? result['message'] as String : 'Permintaan gagal (${response.statusCode}).';
+      throw ApiException(message);
+    }
+    return Map<String, dynamic>.from(result);
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getMyStore() async {
+    final token = await _authToken();
+    try {
+      final response = await client.get(Uri.parse('$baseUrl/pengunjung/toko'), headers: {
+        'Authorization': 'Bearer $token', 'Accept': 'application/json',
+      }).timeout(const Duration(seconds: 15));
+      final result = _decodeResponse(response);
+      final data = result['data'];
+      final kios = data is Map ? data['kios'] : null;
+      return kios is Map ? Map<String, dynamic>.from(kios) : null;
+    } on ApiException { rethrow; }
+    catch (_) { throw const ApiException('Tidak dapat memuat status toko. Periksa koneksi internet Anda.'); }
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadStoreDocument(String filePath) async {
+    final token = await _authToken();
+    final request = http.MultipartRequest('POST', Uri.parse('$blobBaseUrl/api/pengunjung/toko/document'))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..files.add(await http.MultipartFile.fromPath('document', filePath));
+    try {
+      final streamed = await request.send().timeout(const Duration(seconds: 45));
+      final result = _decodeResponse(await http.Response.fromStream(streamed));
+      final data = result['data'];
+      if (data is! Map || data['dokumen_identitas_url'] is! String || data['dokumen_identitas_file_key'] is! String) {
+        throw const ApiException('Server tidak mengirim data dokumen yang valid.');
+      }
+      return Map<String, dynamic>.from(data);
+    } on ApiException { rethrow; }
+    catch (_) { throw const ApiException('Upload dokumen gagal. Periksa koneksi dan alamat server upload.'); }
+  }
+
+  @override
+  Future<Map<String, dynamic>> submitStoreApplication(Map<String, dynamic> data) async {
+    final token = await _authToken();
+    try {
+      final response = await client.post(Uri.parse('$baseUrl/pengunjung/toko'),
+        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: jsonEncode(data)).timeout(const Duration(seconds: 20));
+      final result = _decodeResponse(response);
+      final kios = (result['data'] as Map?)?['kios'];
+      if (kios is! Map) throw const ApiException('Data toko tidak diterima dari server.');
+      return Map<String, dynamic>.from(kios);
+    } on ApiException { rethrow; }
+    catch (_) { throw const ApiException('Pengajuan toko gagal dikirim. Periksa koneksi internet Anda.'); }
   }
 
   @override

@@ -5,7 +5,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
-import '../../../buku/presentation/pages/toko_saya_page.dart';
+import '../../../buku/presentation/pages/pendaftaran_toko_page.dart';
 import 'edit_akun_page.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../../../main_shell/presentation/pages/main_shell.dart';
@@ -126,7 +126,7 @@ class AkunPage extends StatelessWidget {
                   ikon: Icons.store_outlined,
                   judul: 'Toko Saya',
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const TokoSayaPage()),
+                    MaterialPageRoute(builder: (_) => const TokoSayaGatePage()),
                   ),
                 ),
                 _pemisah(),

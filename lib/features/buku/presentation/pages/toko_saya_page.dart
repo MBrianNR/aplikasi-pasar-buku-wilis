@@ -15,7 +15,8 @@ import '../widgets/buku_cover.dart';
 
 /// Katalog buku milik kios pada halaman Toko Saya.
 class TokoSayaPage extends StatefulWidget {
-  const TokoSayaPage({super.key});
+  final Map<String, dynamic> kios;
+  const TokoSayaPage({super.key, required this.kios});
 
   @override
   State<TokoSayaPage> createState() => _TokoSayaPageState();
@@ -37,6 +38,13 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   @override
   void initState() {
     super.initState();
+    _namaToko = widget.kios['nama']?.toString() ?? _namaToko;
+    _pemilik = widget.kios['pemilik']?.toString() ?? _pemilik;
+    _nomorKios = 'Kios ${widget.kios['id'] ?? ''}'.trim();
+    _tahun = widget.kios['tahun_berdiri']?.toString() ?? _tahun;
+    _whatsapp = widget.kios['whatsapp']?.toString() ?? _whatsapp;
+    _statusKios = widget.kios['status'] == 'tutup' ? 'Tutup' : 'Buka';
+    _jamBuka = widget.kios['jam_operasional']?.toString() ?? _jamBuka;
     _stokVm = Injection.get<StokKategoriViewModel>()..mulaiPantau();
   }
 
@@ -49,7 +57,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
 
   List<Buku> _hasil() {
     final query = _cari.text.trim().toLowerCase();
-    return _stokVm.buku.where((buku) {
+    return _bukuToko.where((buku) {
       final cocokCari = query.isEmpty ||
           buku.judul.toLowerCase().contains(query) ||
           buku.penulis.toLowerCase().contains(query);
@@ -62,6 +70,10 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
     }).toList()
       ..sort((a, b) => (b.id ?? 0).compareTo(a.id ?? 0));
   }
+
+  List<Buku> get _bukuToko => _stokVm.buku
+      .where((buku) => buku.kiosId == widget.kios['id']?.toString())
+      .toList();
 
   String _coverFallback(Buku buku) {
     final kategori = buku.kategori.toLowerCase();
@@ -206,7 +218,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                 const SizedBox(width: 9),
                 ListenableBuilder(
                   listenable: _stokVm,
-                  builder: (context, _) => Text('▣ ${_stokVm.buku.length} Buku', style: sans(11, color: AppColors.primary)),
+                  builder: (context, _) => Text('▣ ${_bukuToko.length} Buku', style: sans(11, color: AppColors.primary)),
                 ),
                 const Spacer(),
                 TextButton.icon(
@@ -241,8 +253,8 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
       );
 
   Widget _filterBuku() {
-    final semua = _stokVm.buku.length;
-    final tersedia = _stokVm.buku.where((buku) => buku.jumlah > 0).length;
+    final semua = _bukuToko.length;
+    final tersedia = _bukuToko.where((buku) => buku.jumlah > 0).length;
     final habis = semua - tersedia;
     return Wrap(spacing: 8, children: [
       _chipFilter('Semua', semua),
@@ -267,7 +279,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   }
 
   Widget _judulKatalog() => Row(children: [
-        Expanded(child: Text('Katalog Buku Kios  (${_stokVm.buku.length} judul)', style: sans(14, weight: FontWeight.w700))),
+        Expanded(child: Text('Katalog Buku Kios  (${_bukuToko.length} judul)', style: sans(14, weight: FontWeight.w700))),
         TextButton.icon(
           onPressed: () => _fiturBelumTersedia('Pengurutan katalog'),
           iconAlignment: IconAlignment.end,
