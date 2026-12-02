@@ -23,5 +23,5 @@ class Kios {
     this.menungguVerifikasi = false,
   });
 
-  String get label => nama.replaceFirst('Toko Buku ', '');
+  String get label => nama;
 }

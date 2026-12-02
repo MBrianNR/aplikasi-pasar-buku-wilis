@@ -63,7 +63,7 @@ class _ChatKiosPageState extends State<ChatKiosPage> {
     _penjual = PenjualChat(
       kodeKios: k.kode,
       nama: k.pemilik.split(' (').first,
-      namaToko: k.nama.replaceFirst('Toko Buku ', 'Toko '),
+      namaToko: k.nama,
       buka: k.buka,
       tutup: k.tutup,
       avatar: k.avatar,
@@ -234,7 +234,7 @@ class _ChatKiosPageState extends State<ChatKiosPage> {
               ),
             ]),
             const SizedBox(height: 10),
-            Text(k.nama.startsWith('Toko') ? k.nama : 'Toko Buku ${k.nama}', style: serif(22, height: 1.2)),
+            Text(k.nama, style: serif(22, height: 1.2)),
             const SizedBox(height: 8),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.person_outline, size: 18, color: AppColors.primary),

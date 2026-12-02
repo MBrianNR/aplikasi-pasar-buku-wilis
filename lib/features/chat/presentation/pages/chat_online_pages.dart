@@ -6,51 +6,194 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../kios/domain/entities/kios.dart';
 import '../../data/datasources/chat_remote_datasource.dart';
 import '../../domain/entities/produk_chat.dart';
-import '../widgets/gelembung_chat.dart' show ChipTanggal;
+import '../widgets/chip_tanggal.dart';
 
-class ChatInboxPage extends StatefulWidget {
-  const ChatInboxPage({super.key});
-  @override State<ChatInboxPage> createState() => _ChatInboxPageState();
+Future<void> showChatNotifications(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ChatNotificationsSheet(parentContext: context),
+    );
+
+class ChatNotificationsBell extends StatefulWidget {
+  final Color color;
+  const ChatNotificationsBell({super.key, this.color = AppColors.ink});
+
+  @override
+  State<ChatNotificationsBell> createState() => _ChatNotificationsBellState();
 }
 
-class _ChatInboxPageState extends State<ChatInboxPage> {
+class _ChatNotificationsBellState extends State<ChatNotificationsBell> {
+  final _api = Injection.get<ChatRemoteDataSource>();
+  Timer? _timer;
+  int _unread = 0;
+  bool _loadingCount = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshUnread();
+    _timer = Timer.periodic(const Duration(seconds: 10), (_) => _refreshUnread());
+  }
+
+  Future<void> _refreshUnread() async {
+    if (_loadingCount) return;
+    _loadingCount = true;
+    try {
+      final conversations = await _api.daftarPercakapan();
+      final unread = conversations.fold<int>(
+        0,
+        (total, row) => total + (int.tryParse('${row['jumlah_belum_dibaca'] ?? 0}') ?? 0),
+      );
+      if (mounted && unread != _unread) setState(() => _unread = unread);
+    } catch (_) {
+      // Keep the last known count during temporary network failures.
+    } finally {
+      _loadingCount = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: 'Notifikasi',
+        onPressed: () => showChatNotifications(context).then((_) => _refreshUnread()),
+        icon: Stack(clipBehavior: Clip.none, children: [
+          Icon(Icons.notifications_none, color: widget.color),
+          if (_unread > 0)
+            Positioned(
+              right: 0,
+              top: 0,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+              ),
+            ),
+        ]),
+      );
+}
+
+class _ChatNotificationsSheet extends StatefulWidget {
+  final BuildContext parentContext;
+  const _ChatNotificationsSheet({required this.parentContext});
+
+  @override
+  State<_ChatNotificationsSheet> createState() => _ChatNotificationsSheetState();
+}
+
+class _ChatNotificationsSheetState extends State<_ChatNotificationsSheet> {
   final _api = Injection.get<ChatRemoteDataSource>();
   List<Map<String, dynamic>> _items = [];
   bool _loading = true;
   String? _error;
-  @override void initState() { super.initState(); _load(); }
-  Future<void> _load() async {
-    try { final rows = await _api.daftarPercakapan(); if (mounted) setState(() { _items = rows; _error = null; _loading = false; }); }
-    catch (e) { if (mounted) setState(() { _error = e.toString(); _loading = false; }); }
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
-  @override Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFFAF8FF),
-    appBar: AppBar(title: const Text('Pesan Masuk'), backgroundColor: Colors.white, foregroundColor: AppColors.ink),
-    body: _loading ? const Center(child: CircularProgressIndicator()) : _error != null
-      ? _StateMessage(text: _error!, retry: _load)
-      : _items.isEmpty ? const _StateMessage(text: 'Belum ada percakapan dengan kios Anda.')
-      : RefreshIndicator(onRefresh: _load, child: ListView.separated(
-          itemCount: _items.length, separatorBuilder: (_, __) => const Divider(height: 1),
-          itemBuilder: (context, i) {
-            final row = _items[i];
-            final kioskId = '${row['kios_id'] ?? ''}';
-            final kioskName = '${row['nama_toko'] ?? 'Toko'}';
-            final person = '${row['nama_lawan'] ?? 'Pengunjung'}';
-            final kios = Kios(kode: kioskId, nama: kioskName, pemilik: person, spesialisasi: const [], jumlahArsip: '0', buka: true);
-            return ListTile(
-              leading: _chatAvatar('${row['foto_lawan'] ?? ''}', person, 48),
-              title: Text(person, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text('${row['pesan_terakhir'] ?? 'Mulai percakapan'}', maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: Text(kioskId, style: const TextStyle(color: AppColors.primary)),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatOnlinePage(
-                kios: kios,
-                conversationId: int.tryParse('${row['id']}'),
-                avatarUrl: row['foto_lawan'] as String?,
-              ))).then((_) => _load()),
-            );
-          },
-        )),
-  );
+
+  Future<void> _load() async {
+    try {
+      final rows = await _api.daftarPercakapan();
+      if (!mounted) return;
+      setState(() {
+        _items = rows.where((row) => '${row['pesan_terakhir'] ?? ''}'.trim().isNotEmpty).toList();
+        _error = null;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  void _openConversation(Map<String, dynamic> row) {
+    final kioskId = '${row['kios_id'] ?? ''}';
+    final kiosk = Kios(
+      kode: kioskId,
+      nama: '${row['nama_toko'] ?? 'Toko'}',
+      pemilik: '${row['nama_lawan'] ?? 'Pengunjung'}',
+      spesialisasi: const [],
+      jumlahArsip: '0',
+      buka: true,
+    );
+    final route = MaterialPageRoute(
+      builder: (_) => ChatOnlinePage(
+        kios: kiosk,
+        conversationId: int.tryParse('${row['id']}'),
+        avatarUrl: row['foto_lawan'] as String?,
+        lawanNamaToko: row['nama_toko_lawan'] as String?,
+        lawanKodeKios: row['kios_lawan_id'] as String?,
+      ),
+    );
+    Navigator.of(context).pop();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.parentContext.mounted) Navigator.of(widget.parentContext).push(route);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Container(
+          height: MediaQuery.sizeOf(context).height * 0.72,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+          ),
+          child: Column(children: [
+            const SizedBox(height: 10),
+            Container(width: 38, height: 4, decoration: BoxDecoration(color: AppColors.slate200, borderRadius: BorderRadius.circular(4))),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 8, 10),
+              child: Row(children: [
+                Expanded(child: Text('Notifikasi', style: sans(18, weight: FontWeight.w700, color: AppColors.ink))),
+                IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+              ]),
+            ),
+            const Divider(height: 1),
+            Expanded(child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                    ? _StateMessage(text: _error!, retry: _load)
+                    : _items.isEmpty
+                        ? const _StateMessage(text: 'Belum ada notifikasi.')
+                        : RefreshIndicator(
+                            onRefresh: _load,
+                            child: ListView.separated(
+                              itemCount: _items.length,
+                              separatorBuilder: (_, __) => const Divider(height: 1, indent: 68),
+                              itemBuilder: (context, index) {
+                                final row = _items[index];
+                                final name = '${row['nama_lawan'] ?? 'Pengguna'}';
+                                final store = '${row['nama_toko_lawan'] ?? ''}'.trim();
+                                final preview = '${row['pesan_terakhir'] ?? ''}';
+                                final unread = int.tryParse('${row['jumlah_belum_dibaca'] ?? 0}') ?? 0;
+                                return ListTile(
+                                  leading: _chatAvatar(row['foto_lawan'] as String?, name, 44),
+                                  title: Text(store.isEmpty ? name : '$name · $store', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(14, weight: FontWeight.w700, color: AppColors.ink)),
+                                  subtitle: Text(preview, maxLines: 2, overflow: TextOverflow.ellipsis, style: sans(12, color: AppColors.body)),
+                                  trailing: unread > 0
+                                      ? Container(width: 20, height: 20, alignment: Alignment.center, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle), child: Text('$unread', style: sans(10, weight: FontWeight.w700, color: Colors.white)))
+                                      : const Icon(Icons.chevron_right, color: AppColors.muted),
+                                  onTap: () => _openConversation(row),
+                                );
+                              },
+                            ),
+                          )),
+          ]),
+        ),
+      );
 }
 
 class ChatOnlinePage extends StatefulWidget {
@@ -58,7 +201,9 @@ class ChatOnlinePage extends StatefulWidget {
   final int? conversationId;
   final ProdukChat? produk;
   final String? avatarUrl;
-  const ChatOnlinePage({super.key, required this.kios, this.conversationId, this.produk, this.avatarUrl});
+  final String? lawanNamaToko;
+  final String? lawanKodeKios;
+  const ChatOnlinePage({super.key, required this.kios, this.conversationId, this.produk, this.avatarUrl, this.lawanNamaToko, this.lawanKodeKios});
   @override State<ChatOnlinePage> createState() => _ChatOnlinePageState();
 }
 
@@ -68,7 +213,8 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
   final _scroll = ScrollController();
   final List<Map<String, dynamic>> _messages = [];
   late String _namaLawan;
-  late String _namaToko;
+  String? _namaToko;
+  String? _kodeKiosLawan;
   String? _fotoLawan;
   Timer? _timer;
   int? _conversationId;
@@ -78,7 +224,8 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
     super.initState();
     _conversationId = widget.conversationId;
     _namaLawan = widget.kios.pemilik;
-    _namaToko = widget.kios.nama;
+    _namaToko = widget.lawanNamaToko;
+    _kodeKiosLawan = widget.lawanKodeKios;
     _fotoLawan = widget.avatarUrl;
     _open();
   }
@@ -91,6 +238,7 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
         if (store is Map) {
           _namaLawan = '${store['pemilik'] ?? _namaLawan}';
           _namaToko = '${store['nama'] ?? _namaToko}';
+          _kodeKiosLawan = '${store['id'] ?? _kodeKiosLawan}';
           _fotoLawan = store['foto_profil_url'] as String? ?? _fotoLawan;
         }
       }
@@ -130,7 +278,8 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(_namaLawan, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(15, weight: FontWeight.w700, color: AppColors.ink)),
-          Text('$_namaToko (Blok ${widget.kios.kode})', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(11.5, color: AppColors.body)),
+          if (_namaToko != null && _namaToko!.trim().isNotEmpty && _kodeKiosLawan != null && _kodeKiosLawan!.trim().isNotEmpty)
+            Text('$_namaToko (Blok $_kodeKiosLawan)', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(11.5, color: AppColors.body)),
         ])),
       ]),
       actions: [PopupMenuButton<String>(
@@ -186,7 +335,10 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
   );
 
   Widget _messageBubble(Map<String, dynamic> message, bool mine) {
-    final time = DateTime.tryParse('${message['dibuat_pada'] ?? ''}');
+    final epochMs = num.tryParse('${message['dibuat_pada_epoch_ms'] ?? ''}');
+    final time = epochMs == null
+        ? DateTime.tryParse('${message['dibuat_pada'] ?? ''}')
+        : DateTime.fromMillisecondsSinceEpoch(epochMs.toInt(), isUtc: true).toLocal();
     final timeText = time == null ? '' : '${time.hour.toString().padLeft(2, '0')}.${time.minute.toString().padLeft(2, '0')}';
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.76),
@@ -197,7 +349,12 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
         boxShadow: const [BoxShadow(color: Color(0x10000000), blurRadius: 8, offset: Offset(0, 3))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (!mine) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('${message['nama_pengirim'] ?? _namaLawan} ($_namaToko)', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13, weight: FontWeight.w700, color: AppColors.primary))),
+        if (!mine) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(
+          message['nama_toko_pengirim'] is String && (message['nama_toko_pengirim'] as String).trim().isNotEmpty
+              ? '${message['nama_pengirim'] ?? _namaLawan} (${message['nama_toko_pengirim']})'
+              : '${message['nama_pengirim'] ?? _namaLawan}',
+          maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13, weight: FontWeight.w700, color: AppColors.primary),
+        )),
         Text('${message['isi'] ?? ''}', style: sans(14, height: 1.5, color: mine ? Colors.white : AppColors.ink)),
         Align(alignment: Alignment.bottomRight, child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text(timeText, style: sans(10, color: mine ? Colors.white70 : AppColors.muted)),

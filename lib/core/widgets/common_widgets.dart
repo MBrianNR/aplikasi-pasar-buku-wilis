@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../../features/chat/presentation/pages/chat_online_pages.dart' show ChatNotificationsBell;
 
 /// Logo Pasar Buku Wilis (aset hasil potong dari desain).
 class WilisLogo extends StatelessWidget {
@@ -48,22 +49,7 @@ class WilisHeader extends StatelessWidget {
             icon: const Icon(Icons.bookmark_border, color: AppColors.ink),
             onPressed: () => pesan(context, 'Daftar buku tersimpan belum tersedia di prototipe.'),
           ),
-          IconButton(
-            tooltip: 'Notifikasi',
-            icon: Stack(clipBehavior: Clip.none, children: [
-              const Icon(Icons.notifications_none, color: AppColors.ink),
-              Positioned(
-                right: 1,
-                top: 0,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                ),
-              ),
-            ]),
-            onPressed: () => pesan(context, 'Belum ada notifikasi baru.'),
-          ),
+          const ChatNotificationsBell(),
         ]),
       );
 }
