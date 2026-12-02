@@ -290,7 +290,10 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
               const Icon(Icons.access_time, size: 16, color: AppColors.green),
               const SizedBox(width: 7),
               Expanded(
-                child: Text('Buka hari ini (${buku.jamBuka} WIB)',
+                child: Text(
+                    _display(buku.jamBuka) == 'Tidak dicantumkan'
+                        ? 'Jam operasional: Tidak dicantumkan'
+                        : 'Buka hari ini (${buku.jamBuka} WIB)',
                     style: sans(12, color: AppColors.body)),
               ),
             ],
