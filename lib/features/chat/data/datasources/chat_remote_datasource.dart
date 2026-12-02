@@ -25,11 +25,11 @@ class ChatRemoteDataSource {
     return Map<String, dynamic>.from(json['data'] as Map? ?? const {});
   }
 
-  Future<int> bukaPercakapan(String kiosId) async {
+  Future<Map<String, dynamic>> bukaPercakapan(String kiosId) async {
     final data = await _request('POST', '/percakapan', body: {'kios_id': kiosId});
     final id = int.tryParse('${data['percakapan_id']}');
     if (id == null) throw const ApiException('ID percakapan tidak diterima dari server.');
-    return id;
+    return {...data, 'percakapan_id': id};
   }
   Future<List<Map<String, dynamic>>> daftarPercakapan() async {
     final rows = (await _request('GET', '/percakapan'))['percakapan'];

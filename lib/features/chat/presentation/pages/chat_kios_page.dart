@@ -39,7 +39,7 @@ class ChatKiosPage extends StatefulWidget {
       if (!context.mounted || auth.currentUser == null) return;
     }
     if (!context.mounted) return;
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => ChatOnlinePage(kios: kios)));
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => ChatOnlinePage(kios: kios, produk: produk)));
   }
 
   @override
