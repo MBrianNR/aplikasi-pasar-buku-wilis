@@ -9,6 +9,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../domain/entities/buku.dart';
 import 'edit_profil_toko_page.dart';
+import 'tambah_buku_page.dart';
 import '../viewmodels/stok_kategori_viewmodel.dart';
 import '../widgets/buku_cover.dart';
 
@@ -129,7 +130,9 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                     SizedBox(
                       height: 48,
                       child: FilledButton.icon(
-                        onPressed: () => _fiturBelumTersedia('Penambahan buku'),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const TambahBukuPage()),
+                        ),
                         icon: const Icon(Icons.add_circle_outline),
                         label: Text('+ Tambah Buku Baru', style: sans(15, weight: FontWeight.w700, color: Colors.white)),
                         style: FilledButton.styleFrom(
