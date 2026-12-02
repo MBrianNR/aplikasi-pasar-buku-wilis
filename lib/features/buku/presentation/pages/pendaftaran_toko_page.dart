@@ -245,14 +245,44 @@ class _PendaftaranTokoPageState extends State<PendaftaranTokoPage> {
   );
 
   Widget _documentPicker() => InkWell(
-    onTap: _pickDocument,
-    borderRadius: BorderRadius.circular(14),
-    child: Container(height: 110, width: double.infinity, decoration: BoxDecoration(color: const Color(0xFFF1F2FF), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(_documentPath == null ? Icons.add_photo_alternate_outlined : Icons.check_circle_outline, color: AppColors.primary, size: 28),
-        const SizedBox(height: 5),
-        Text(_documentPath == null ? 'Ambil Foto atau Pilih File' : 'Dokumen siap diunggah', style: sans(12, weight: FontWeight.w600)),
-        Text('Format JPG/JPEG/PNG, maksimal 5 MB', style: sans(11, color: AppColors.muted)),
-      ])),
-  );
+        onTap: _pickDocument,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: double.infinity,
+          height: _documentPath == null ? 110 : 210,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1F2FF),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: _documentPath == null
+              ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary, size: 28),
+                  const SizedBox(height: 5),
+                  Text('Ambil Foto atau Pilih File', style: sans(12, weight: FontWeight.w600)),
+                  Text('Format JPG/JPEG/PNG, maksimal 5 MB', style: sans(11, color: AppColors.muted)),
+                ])
+              : Stack(fit: StackFit.expand, children: [
+                  Image.file(
+                    File(_documentPath!),
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.broken_image_outlined, size: 36, color: AppColors.muted)),
+                  ),
+                  Positioned(
+                    right: 8,
+                    bottom: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(color: Colors.white.withAlpha(240), borderRadius: BorderRadius.circular(20)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.edit_outlined, size: 15, color: AppColors.primary),
+                        const SizedBox(width: 5),
+                        Text('Ketuk untuk mengganti', style: sans(10, weight: FontWeight.w600, color: AppColors.primaryDark)),
+                      ]),
+                    ),
+                  ),
+                ]),
+        ),
+      );
 }
