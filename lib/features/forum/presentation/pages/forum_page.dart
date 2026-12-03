@@ -8,6 +8,7 @@ import '../../../auth/presentation/pages/login_page.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../domain/entities/post_forum.dart';
 import '../viewmodels/forum_viewmodel.dart';
+import '../widgets/forum_notifier.dart';
 
 class ForumPage extends StatefulWidget {
   const ForumPage({super.key});
@@ -23,6 +24,23 @@ class _ForumPageState extends State<ForumPage> {
   void initState() {
     super.initState();
     _vm.muatUlang();
+    ForumNotifier.diminta.addListener(_bukaDariNotifikasi);
+  }
+
+  @override
+  void dispose() {
+    ForumNotifier.diminta.removeListener(_bukaDariNotifikasi);
+    super.dispose();
+  }
+
+  Future<void> _bukaDariNotifikasi() async {
+    final diminta = ForumNotifier.diminta.value;
+    if (diminta == null) return;
+    await _vm.muatUlang();
+    if (!mounted) return;
+    ForumNotifier.diminta.value = null;
+    final cocok = _vm.posts.where((p) => p.id == diminta.id);
+    await _bukaTopik(cocok.isEmpty ? diminta : cocok.first);
   }
 
   Future<AuthViewModel?> _pastikanLogin() async {
@@ -282,7 +300,6 @@ class _HalamanTopikState extends State<_HalamanTopik> {
         if (widget.topik.balasan != null) widget.topik.balasan!,
         ...widget.topik.balasanTambahan,
       ];
-
   Future<void> _kirim() async {
     final isi = _balasanController.text.trim();
     if (isi.isEmpty || _mengirim) return;
@@ -420,7 +437,6 @@ class _HalamanTopikState extends State<_HalamanTopik> {
 class _KartuBalasan extends StatelessWidget {
   final KomentarForum balasan;
   const _KartuBalasan({required this.balasan});
-
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 9),

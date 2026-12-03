@@ -295,10 +295,15 @@ class WilisBottomNav extends StatelessWidget {
                   child: InkWell(
                     onTap: () => onTap(i),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(
-                        i == index ? _item[i].$2 : _item[i].$1,
-                        size: 24,
-                        color: i == index ? AppColors.primary : AppColors.muted,
+                      AnimatedScale(
+                        scale: i == index ? 1.15 : 1,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutBack,
+                        child: Icon(
+                          i == index ? _item[i].$2 : _item[i].$1,
+                          size: 24,
+                          color: i == index ? AppColors.primary : AppColors.muted,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -310,8 +315,10 @@ class WilisBottomNav extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Container(
-                        width: 22,
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        width: i == index ? 22 : 0,
                         height: 2.5,
                         decoration: BoxDecoration(
                           color: i == index ? AppColors.primary : Colors.transparent,

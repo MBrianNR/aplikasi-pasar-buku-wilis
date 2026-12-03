@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../forum/domain/entities/post_forum.dart';
+import '../../../forum/presentation/widgets/forum_notifier.dart';
 import '../../../kios/domain/entities/kios.dart';
 import '../../data/datasources/chat_remote_datasource.dart';
 import '../../domain/entities/produk_chat.dart';
@@ -62,10 +64,18 @@ class _ChatNotificationsBellState extends State<ChatNotificationsBell> {
   @override
   Widget build(BuildContext context) => IconButton(
         tooltip: 'Notifikasi',
-        onPressed: () => showChatNotifications(context).then((_) => _refreshUnread()),
-        icon: Stack(clipBehavior: Clip.none, children: [
+        onPressed: () {
+          if (ForumNotifier.baru.value != null) {
+            ForumNotifier.tampilkan(context);
+          } else {
+            showChatNotifications(context).then((_) => _refreshUnread());
+          }
+        },
+        icon: ValueListenableBuilder<PostForum?>(
+          valueListenable: ForumNotifier.baru,
+          builder: (_, topikBaru, __) => Stack(clipBehavior: Clip.none, children: [
           Icon(Icons.notifications_none, color: widget.color),
-          if (_unread > 0)
+          if (_unread > 0 || topikBaru != null)
             Positioned(
               right: 0,
               top: 0,
@@ -76,6 +86,7 @@ class _ChatNotificationsBellState extends State<ChatNotificationsBell> {
               ),
             ),
         ]),
+        ),
       );
 }
 
