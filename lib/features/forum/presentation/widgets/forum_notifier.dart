@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/notifications/fcm_push_service.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../data/datasources/forum_remote_datasource.dart';
 import '../../domain/entities/post_forum.dart';
@@ -49,14 +50,16 @@ class ForumNotifier {
         if (!milikSendiri && id > (terbaru?.id ?? 0)) terbaru = post;
       }
 
-      try {
-        await ForumPush.periksaBalasan(
-          Injection.get<ForumRemoteDataSource>(),
-          posts,
-          user.isLoggedIn ? user.nama : null,
-        );
-      } catch (e) {
-        debugPrint('[BalasanForum] pemeriksaan balasan gagal: $e');
+      if (!FcmPushService.aktif) {
+        try {
+          await ForumPush.periksaBalasan(
+            Injection.get<ForumRemoteDataSource>(),
+            posts,
+            user.isLoggedIn ? user.nama : null,
+          );
+        } catch (e) {
+          debugPrint('[BalasanForum] pemeriksaan balasan gagal: $e');
+        }
       }
 
       _idTerakhir = terbesar;

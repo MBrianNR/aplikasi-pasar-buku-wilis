@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show MediaType;
 
 import '../../../../core/config/google_config.dart';
+import '../../../../core/notifications/fcm_push_service.dart';
 import '../../../../core/utils/api_exception.dart';
 import '../models/user_model.dart';
 
@@ -97,6 +98,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     } catch (_) {
       await _bersihkanSesi();
     }
+    if (_currentUser != null) {
+      await FcmPushService.sesiMasuk(token, baseUrl);
+    }
   }
 
   bool _belumKedaluwarsa(String token) {
@@ -153,6 +157,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     await storage.write(key: _tokenKey, value: token);
     await storage.write(key: _userKey, value: jsonEncode(model.toJson()));
     _currentUser = model;
+    await FcmPushService.sesiMasuk(token, baseUrl);
     return model;
   }
 
@@ -420,6 +425,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> logout() async {
+    await FcmPushService.sesiKeluar();
     await _bersihkanSesi();
     // Keluar juga dari sesi Google di perangkat supaya login berikutnya
     // menampilkan pemilihan akun lagi. Gagal di sini tidak boleh menghalangi logout.

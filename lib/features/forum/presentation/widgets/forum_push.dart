@@ -11,6 +11,7 @@ import '../../../auth/data/datasources/auth_remote_datasource.dart';
 import '../../data/datasources/forum_remote_datasource.dart';
 import '../../domain/entities/post_forum.dart';
 import '../../../chat/presentation/widgets/chat_push.dart';
+import '../../../../core/notifications/fcm_push_service.dart';
 import 'forum_notifier.dart';
 
 const _tugas = 'cek_forum';
@@ -51,7 +52,9 @@ Future<void> _cekForumLatarBelakang() async {
       }
     }
     await prefs.setInt(_kunciId, terbesar);
-    await ForumPush.periksaBalasan(ForumRemoteDataSource(AuthRemoteDataSourceImpl()), posts, namaSaya);
+    if (!FcmPushService.aktif) {
+      await ForumPush.periksaBalasan(ForumRemoteDataSource(AuthRemoteDataSourceImpl()), posts, namaSaya);
+    }
   } catch (e) {
     debugPrint('Cek forum gagal: $e');
   }
@@ -66,12 +69,16 @@ class ForumPush with WidgetsBindingObserver {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static Future<void>? _siap;
   static bool _peluncuranDicek = false;
+  static bool _fcmAktif = false;
 
   static bool get _android =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   /// Dipanggil sekali saat aplikasi dibuka.
-  static Future<void> siapkan() => _siap ??= _mulai();
+  static Future<void> siapkan({bool fcmAktif = false}) {
+    _fcmAktif = _fcmAktif || fcmAktif;
+    return _siap ??= _mulai();
+  }
 
   static Future<void> _mulai() async {
     if (!_android) return;
@@ -80,20 +87,43 @@ class ForumPush with WidgetsBindingObserver {
       await _plugin
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(const AndroidNotificationChannel(
+            'chat',
+            'Pesan Chat',
+            description: 'Pesan dari penjual atau pembeli',
+            importance: Importance.high,
+          ));
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(const AndroidNotificationChannel(
+            'forum_balasan_v2',
+            'Balasan Forum',
+            description: 'Balasan baru pada topik forum',
+            importance: Importance.high,
+          ));
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
           ?.requestNotificationsPermission();
-      await Workmanager().initialize(forumCallbackDispatcher);
-      WidgetsBinding.instance.addObserver(_pengamat);
-      await Workmanager().registerPeriodicTask(
-        _tugas,
-        _tugas,
-        frequency: const Duration(minutes: 15), // batas minimum Android
-        constraints: Constraints(networkType: NetworkType.connected),
-        existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
-      );
+      if (!_fcmAktif) {
+        await Workmanager().initialize(forumCallbackDispatcher);
+        WidgetsBinding.instance.addObserver(_pengamat);
+        await Workmanager().registerPeriodicTask(
+          _tugas,
+          _tugas,
+          frequency: const Duration(minutes: 15), // batas minimum Android
+          constraints: Constraints(networkType: NetworkType.connected),
+          existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+        );
+      } else {
+        await Workmanager().cancelByUniqueName(_tugas);
+        await Workmanager().cancelByUniqueName(_tugasCepat);
+      }
     } catch (e) {
       debugPrint('Notifikasi forum tidak aktif: $e');
     }
-    await _mulaiLayananLatarBelakang();
+    if (!_fcmAktif) await _mulaiLayananLatarBelakang();
   }
 
   /// Layanan latar belakang (notifikasi kecil yang menetap) agar aplikasi tidak

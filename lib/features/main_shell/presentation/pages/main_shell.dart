@@ -47,7 +47,15 @@ class _MainShellState extends State<MainShell> {
     ForumNotifier.mulai();
     ChatPush.diminta.addListener(_keChat);
     ChatPush.mulai(Injection.get<ChatRemoteDataSource>());
-    WidgetsBinding.instance.addPostFrameCallback((_) => ForumPush.cekPeluncuran());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (ChatPush.diminta.value != null) {
+        _keChat();
+      } else if (ForumNotifier.diminta.value != null) {
+        _keForum();
+      } else {
+        ForumPush.cekPeluncuran();
+      }
+    });
   }
 
   @override

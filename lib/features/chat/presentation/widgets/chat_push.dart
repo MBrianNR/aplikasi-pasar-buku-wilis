@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../auth/data/datasources/auth_remote_datasource.dart';
 import '../../../forum/presentation/widgets/forum_push.dart';
+import '../../../../core/notifications/fcm_push_service.dart';
 import '../../data/datasources/chat_remote_datasource.dart';
 
 const _kunciTercatat = 'chat_terakhir_dinotifikasi';
@@ -27,6 +27,7 @@ class ChatPush {
 
   /// Memeriksa pesan baru setiap 10 detik selama aplikasi hidup.
   static void mulai(ChatRemoteDataSource api) {
+    if (FcmPushService.aktif) return;
     if (_timer != null) return;
     _periksaAman(api);
     _timer = Timer.periodic(const Duration(seconds: 10), (_) => _periksaAman(api));
