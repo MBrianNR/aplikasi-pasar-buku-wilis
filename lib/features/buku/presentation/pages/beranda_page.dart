@@ -14,7 +14,6 @@ import '../../domain/usecases/get_kategori_ringkas_usecase.dart';
 import '../viewmodels/stok_kategori_viewmodel.dart';
 import '../widgets/buku_cover.dart';
 import 'detail_buku_page.dart';
-import 'scan_cover_buku_page.dart';
 
 const _ikonKategori = [
   Icons.school_outlined,
@@ -153,22 +152,6 @@ class _BerandaPageState extends State<BerandaPage> {
     );
   }
 
-  Future<void> _bukaScannerAi() async {
-    final hasil = await Navigator.push<String?>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ScanCoverBukuPage(onNavigate: widget.onNavigate),
-      ),
-    );
-    if (!mounted) return;
-    if (hasil != null && hasil.isNotEmpty) {
-      setState(() {
-        _cari.text = hasil;
-      });
-      pesan(context, 'Mencari buku: $hasil');
-    }
-  }
-
   void _bukaDetailBuku(BukuTemuan buku) {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => DetailBukuPage(
@@ -197,8 +180,6 @@ class _BerandaPageState extends State<BerandaPage> {
               _pencarian(),
               const SizedBox(height: 12),
               _filter(),
-              const SizedBox(height: 14),
-              _bannerScanAi(),
               const SizedBox(height: 24),
               _judulKategori(),
               const SizedBox(height: 12),
@@ -299,21 +280,6 @@ class _BerandaPageState extends State<BerandaPage> {
                   children: [
                     InkWell(
                       borderRadius: BorderRadius.circular(10),
-                      onTap: _bukaScannerAi,
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(Icons.document_scanner_rounded,
-                            size: 19, color: Colors.white),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(10),
                       onTap: () => pesan(context,
                           'Filter lanjutan belum tersedia di prototipe.'),
                       child: Container(
@@ -349,95 +315,6 @@ class _BerandaPageState extends State<BerandaPage> {
           ),
         ),
       ]);
-
-  Widget _bannerScanAi() => InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: _bukaScannerAi,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.sky200),
-            gradient: const LinearGradient(
-              colors: [Color(0xFFF0F9FF), Colors.white],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primary, Color(0xFF006194)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.25),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: const Icon(Icons.document_scanner_rounded,
-                    color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text('Wilis AI Lens',
-                            style: sans(14,
-                                weight: FontWeight.w800, color: AppColors.ink)),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 1.5),
-                          decoration: BoxDecoration(
-                            color: AppColors.greenSoft,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text('FITUR AI',
-                              style: sans(9,
-                                  weight: FontWeight.w800,
-                                  color: AppColors.green)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Pindai cover buku untuk cari judul, estimasi harga bekas, & kios di Wilis',
-                      style: sans(11.5, color: AppColors.body),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: AppColors.primary),
-            ],
-          ),
-        ),
-      );
 
   Widget _filter() => SingleChildScrollView(
         scrollDirection: Axis.horizontal,

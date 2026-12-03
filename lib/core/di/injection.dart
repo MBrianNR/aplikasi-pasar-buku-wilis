@@ -10,7 +10,6 @@ import '../../features/auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../features/buku/data/datasources/buku_local_datasource.dart';
 import '../../features/buku/data/datasources/buku_remote_datasource.dart';
 import '../../features/buku/data/repositories/buku_repository_impl.dart';
-import '../../features/buku/data/services/ai_cover_scanner_service.dart';
 import '../../features/buku/domain/repositories/buku_repository.dart';
 import '../../features/buku/domain/usecases/create_buku_usecase.dart';
 import '../../features/buku/domain/usecases/get_buku_list_usecase.dart';
@@ -148,7 +147,6 @@ class Injection {
     registerSingleton<GetKategoriRingkasUseCase>(getKategoriRingkasUseCase);
     registerSingleton<GetKategoriTematikUseCase>(getKategoriTematikUseCase);
     registerSingleton<GetBukuTemuanUseCase>(getBukuTemuanUseCase);
-    registerSingleton<AiCoverScannerService>(AiCoverScannerService());
 
     // Kios
     final getDaftarKiosUseCase = GetDaftarKiosUseCase(kiosRepository);
