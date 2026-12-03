@@ -5,5 +5,5 @@ class CreatePostUseCase {
   final ForumRepository repository;
   CreatePostUseCase(this.repository);
 
-  void execute(PostForum post) => repository.addPost(post);
+  Future<PostForum> execute(PostForum post) => repository.addPost(post);
 }

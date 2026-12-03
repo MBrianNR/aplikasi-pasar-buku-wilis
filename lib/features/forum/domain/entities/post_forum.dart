@@ -1,4 +1,5 @@
 class KomentarForum {
+  final int? id;
   final String nama;
   final String kios;
   final String waktu;
@@ -6,6 +7,7 @@ class KomentarForum {
   final String avatar;
 
   const KomentarForum({
+    this.id,
     required this.nama,
     required this.kios,
     required this.waktu,
@@ -15,6 +17,9 @@ class KomentarForum {
 }
 
 class PostForum {
+  final int? id;
+  final String status;
+  final String judul;
   final String nama;
   final String kios;
   final String waktu;
@@ -25,8 +30,12 @@ class PostForum {
   int suka;
   int komentar;
   bool disukai;
+  final List<KomentarForum> balasanTambahan = [];
 
   PostForum({
+    this.id,
+    this.status = 'disetujui',
+    this.judul = '',
     required this.nama,
     required this.waktu,
     required this.isi,
@@ -38,4 +47,16 @@ class PostForum {
     this.komentar = 0,
     this.disukai = false,
   });
+
+  void tambahBalasan(KomentarForum balasanBaru) {
+    balasanTambahan.add(balasanBaru);
+    komentar++;
+  }
+
+  void gantiBalasan(List<KomentarForum> balasanBaru) {
+    balasanTambahan
+      ..clear()
+      ..addAll(balasanBaru);
+    komentar = balasanBaru.length + (balasan == null ? 0 : 1);
+  }
 }

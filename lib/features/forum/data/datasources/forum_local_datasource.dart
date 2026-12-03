@@ -2,13 +2,15 @@ import '../../domain/entities/post_forum.dart';
 
 abstract class ForumLocalDataSource {
   List<PostForum> getPosts();
+  void replacePosts(List<PostForum> posts);
   void addPost(PostForum post);
   void toggleLike(PostForum post);
 }
 
 class ForumLocalDataSourceImpl implements ForumLocalDataSource {
-  final List<PostForum> _posts = [
+  List<PostForum> _posts = [
     PostForum(
+      judul: 'Mencari buku Sedjarah Djawa Timoer terbitan 1952',
       nama: 'Dimas Suryo Wicaksono',
       waktu: '15 Mei 2024 • 14:32 WIB',
       avatar: 'assets/images/avatar_dimas.png',
@@ -28,6 +30,7 @@ class ForumLocalDataSourceImpl implements ForumLocalDataSource {
       ),
     ),
     PostForum(
+      judul: 'Berbagi temuan: Robohnya Surau Kami cetakan perdana',
       nama: 'Anindya Putri',
       waktu: 'Kemarin • 09:15 WIB',
       avatar: 'assets/images/avatar_anindya.png',
@@ -39,6 +42,7 @@ class ForumLocalDataSourceImpl implements ForumLocalDataSource {
       komentar: 18,
     ),
     PostForum(
+      judul: 'Info buku filsafat dan kamus baru di kios',
       nama: 'Cak Slamet Riadi',
       kios: 'Kios B-12 Buku Lawas',
       waktu: '2 jam yang lalu',
@@ -53,6 +57,11 @@ class ForumLocalDataSourceImpl implements ForumLocalDataSource {
 
   @override
   List<PostForum> getPosts() => _posts;
+
+  @override
+  void replacePosts(List<PostForum> posts) {
+    _posts = posts;
+  }
 
   @override
   void addPost(PostForum post) {
