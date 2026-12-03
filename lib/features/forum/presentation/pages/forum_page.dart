@@ -53,7 +53,7 @@ class _ForumPageState extends State<ForumPage> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Topik dikirim. Topik akan terlihat oleh pengguna lain setelah disetujui admin.')),
+        const SnackBar(content: Text('Topik berhasil diterbitkan.')),
       );
     } catch (error) {
       if (!mounted) return;
@@ -201,11 +201,6 @@ class _KartuTopik extends StatelessWidget {
               ]),
               const SizedBox(height: 12),
               Text(topik.judul.isEmpty ? 'Diskusi baru' : topik.judul, style: sans(16, weight: FontWeight.w800, color: AppColors.primaryDark)),
-              if (topik.status == 'pending')
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text('Menunggu verifikasi admin', style: sans(11, weight: FontWeight.w700, color: const Color(0xFFB45309))),
-                ),
               const SizedBox(height: 5),
               Text(topik.isi, maxLines: 3, overflow: TextOverflow.ellipsis, style: sans(13, height: 1.45, color: AppColors.body)),
               const SizedBox(height: 12),
@@ -276,14 +271,6 @@ class _HalamanTopikState extends State<_HalamanTopik> {
                   Text(widget.topik.waktu, style: sans(11, color: AppColors.muted)),
                 ]))]),
                 const SizedBox(height: 14),
-                if (widget.topik.status == 'pending')
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(11),
-                    decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(11)),
-                    child: Text('Topik sedang menunggu persetujuan admin. Balasan akan dibuka setelah topik disetujui.', style: sans(12, color: const Color(0xFF9A3412))),
-                  ),
                 Text(widget.topik.isi, style: sans(14, height: 1.55, color: AppColors.body)),
               ]),
             ),
@@ -295,7 +282,7 @@ class _HalamanTopikState extends State<_HalamanTopik> {
             else
               for (final balasan in _balasan) _KartuBalasan(balasan: balasan),
           ])),
-          if (widget.topik.status != 'pending') SafeArea(top: false, child: Container(
+          SafeArea(top: false, child: Container(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, -2))]),
             child: Row(children: [
