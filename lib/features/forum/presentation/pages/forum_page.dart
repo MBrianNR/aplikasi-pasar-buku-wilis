@@ -300,7 +300,6 @@ class _HalamanTopikState extends State<_HalamanTopik> {
         if (widget.topik.balasan != null) widget.topik.balasan!,
         ...widget.topik.balasanTambahan,
       ];
-
   Future<void> _kirim() async {
     final isi = _balasanController.text.trim();
     if (isi.isEmpty || _mengirim) return;
@@ -438,7 +437,6 @@ class _HalamanTopikState extends State<_HalamanTopik> {
 class _KartuBalasan extends StatelessWidget {
   final KomentarForum balasan;
   const _KartuBalasan({required this.balasan});
-
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 9),
