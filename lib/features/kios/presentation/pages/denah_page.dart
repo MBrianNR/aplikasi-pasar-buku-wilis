@@ -453,7 +453,7 @@ class _DenahPageState extends State<DenahPage> {
           ),
         ]),
         const SizedBox(height: 8),
-        Text(k.nama.startsWith('Toko') ? k.nama : 'Toko Buku ${k.nama}',
+        Text(k.nama,
             style: serif(24, height: 1.2)),
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

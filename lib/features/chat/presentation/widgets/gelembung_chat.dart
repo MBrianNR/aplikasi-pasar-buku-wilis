@@ -251,7 +251,7 @@ class GelembungPenjual extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 if (!lanjutan) ...[
                   Text(
-                    '${penjual.nama} (${penjual.namaToko})',
+                    penjual.nama,
                     style: sans(15, weight: FontWeight.w700, color: AppColors.primaryDark),
                   ),
                   const SizedBox(height: 6),

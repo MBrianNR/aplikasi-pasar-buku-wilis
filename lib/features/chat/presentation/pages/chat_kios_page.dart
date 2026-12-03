@@ -6,6 +6,8 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../auth/data/datasources/auth_remote_datasource.dart';
+import '../../../auth/presentation/pages/login_page.dart';
 import '../../../kios/domain/entities/kios.dart';
 import '../../domain/entities/lampiran_foto.dart';
 import '../../domain/entities/penjual_chat.dart';
@@ -19,6 +21,7 @@ import '../viewmodels/chat_viewmodel.dart';
 import '../widgets/gelembung_chat.dart';
 import '../widgets/kolom_input_chat.dart';
 import '../widgets/saran_cepat.dart';
+import 'chat_online_pages.dart';
 
 /// Chat pengunjung dengan penjual satu kios. Setiap kios punya percakapannya
 /// sendiri; [produk] (opsional) menampilkan buku yang sedang ditanyakan.
@@ -29,11 +32,15 @@ class ChatKiosPage extends StatefulWidget {
   const ChatKiosPage({super.key, required this.kios, this.produk});
 
   /// Buka chat kios sebagai halaman baru.
-  static Future<void> buka(BuildContext context, {required Kios kios, ProdukChat? produk}) =>
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => ChatKiosPage(kios: kios, produk: produk)),
-      );
+  static Future<void> buka(BuildContext context, {required Kios kios, ProdukChat? produk}) async {
+    final auth = Injection.get<AuthRemoteDataSource>();
+    if (auth.currentUser == null) {
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginPage(returnToCaller: true)));
+      if (!context.mounted || auth.currentUser == null) return;
+    }
+    if (!context.mounted) return;
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => ChatOnlinePage(kios: kios, produk: produk)));
+  }
 
   @override
   State<ChatKiosPage> createState() => _ChatKiosPageState();
@@ -56,7 +63,7 @@ class _ChatKiosPageState extends State<ChatKiosPage> {
     _penjual = PenjualChat(
       kodeKios: k.kode,
       nama: k.pemilik.split(' (').first,
-      namaToko: k.nama.replaceFirst('Toko Buku ', 'Toko '),
+      namaToko: k.nama,
       buka: k.buka,
       tutup: k.tutup,
       avatar: k.avatar,
@@ -227,7 +234,7 @@ class _ChatKiosPageState extends State<ChatKiosPage> {
               ),
             ]),
             const SizedBox(height: 10),
-            Text(k.nama.startsWith('Toko') ? k.nama : 'Toko Buku ${k.nama}', style: serif(22, height: 1.2)),
+            Text(k.nama, style: serif(22, height: 1.2)),
             const SizedBox(height: 8),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.person_outline, size: 18, color: AppColors.primary),

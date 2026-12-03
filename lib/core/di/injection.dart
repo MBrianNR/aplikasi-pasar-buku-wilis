@@ -19,6 +19,7 @@ import '../../features/buku/domain/usecases/get_kategori_ringkas_usecase.dart';
 import '../../features/buku/domain/usecases/get_kategori_tematik_usecase.dart';
 import '../../features/buku/presentation/viewmodels/stok_kategori_viewmodel.dart';
 import '../../features/chat/data/datasources/chat_local_datasource.dart';
+import '../../features/chat/data/datasources/chat_remote_datasource.dart';
 import '../../features/chat/data/repositories/chat_repository_impl.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
 import '../../features/chat/domain/usecases/get_pesan_chat_usecase.dart';
@@ -27,6 +28,7 @@ import '../../features/chat/domain/usecases/hapus_percakapan_usecase.dart';
 import '../../features/chat/domain/usecases/kirim_pesan_usecase.dart';
 import '../../features/chat/domain/usecases/terima_balasan_usecase.dart';
 import '../../features/forum/data/datasources/forum_local_datasource.dart';
+import '../../features/forum/data/datasources/forum_remote_datasource.dart';
 import '../../features/forum/data/repositories/forum_repository_impl.dart';
 import '../../features/forum/domain/repositories/forum_repository.dart';
 import '../../features/forum/domain/usecases/create_post_usecase.dart';
@@ -90,12 +92,15 @@ class Injection {
 
     final forumLocalDataSource = ForumLocalDataSourceImpl();
     registerSingleton<ForumLocalDataSource>(forumLocalDataSource);
+    final forumRemoteDataSource = ForumRemoteDataSource(authRemoteDataSource);
+    registerSingleton<ForumRemoteDataSource>(forumRemoteDataSource);
 
     final tentangLocalDataSource = TentangLocalDataSourceImpl();
     registerSingleton<TentangLocalDataSource>(tentangLocalDataSource);
 
     final chatLocalDataSource = ChatLocalDataSourceImpl();
     registerSingleton<ChatLocalDataSource>(chatLocalDataSource);
+    registerSingleton<ChatRemoteDataSource>(ChatRemoteDataSource(authRemoteDataSource));
 
     // ----------------- REPOSITORIES -----------------
     final authRepository = AuthRepositoryImpl(authRemoteDataSource);
@@ -110,7 +115,7 @@ class Injection {
     final kiosRepository = KiosRepositoryImpl(kiosLocalDataSource, kiosRemoteDataSource);
     registerSingleton<KiosRepository>(kiosRepository);
 
-    final forumRepository = ForumRepositoryImpl(forumLocalDataSource);
+    final forumRepository = ForumRepositoryImpl(forumLocalDataSource, forumRemoteDataSource);
     registerSingleton<ForumRepository>(forumRepository);
 
     final tentangRepository = TentangRepositoryImpl(tentangLocalDataSource);
@@ -196,11 +201,7 @@ class Injection {
     );
     registerSingleton<DenahViewModel>(denahViewModel);
 
-    final forumViewModel = ForumViewModel(
-      getPostsUseCase: getPostsUseCase,
-      createPostUseCase: createPostUseCase,
-      toggleLikeUseCase: toggleLikeUseCase,
-    );
+    final forumViewModel = ForumViewModel(repository: forumRepository);
     registerSingleton<ForumViewModel>(forumViewModel);
   }
 }
