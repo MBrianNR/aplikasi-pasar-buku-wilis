@@ -17,6 +17,7 @@ const _tugas = 'cek_forum';
 const _tugasCepat = 'cek_forum_cepat';
 const _kunciId = 'forum_id_terakhir';
 const _kunciNama = 'forum_nama_saya';
+const _kunciBalasan = 'forum_jumlah_balasan';
 
 /// Dijalankan Android di latar belakang, walaupun aplikasi ditutup.
 @pragma('vm:entry-point')
@@ -50,6 +51,7 @@ Future<void> _cekForumLatarBelakang() async {
       }
     }
     await prefs.setInt(_kunciId, terbesar);
+    await ForumPush.periksaBalasan(ForumRemoteDataSource(AuthRemoteDataSourceImpl()), posts, namaSaya);
   } catch (e) {
     debugPrint('Cek forum gagal: $e');
   }
@@ -203,6 +205,95 @@ class ForumPush with WidgetsBindingObserver {
       debugPrint('Notifikasi forum gagal: $e');
     }
   }
+
+  static bool _samaNama(String? a, String? b) =>
+      (a ?? '').trim().toLowerCase() == (b ?? '').trim().toLowerCase();
+
+  /// Memberi tahu saat ada orang lain membalas topik milikmu, atau topik
+  /// orang lain yang pernah kamu balas. Dipakai oleh pemeriksaan di dalam
+  /// aplikasi dan oleh pekerja latar belakang.
+  ///
+  /// Topik milikmu selalu dicek langsung lewat daftar balasannya (tidak
+  /// bergantung pada angka `komentar` di daftar topik). Topik orang lain
+  /// hanya dicek kalau angka `komentar`-nya bertambah.
+  static Future<void> periksaBalasan(
+    ForumRemoteDataSource sumber,
+    List<PostForum> posts,
+    String? namaSaya,
+  ) async {
+    if (!_android || namaSaya == null || namaSaya.trim().isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    final pertamaKali = !prefs.containsKey(_kunciBalasan);
+    Map<String, dynamic> lama = {};
+    try {
+      lama = Map<String, dynamic>.from(jsonDecode(prefs.getString(_kunciBalasan) ?? '{}') as Map);
+    } catch (_) {}
+
+    final baru = <String, int>{};
+    var topikSendiri = 0;
+    for (final post in posts) {
+      final id = post.id;
+      if (id == null) continue;
+      final sebelumnya = (lama['$id'] as num?)?.toInt() ?? 0;
+      final milikSaya = _samaNama(post.nama, namaSaya);
+      baru['$id'] = post.komentar;
+
+      // Topik sendiri: selalu dicek (maks. 20 topik). Topik lain: hanya jika
+      // jumlah komentarnya naik dan ini bukan pemeriksaan pertama.
+      final perluCek = milikSaya
+          ? topikSendiri++ < 20
+          : (!pertamaKali && post.komentar > sebelumnya);
+      if (!perluCek) continue;
+
+      try {
+        final balasan = await sumber.getReplies(id);
+        baru['$id'] = balasan.length;
+        if (pertamaKali || balasan.length <= sebelumnya) continue;
+
+        final terlibat = milikSaya ||
+            balasan.take(sebelumnya).any((b) => _samaNama(b.nama, namaSaya));
+        final dariOrangLain = balasan
+            .skip(sebelumnya)
+            .where((b) => !_samaNama(b.nama, namaSaya))
+            .toList();
+        debugPrint('[BalasanForum] topik $id: total=${balasan.length} '
+            'sebelumnya=$sebelumnya terlibat=$terlibat '
+            'dariOrangLain=${dariOrangLain.length} saya="$namaSaya"');
+        if (!terlibat || dariOrangLain.isEmpty) continue;
+
+        final terbaru = dariOrangLain.last;
+        final judul = post.judul.isEmpty
+            ? (milikSaya ? 'topikmu' : 'diskusi')
+            : '"${post.judul}"';
+        await tampilkanKustom(
+          id: 200000 + id,
+          judul: '${terbaru.nama} membalas $judul',
+          isi: dariOrangLain.length > 1
+              ? '${terbaru.isi}  (${dariOrangLain.length} balasan baru)'
+              : terbaru.isi,
+          payload: '$id',
+          channelId: 'forum_balasan_v2',
+          channelNama: 'Balasan Forum',
+          channelDeskripsi: 'Balasan baru pada topik forum milikmu atau yang kamu ikuti',
+        );
+      } catch (e) {
+        debugPrint('[BalasanForum] cek balasan topik $id gagal: $e');
+        baru['$id'] = sebelumnya; // coba lagi pada pemeriksaan berikutnya
+      }
+    }
+    await prefs.setString(_kunciBalasan, jsonEncode(baru));
+
+    // Bantu mencari penyebab: tidak ada topik yang namanya cocok dengan akun.
+    if (topikSendiri == 0 && _namaDilaporkan != namaSaya) {
+      _namaDilaporkan = namaSaya;
+      final namaDiServer = posts.map((p) => p.nama).toSet().take(8).toList();
+      debugPrint('[BalasanForum] tidak ada topik atas nama "$namaSaya". '
+          'Nama penulis di server: $namaDiServer');
+    }
+  }
+
+  static String? _namaDilaporkan;
 
   /// Notifikasi umum (dipakai chat).
   static Future<void> tampilkanKustom({

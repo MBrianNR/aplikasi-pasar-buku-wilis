@@ -49,6 +49,16 @@ class ForumNotifier {
         if (!milikSendiri && id > (terbaru?.id ?? 0)) terbaru = post;
       }
 
+      try {
+        await ForumPush.periksaBalasan(
+          Injection.get<ForumRemoteDataSource>(),
+          posts,
+          user.isLoggedIn ? user.nama : null,
+        );
+      } catch (e) {
+        debugPrint('[BalasanForum] pemeriksaan balasan gagal: $e');
+      }
+
       _idTerakhir = terbesar;
       await ForumPush.catat(
         terbesar,
