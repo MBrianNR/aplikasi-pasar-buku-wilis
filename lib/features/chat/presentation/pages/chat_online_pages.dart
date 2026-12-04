@@ -8,6 +8,7 @@ import '../../../forum/presentation/widgets/forum_notifier.dart';
 import '../../../kios/domain/entities/kios.dart';
 import '../../data/datasources/chat_remote_datasource.dart';
 import '../../domain/entities/produk_chat.dart';
+import 'asisten_rekomendasi_page.dart';
 import '../widgets/chip_tanggal.dart';
 
 Future<void> showChatNotifications(BuildContext context) => showModalBottomSheet<void>(
@@ -153,6 +154,13 @@ class _ChatNotificationsSheetState extends State<_ChatNotificationsSheet> {
     });
   }
 
+  void _openAssistant() {
+    Navigator.of(context).pop();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.parentContext.mounted) AsistenRekomendasiPage.buka(widget.parentContext);
+    });
+  }
+
   @override
   Widget build(BuildContext context) => SafeArea(
         top: false,
@@ -169,6 +177,7 @@ class _ChatNotificationsSheetState extends State<_ChatNotificationsSheet> {
               padding: const EdgeInsets.fromLTRB(18, 10, 8, 10),
               child: Row(children: [
                 Expanded(child: Text('Notifikasi', style: sans(18, weight: FontWeight.w700, color: AppColors.ink))),
+                IconButton(tooltip: 'Asisten rekomendasi buku', onPressed: _openAssistant, icon: const Icon(Icons.auto_awesome, color: AppColors.primary)),
                 IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
               ]),
             ),

@@ -42,4 +42,16 @@ class ChatRemoteDataSource {
   Future<void> kirimPesan(int id, String text) async {
     await _request('POST', '/percakapan/$id/pesan', body: {'isi': text});
   }
+
+  Future<String> rekomendasiBuku({required String pesan, required List<Map<String, String>> riwayat}) async {
+    final data = await _request('POST', '/rekomendasi', body: {
+      'pesan': pesan,
+      'riwayat': riwayat,
+    });
+    final jawaban = data['jawaban'];
+    if (jawaban is! String || jawaban.trim().isEmpty) {
+      throw const ApiException('Asisten belum mengirim jawaban. Silakan coba lagi.');
+    }
+    return jawaban.trim();
+  }
 }
