@@ -17,7 +17,9 @@ class AsistenRekomendasiPage extends StatefulWidget {
         MaterialPageRoute(
             builder: (_) => const LoginPage(returnToCaller: true)),
       );
-      if (!context.mounted || berhasilMasuk != true || auth.currentUser == null) {
+      if (!context.mounted ||
+          berhasilMasuk != true ||
+          auth.currentUser == null) {
         return;
       }
     }
@@ -160,7 +162,7 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _kirim(),
                     decoration: InputDecoration(
-                      hintText: 'Contoh: novel sejarah di bawah Rp50.000',
+                      hintText: 'Apa yang sedang kamu pikirkan?',
                       hintStyle: sans(12, color: AppColors.muted),
                       filled: true,
                       fillColor: const Color(0xFFF2F3FF),

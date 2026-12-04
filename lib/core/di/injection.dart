@@ -75,7 +75,7 @@ class Injection {
     final authRemoteDataSource = AuthRemoteDataSourceImpl();
     registerSingleton<AuthRemoteDataSource>(authRemoteDataSource);
 
-    final bukuRemoteDataSource = BukuRemoteDataSourceImpl();
+    final bukuRemoteDataSource = BukuRemoteDataSourceImpl(auth: authRemoteDataSource);
     registerSingleton<BukuRemoteDataSource>(bukuRemoteDataSource);
 
     final bukuLocalDataSource = BukuLocalDataSourceImpl();

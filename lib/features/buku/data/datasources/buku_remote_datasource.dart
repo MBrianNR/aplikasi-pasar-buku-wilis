@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../../auth/data/datasources/auth_remote_datasource.dart';
 import '../../../../core/utils/api_exception.dart';
 import '../models/buku_model.dart';
 
@@ -12,8 +13,10 @@ abstract class BukuRemoteDataSource {
 
 class BukuRemoteDataSourceImpl implements BukuRemoteDataSource {
   final http.Client client;
+  final AuthRemoteDataSource auth;
 
-  BukuRemoteDataSourceImpl({http.Client? client}) : client = client ?? http.Client();
+  BukuRemoteDataSourceImpl({required this.auth, http.Client? client})
+      : client = client ?? http.Client();
 
   /// URL API backend. Bisa diganti saat run dengan --dart-define=API_URL=...
   String get baseUrl {
@@ -64,8 +67,32 @@ class BukuRemoteDataSourceImpl implements BukuRemoteDataSource {
 
   @override
   Future<BukuModel> createBuku(BukuModel b) async {
-    throw const ApiException(
-      'Penambahan buku dilakukan melalui website admin.',
-    );
+    final token = await auth.getAccessToken();
+    final res = await _kirim(() => client.post(
+          Uri.parse('$baseUrl/pengunjung/toko/buku'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({
+            'judul': b.judul,
+            'penulis': b.penulis,
+            'kategori': b.kategori,
+            'kios_id': b.kiosId,
+            'stok': b.jumlah,
+            'harga': b.harga,
+            if (b.deskripsi != null) 'deskripsi': b.deskripsi,
+            if (b.penerbit != null) 'penerbit': b.penerbit,
+            if (b.tahunTerbit != null) 'tahun_terbit': int.tryParse(b.tahunTerbit!),
+            if (b.kondisiFisik != null) 'kondisi_fisik': b.kondisiFisik,
+            if (b.jumlahHalaman != null) 'jumlah_halaman': b.jumlahHalaman,
+          }),
+        ));
+    final body = _urai(res);
+    if (body is! Map<String, dynamic> || body['data'] is! Map<String, dynamic>) {
+      throw const ApiException('Format respons penyimpanan buku tidak sesuai.');
+    }
+    return BukuModel.fromJson(body['data'] as Map<String, dynamic>);
   }
 }

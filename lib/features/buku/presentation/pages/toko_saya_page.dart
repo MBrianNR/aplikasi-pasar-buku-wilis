@@ -142,9 +142,14 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                     SizedBox(
                       height: 48,
                       child: FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const TambahBukuPage()),
-                        ),
+                        onPressed: () async {
+                          final berhasil = await Navigator.of(context).push<bool>(
+                            MaterialPageRoute(
+                              builder: (_) => TambahBukuPage(kiosId: widget.kios['id'].toString()),
+                            ),
+                          );
+                          if (berhasil == true) _stokVm.muat();
+                        },
                         icon: const Icon(Icons.add_circle_outline),
                         label: Text('+ Tambah Buku Baru', style: sans(15, weight: FontWeight.w700, color: Colors.white)),
                         style: FilledButton.styleFrom(

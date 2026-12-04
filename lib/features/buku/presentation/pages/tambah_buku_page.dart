@@ -6,9 +6,14 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/utils/api_exception.dart';
+import '../../domain/entities/buku.dart';
+import '../../domain/usecases/create_buku_usecase.dart';
 
 class TambahBukuPage extends StatefulWidget {
-  const TambahBukuPage({super.key});
+  final String kiosId;
+  const TambahBukuPage({super.key, required this.kiosId});
 
   @override
   State<TambahBukuPage> createState() => _TambahBukuPageState();
@@ -27,6 +32,7 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
   final _foto = <String>[];
   String? _kategori;
   int _stok = 1;
+  bool _mengirim = false;
 
   static const _kategoriBuku = [
     'Novel & Sastra',
@@ -65,13 +71,49 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
     if (hasil != null && mounted) setState(() => _foto.add(hasil.path));
   }
 
-  void _terbitkan() {
+  Future<void> _terbitkan() async {
+    if (_mengirim) return;
     if (!_formKey.currentState!.validate()) return;
     if (_kategori == null) {
       pesan(context, 'Pilih kategori buku terlebih dahulu.');
       return;
     }
-    pesan(context, 'Formulir siap. Penerbitan ke katalog menunggu API penjual di backend.');
+    if (_foto.isNotEmpty) {
+      pesan(context, 'Foto belum dapat diunggah. Hapus foto yang dipilih, lalu terbitkan data buku.');
+      return;
+    }
+    final harga = int.tryParse(_harga.text.trim());
+    if (harga == null) {
+      pesan(context, 'Masukkan harga dalam angka.');
+      return;
+    }
+    setState(() => _mengirim = true);
+    try {
+      await Injection.get<CreateBukuUseCase>().execute(Buku(
+        tanggal: DateTime.now().toIso8601String(),
+        judul: _judul.text.trim(),
+        kategori: _kategori!,
+        penulis: _penulis.text.trim(),
+        jumlah: _stok,
+        pemasok: '',
+        harga: harga,
+        deskripsi: _deskripsi.text.trim().isEmpty ? null : _deskripsi.text.trim(),
+        penerbit: _penerbit.text.trim().isEmpty ? null : _penerbit.text.trim(),
+        tahunTerbit: _tahun.text.trim().isEmpty ? null : _tahun.text.trim(),
+        kondisiFisik: _kondisi.text.trim().isEmpty ? null : _kondisi.text.trim(),
+        jumlahHalaman: _halaman.text.trim().isEmpty ? null : int.tryParse(_halaman.text.trim()),
+        kiosId: widget.kiosId,
+      ));
+      if (!mounted) return;
+      pesan(context, 'Buku berhasil diterbitkan ke katalog.');
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      if (!mounted) return;
+      final message = error is ApiException ? error.message : 'Buku gagal diterbitkan. Coba lagi.';
+      pesan(context, message);
+    } finally {
+      if (mounted) setState(() => _mengirim = false);
+    }
   }
 
   @override
@@ -102,9 +144,11 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
               SizedBox(
                 height: 48,
                 child: FilledButton.icon(
-                  onPressed: _terbitkan,
-                  icon: const Icon(Icons.publish),
-                  label: Text('Terbitkan Buku ke Katalog', style: sans(14, weight: FontWeight.w700, color: Colors.white)),
+                  onPressed: _mengirim ? null : _terbitkan,
+                  icon: _mengirim
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : const Icon(Icons.publish),
+                  label: Text(_mengirim ? 'Menerbitkan...' : 'Terbitkan Buku ke Katalog', style: sans(14, weight: FontWeight.w700, color: Colors.white)),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryDark,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
