@@ -347,7 +347,7 @@ class _DenahPageState extends State<DenahPage> {
                 ]),
               ),
             ),
-            if (dipilih)
+            if (dipilih && !kios.menungguVerifikasi)
               Positioned(
                 top: -9,
                 right: 0,
