@@ -82,6 +82,8 @@ class BukuRemoteDataSourceImpl implements BukuRemoteDataSource {
             'kios_id': b.kiosId,
             'stok': b.jumlah,
             'harga': b.harga,
+            if (b.coverUrl != null) 'cover_url': b.coverUrl,
+            if (b.fotoTambahanUrls.isNotEmpty) 'foto_tambahan_urls': b.fotoTambahanUrls,
             if (b.deskripsi != null) 'deskripsi': b.deskripsi,
             if (b.penerbit != null) 'penerbit': b.penerbit,
             if (b.tahunTerbit != null) 'tahun_terbit': int.tryParse(b.tahunTerbit!),

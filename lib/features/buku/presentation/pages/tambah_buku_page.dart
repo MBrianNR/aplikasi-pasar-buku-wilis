@@ -8,6 +8,7 @@ import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/api_exception.dart';
+import '../../../auth/data/datasources/auth_remote_datasource.dart';
 import '../../domain/entities/buku.dart';
 import '../../domain/usecases/create_buku_usecase.dart';
 
@@ -33,6 +34,7 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
   String? _kategori;
   int _stok = 1;
   bool _mengirim = false;
+  String _statusPengiriman = 'Menerbitkan...';
 
   static const _kategoriBuku = [
     'Novel & Sastra',
@@ -78,10 +80,6 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
       pesan(context, 'Pilih kategori buku terlebih dahulu.');
       return;
     }
-    if (_foto.isNotEmpty) {
-      pesan(context, 'Foto belum dapat diunggah. Hapus foto yang dipilih, lalu terbitkan data buku.');
-      return;
-    }
     final harga = int.tryParse(_harga.text.trim());
     if (harga == null) {
       pesan(context, 'Masukkan harga dalam angka.');
@@ -89,6 +87,14 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
     }
     setState(() => _mengirim = true);
     try {
+      final urls = <String>[];
+      final auth = Injection.get<AuthRemoteDataSource>();
+      for (var index = 0; index < _foto.length; index++) {
+        if (!mounted) return;
+        setState(() => _statusPengiriman = 'Mengunggah foto ${index + 1}/${_foto.length}...');
+        urls.add(await auth.uploadBookPhoto(_foto[index]));
+      }
+      if (mounted) setState(() => _statusPengiriman = 'Menerbitkan...');
       await Injection.get<CreateBukuUseCase>().execute(Buku(
         tanggal: DateTime.now().toIso8601String(),
         judul: _judul.text.trim(),
@@ -97,6 +103,8 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
         jumlah: _stok,
         pemasok: '',
         harga: harga,
+        coverUrl: urls.isEmpty ? null : urls.first,
+        fotoTambahanUrls: urls.length < 2 ? const [] : urls.skip(1).toList(),
         deskripsi: _deskripsi.text.trim().isEmpty ? null : _deskripsi.text.trim(),
         penerbit: _penerbit.text.trim().isEmpty ? null : _penerbit.text.trim(),
         tahunTerbit: _tahun.text.trim().isEmpty ? null : _tahun.text.trim(),
@@ -148,7 +156,7 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
                   icon: _mengirim
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.publish),
-                  label: Text(_mengirim ? 'Menerbitkan...' : 'Terbitkan Buku ke Katalog', style: sans(14, weight: FontWeight.w700, color: Colors.white)),
+                  label: Text(_mengirim ? _statusPengiriman : 'Terbitkan Buku ke Katalog', style: sans(14, weight: FontWeight.w700, color: Colors.white)),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryDark,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
