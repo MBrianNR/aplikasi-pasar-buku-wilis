@@ -216,7 +216,12 @@ class _DenahPageState extends State<DenahPage> {
           Text('Cubit untuk memperbesar denah; geser untuk berpindah dan pilih kios.',
               style: sans(10.5, color: AppColors.muted)),
           const SizedBox(height: 12),
-          _legenda('Kios Terpilih', AppColors.primary, AppColors.primary),
+          Wrap(spacing: 16, runSpacing: 8, children: [
+            _legenda('Kios Terpilih', AppColors.primary, AppColors.primary),
+            _legenda('Kios Buka', Colors.white, AppColors.sky200),
+            _legenda('Stan Tersedia', AppColors.greenSoft, AppColors.green),
+            _legenda('Tutup / Tutup sementara', AppColors.slate200, AppColors.slate200),
+          ]),
           const SizedBox(height: 6),
           Text('Pilih petak untuk melihat status dan informasi kios.',
               style: sans(10.5, color: AppColors.muted)),
