@@ -171,7 +171,7 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
           const SizedBox(width: 8),
           Expanded(
               child: Text(
-                  'Perubahan profil akan ditampilkan di halaman Toko Saya. Sinkronisasi ke server belum tersedia.',
+                  'Status toko yang disimpan akan ditampilkan pada denah pasar.',
                   style: sans(12, color: AppColors.body, height: 1.4))),
         ]),
       );

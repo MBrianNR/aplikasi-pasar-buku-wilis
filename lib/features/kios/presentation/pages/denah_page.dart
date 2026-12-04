@@ -290,7 +290,11 @@ class _DenahPageState extends State<DenahPage> {
                 : kios.buka
                     ? AppColors.ink
                     : AppColors.muted;
-    final keterangan = kios.tersedia ? 'Tersedia' : kios.nama;
+    final statusLabel = kios.tersedia
+        ? 'Tersedia'
+        : kios.menungguVerifikasi
+            ? 'Menunggu'
+            : kios.labelStatus;
     return Positioned(
       left: posisi.x * 2,
       top: posisi.y * 2,
@@ -328,7 +332,7 @@ class _DenahPageState extends State<DenahPage> {
             Expanded(
               child: Center(
                 child: Text(
-                  keterangan,
+                  kios.tersedia ? 'Tersedia' : kios.nama,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -336,11 +340,31 @@ class _DenahPageState extends State<DenahPage> {
                 ),
               ),
             ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: dipilih ? Colors.white.withAlpha(45) : warnaStatus(statusLabel).withAlpha(30),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(statusLabel, maxLines: 1,
+                    style: sans(9, weight: FontWeight.w800,
+                        color: dipilih ? Colors.white : warnaStatus(statusLabel))),
+              ),
+            ),
           ]),
         ),
       ),
     );
   }
+
+  Color warnaStatus(String status) => switch (status) {
+        'Tutup' => AppColors.muted,
+        'Tutup sementara' || 'Menunggu' => AppColors.amber,
+        _ => AppColors.green,
+      };
 
   Widget _legenda(String teks, Color isi, Color garis) =>
       Row(mainAxisSize: MainAxisSize.min, children: [

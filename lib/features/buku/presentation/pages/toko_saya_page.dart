@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../auth/data/datasources/auth_remote_datasource.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
@@ -45,7 +46,11 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
     _nomorKios = 'Kios ${widget.kios['id'] ?? ''}'.trim();
     _tahun = widget.kios['tahun_berdiri']?.toString() ?? _tahun;
     _whatsapp = widget.kios['whatsapp']?.toString() ?? _whatsapp;
-    _statusKios = widget.kios['status'] == 'tutup' ? 'Tutup' : 'Buka';
+    _statusKios = switch (widget.kios['status_operasional'] ?? widget.kios['status']) {
+      'tutup' => 'Tutup',
+      'tutup_sementara' => 'Tutup Sementara',
+      _ => 'Buka',
+    };
     _jamBuka = widget.kios['jam_operasional']?.toString() ?? _jamBuka;
     _stokVm = Injection.get<StokKategoriViewModel>()..mulaiPantau();
   }
@@ -112,6 +117,20 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
       ),
     );
     if (!mounted || profil == null) return;
+    try {
+      final statusServer = switch (profil.status) {
+        'Tutup' => 'tutup',
+        'Tutup Sementara' => 'tutup_sementara',
+        _ => 'buka',
+      };
+      await Injection.get<AuthRemoteDataSource>().updateMyStoreOperationalStatus(statusServer);
+    } catch (error) {
+      if (mounted) {
+        pesan(context, error is ApiException ? error.message : 'Status toko gagal disimpan.');
+      }
+      return;
+    }
+    if (!mounted) return;
     setState(() {
       _namaToko = profil.nama;
       _pemilik = profil.pemilik;

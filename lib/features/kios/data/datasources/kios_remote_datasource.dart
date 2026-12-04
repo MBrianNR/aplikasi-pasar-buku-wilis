@@ -33,6 +33,8 @@ class KiosRemoteDataSourceImpl implements KiosRemoteDataSource {
     return rows.whereType<Map>().map((row) {
       final json = Map<String, dynamic>.from(row);
       final status = json['status']?.toString().toLowerCase();
+      final statusOperasional = json['status_operasional']?.toString().toLowerCase() ??
+          (status == 'tutup' ? 'tutup_sementara' : 'buka');
       final spesialisasi = json['spesialisasi'];
       return Kios(
         kode: json['id']?.toString() ?? '',
@@ -42,9 +44,10 @@ class KiosRemoteDataSourceImpl implements KiosRemoteDataSource {
             ? spesialisasi.map((item) => item.toString()).toList()
             : const [],
         jumlahArsip: '${json['jumlah_judul'] ?? 0} Koleksi',
-        buka: status == 'buka',
+        buka: statusOperasional == 'buka',
         tersedia: false,
         menungguVerifikasi: status == 'pending',
+        statusOperasional: statusOperasional,
       );
     }).where((kios) => kios.kode.isNotEmpty).toList();
   }

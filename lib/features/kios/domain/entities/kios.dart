@@ -9,6 +9,7 @@ class Kios {
   final String? avatar;
   final bool tersedia;
   final bool menungguVerifikasi;
+  final String statusOperasional;
 
   const Kios({
     required this.kode,
@@ -21,7 +22,13 @@ class Kios {
     this.avatar,
     this.tersedia = false,
     this.menungguVerifikasi = false,
+    this.statusOperasional = 'buka',
   });
 
   String get label => nama;
+  String get labelStatus => switch (statusOperasional) {
+        'tutup' => 'Tutup',
+        'tutup_sementara' => 'Tutup sementara',
+        _ => 'Buka',
+      };
 }
