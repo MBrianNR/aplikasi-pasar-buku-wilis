@@ -323,36 +323,31 @@ class _DenahPageState extends State<DenahPage> {
               width: dipilih ? 2.5 : 1,
             ),
           ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(kios.kode, maxLines: 1, style: sans(13, weight: FontWeight.w800, color: warnaTeks)),
-            ),
-            const SizedBox(height: 2),
-            Expanded(
-              child: Center(
-                child: Text(
-                  kios.tersedia ? 'Tersedia' : kios.nama,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: sans(9, weight: FontWeight.w600, color: warnaTeks),
+          child: Stack(clipBehavior: Clip.none, children: [
+            Positioned.fill(
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(kios.kode, maxLines: 1, style: sans(13, weight: FontWeight.w800, color: warnaTeks)),
                 ),
-              ),
-            ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: dipilih ? Colors.white.withAlpha(45) : warnaStatus(statusLabel).withAlpha(30),
-                  borderRadius: BorderRadius.circular(10),
+                const SizedBox(height: 2),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      kios.tersedia ? 'Tersedia' : kios.nama,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: sans(9, weight: FontWeight.w600, color: warnaTeks),
+                    ),
+                  ),
                 ),
-                child: Text(statusLabel, maxLines: 1,
-                    style: sans(9, weight: FontWeight.w800,
-                        color: dipilih ? Colors.white : warnaStatus(statusLabel))),
-              ),
+              ]),
+            ),
+            Positioned(
+              top: -9,
+              right: 0,
+              child: _badgeStatus(statusLabel),
             ),
           ]),
         ),
@@ -360,11 +355,26 @@ class _DenahPageState extends State<DenahPage> {
     );
   }
 
-  Color warnaStatus(String status) => switch (status) {
-        'Tutup' => AppColors.muted,
-        'Tutup sementara' || 'Menunggu' => AppColors.amber,
-        _ => AppColors.green,
-      };
+  Widget _badgeStatus(String status) {
+    final warnaTitik = switch (status) {
+      'Tutup' || 'Tutup sementara' => const Color(0xFFDC2626),
+      'Menunggu' => AppColors.amber,
+      _ => AppColors.green,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFC928),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: const [BoxShadow(color: Color(0x220F172A), blurRadius: 3, offset: Offset(0, 1))],
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 7, height: 7, decoration: BoxDecoration(color: warnaTitik, shape: BoxShape.circle)),
+        const SizedBox(width: 4),
+        Text(status, maxLines: 1, style: sans(9, weight: FontWeight.w800, color: AppColors.ink)),
+      ]),
+    );
+  }
 
   Widget _legenda(String teks, Color isi, Color garis) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
