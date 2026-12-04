@@ -41,14 +41,14 @@ class BukuTemuan {
     this.rating = '4.9',
     this.jumlahUlasan = '48',
     this.jumlahTerjual = '120+ Terjual di Wilis',
-    this.namaToko = 'Toko Buku Barokah',
-    this.pemilikToko = 'H. Ridwan (Pedagang Generasi Pertama)',
-    this.lokasiToko = 'Kios Blok A-04',
+    this.namaToko = 'Tidak dicantumkan',
+    this.pemilikToko = 'Tidak dicantumkan',
+    this.lokasiToko = 'Tidak dicantumkan',
     this.jamBuka = '08.30 - 18.00',
     this.ringkasan = 'Tidak dicantumkan',
     this.catatanToko =
         'Silakan tanyakan ketersediaan dan kondisi buku langsung kepada penjual.',
-    this.fotoPenjual = 'assets/images/avatar_bambang.png',
+    this.fotoPenjual = 'assets/images/avatar_default.jpg',
     this.galeri = const [],
   });
 }

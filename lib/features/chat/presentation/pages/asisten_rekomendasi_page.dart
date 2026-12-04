@@ -14,9 +14,11 @@ class AsistenRekomendasiPage extends StatefulWidget {
     final auth = Injection.get<AuthRemoteDataSource>();
     if (auth.currentUser == null) {
       final berhasilMasuk = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(builder: (_) => const LoginPage(returnToCaller: true)),
+        MaterialPageRoute(
+            builder: (_) => const LoginPage(returnToCaller: true)),
       );
-      if (!context.mounted || berhasilMasuk != true || auth.currentUser == null) return;
+      if (!context.mounted || berhasilMasuk != true || auth.currentUser == null)
+        return;
     }
     if (!context.mounted) return;
     await Navigator.of(context).push<void>(
@@ -35,7 +37,8 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
   final List<Map<String, String>> _pesan = [
     {
       'role': 'model',
-      'content': 'Halo! Saya bisa membantu mencari buku dari katalog Pasar Buku Wilis. Ceritakan buku atau topik yang kamu cari, termasuk kisaran harga jika ada.'
+      'content':
+          'Halo! Saya bisa membantu mencari buku dari katalog Pasar Buku Wilis. Ceritakan buku atau topik yang kamu cari, termasuk kisaran harga jika ada.'
     }
   ];
   final List<Map<String, String>> _riwayat = [];
@@ -64,14 +67,16 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
     final pertanyaan = (saran ?? _input.text).trim();
     if (pertanyaan.isEmpty || _mengirim) return;
     _input.clear();
-    final riwayatSebelumnya = _riwayat.map((item) => Map<String, String>.from(item)).toList();
+    final riwayatSebelumnya =
+        _riwayat.map((item) => Map<String, String>.from(item)).toList();
     setState(() {
       _mengirim = true;
       _pesan.add({'role': 'user', 'content': pertanyaan});
     });
     _gulungKeBawah();
     try {
-      final jawaban = await _api.rekomendasiBuku(pesan: pertanyaan, riwayat: riwayatSebelumnya);
+      final jawaban = await _api.rekomendasiBuku(
+          pesan: pertanyaan, riwayat: riwayatSebelumnya);
       if (!mounted) return;
       setState(() {
         _pesan.add({'role': 'model', 'content': jawaban});
@@ -106,13 +111,18 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
             Container(
               width: 38,
               height: 38,
-              decoration: const BoxDecoration(color: AppColors.sky100, shape: BoxShape.circle),
-              child: const Icon(Icons.auto_awesome, color: AppColors.primary, size: 20),
+              decoration: const BoxDecoration(
+                  color: AppColors.sky100, shape: BoxShape.circle),
+              child: const Icon(Icons.auto_awesome,
+                  color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: 10),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Asisten Buku', style: sans(15, weight: FontWeight.w700, color: AppColors.ink)),
-              Text('Rekomendasi dari katalog Wilis', style: sans(11, color: AppColors.muted)),
+              Text('Asisten Buku',
+                  style:
+                      sans(15, weight: FontWeight.w700, color: AppColors.ink)),
+              Text('Rekomendasi dari katalog Wilis',
+                  style: sans(11, color: AppColors.muted)),
             ]),
           ]),
         ),
@@ -135,7 +145,10 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
               decoration: const BoxDecoration(color: Colors.white, boxShadow: [
-                BoxShadow(color: Color(0x12000000), blurRadius: 12, offset: Offset(0, -3))
+                BoxShadow(
+                    color: Color(0x12000000),
+                    blurRadius: 12,
+                    offset: Offset(0, -3))
               ]),
               child: Row(children: [
                 Expanded(
@@ -150,8 +163,11 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
                       hintStyle: sans(12, color: AppColors.muted),
                       filled: true,
                       fillColor: const Color(0xFFF2F3FF),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide.none),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 11),
                     ),
                   ),
                 ),
@@ -161,7 +177,10 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
                   height: 44,
                   child: FilledButton(
                     onPressed: _mengirim ? null : () => _kirim(),
-                    style: FilledButton.styleFrom(shape: const CircleBorder(), padding: EdgeInsets.zero, backgroundColor: AppColors.primaryDark),
+                    style: FilledButton.styleFrom(
+                        shape: const CircleBorder(),
+                        padding: EdgeInsets.zero,
+                        backgroundColor: AppColors.primaryDark),
                     child: const Icon(Icons.send, size: 19),
                   ),
                 ),
@@ -171,7 +190,8 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
         ]),
       );
 
-  Widget _saranAwal(String salam) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _saranAwal(String salam) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _gelembung({'role': 'model', 'content': salam}),
         Padding(
           padding: const EdgeInsets.fromLTRB(42, 2, 10, 12),
@@ -184,7 +204,9 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
       ]);
 
   Widget _chipSaran(String teks) => ActionChip(
-        label: Text(teks, style: sans(11, weight: FontWeight.w600, color: AppColors.primaryDark)),
+        label: Text(teks,
+            style: sans(11,
+                weight: FontWeight.w600, color: AppColors.primaryDark)),
         backgroundColor: AppColors.sky50,
         side: const BorderSide(color: AppColors.sky200),
         onPressed: _mengirim ? null : () => _kirim(teks),
@@ -197,18 +219,35 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
     return Align(
       alignment: milikSaya ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.82),
+        constraints:
+            BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.82),
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
-          color: milikSaya ? AppColors.primaryDark : error ? const Color(0xFFFFF1F0) : Colors.white,
+          color: milikSaya
+              ? AppColors.primaryDark
+              : error
+                  ? const Color(0xFFFFF1F0)
+                  : Colors.white,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(17), topRight: const Radius.circular(17),
-            bottomLeft: Radius.circular(milikSaya ? 17 : 5), bottomRight: Radius.circular(milikSaya ? 5 : 17),
+            topLeft: const Radius.circular(17),
+            topRight: const Radius.circular(17),
+            bottomLeft: Radius.circular(milikSaya ? 17 : 5),
+            bottomRight: Radius.circular(milikSaya ? 5 : 17),
           ),
-          boxShadow: const [BoxShadow(color: Color(0x0C000000), blurRadius: 7, offset: Offset(0, 2))],
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x0C000000), blurRadius: 7, offset: Offset(0, 2))
+          ],
         ),
-        child: Text(item['content'] ?? '', style: sans(13.5, height: 1.5, color: milikSaya ? Colors.white : error ? AppColors.like : AppColors.ink)),
+        child: Text(item['content'] ?? '',
+            style: sans(13.5,
+                height: 1.5,
+                color: milikSaya
+                    ? Colors.white
+                    : error
+                        ? AppColors.like
+                        : AppColors.ink)),
       ),
     );
   }
@@ -218,8 +257,12 @@ class _AsistenRekomendasiPageState extends State<AsistenRekomendasiPage> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 10, left: 4),
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-          child: const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2)),
+          decoration: BoxDecoration(
+              color: Colors.white, borderRadius: BorderRadius.circular(16)),
+          child: const SizedBox(
+              width: 17,
+              height: 17,
+              child: CircularProgressIndicator(strokeWidth: 2)),
         ),
       );
 }

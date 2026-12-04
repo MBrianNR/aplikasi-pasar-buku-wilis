@@ -17,11 +17,21 @@ class KiosRepositoryImpl implements KiosRepository {
   Future<List<Kios>> refreshDaftarKios() async {
     final remote = await remoteDataSource.getDaftarKios();
     final byKode = {for (final kios in remote) kios.kode.toUpperCase(): kios};
-    // Slot denah tetap bersumber dari daftar lokal agar susunan 2x4 tidak berubah.
-    return localDataSource
-        .getDaftarKios()
-        .map((slot) => byKode[slot.kode.toUpperCase()] ?? slot)
-        .toList();
+    // Backend menjadi sumber status okupansi. Slot yang tidak dikirim backend
+    // berarti kosong dan tersedia, tetapi susunan denah lokal tetap dipakai.
+    return localDataSource.getDaftarKios().map((slot) {
+      final kiosServer = byKode[slot.kode.toUpperCase()];
+      if (kiosServer != null) return kiosServer;
+      return Kios(
+        kode: slot.kode,
+        nama: 'Stan tersedia',
+        pemilik: 'Belum ada pemilik',
+        spesialisasi: const [],
+        jumlahArsip: 'Siap didaftarkan',
+        buka: false,
+        tersedia: true,
+      );
+    }).toList();
   }
 
   @override

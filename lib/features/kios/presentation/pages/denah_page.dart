@@ -13,7 +13,7 @@ import '../widgets/garis_putus_painter.dart';
 class DenahPage extends StatefulWidget {
   final String initialQuery;
 
-  const DenahPage({super.key, this.initialQuery = 'Kios A-04'});
+  const DenahPage({super.key, this.initialQuery = ''});
   @override
   State<DenahPage> createState() => _DenahPageState();
 }
@@ -52,7 +52,7 @@ class _DenahPageState extends State<DenahPage> {
                       Padding(
                         padding: const EdgeInsets.only(top: 6, left: 4),
                         child: Text(
-                            'Kios tidak ditemukan. Coba kode seperti A-01 atau nama kios.',
+                            'Kios tidak ditemukan. Coba kode kios atau nama toko.',
                             style: sans(12, color: AppColors.like)),
                       ),
                     const SizedBox(height: 12),

@@ -25,55 +25,7 @@ class BukuLocalDataSourceImpl implements BukuLocalDataSource {
         kategoriApi: ['Majalah']),
   ];
 
-  static const _bukuTemuan = [
-    BukuTemuan(
-      gambar: 'assets/images/cover_babad.png',
-      info: 'Tahun 1982 • Hardcover',
-      judul: 'Babad Tanah Djawi (Jilid I–III)',
-      penulis: 'W.L. Olthof',
-      harga: 'Rp 120.000',
-      kios: 'Kios A-02',
-      kategori: 'Naskah Jawa Kuno',
-      penerbit: 'Balai Pustaka',
-      tahunTerbit: '1982',
-      jumlahHalaman: '3 Jilid',
-      kondisi: 'Bekas - 80% terawat',
-      namaToko: 'Pustaka Kuno',
-      pemilikToko: 'Bu Lastri (Pedagang Generasi Pertama)',
-      lokasiToko: 'Kios Blok A-02',
-      fotoPenjual: 'assets/images/avatar_default.jpg',
-      galeri: ['assets/images/cover_babad.png'],
-      ringkasan:
-          'Naskah sejarah Jawa klasik yang mengisahkan silsilah raja-raja dan perjalanan kerajaan di tanah Jawa.',
-      catatanToko:
-          'Koleksi naskah lawas tersedia terbatas. Tanyakan kondisi jilid dan kelengkapan setiap buku sebelum membeli.',
-    ),
-    BukuTemuan(
-      gambar: 'assets/images/cover_bumi.png',
-      info: 'Cetakan Ke-1 Hasta Mitra',
-      judul: 'Bumi Manusia (Edisi 1980)',
-      penulis: 'Pramoedya Ananta Toer',
-      harga: 'Rp 250.000',
-      kios: 'Kios A-04',
-      kategori: 'Sastra Sejarah Nusantara',
-      penerbit: 'Hasta Mitra, Jakarta',
-      tahunTerbit: '1980 (Cetakan I)',
-      jumlahHalaman: '535 Halaman',
-      kondisi: 'Bekas - 85% mulus terawat',
-      namaToko: 'Toko Buku Barokah',
-      pemilikToko: 'H. Ridwan (Pedagang Generasi Pertama)',
-      lokasiToko: 'Kios Blok A-04',
-      fotoPenjual: 'assets/images/avatar_bambang.png',
-      galeri: [
-        'assets/images/buku_bumi_manusia.png',
-        'assets/images/cover_bumi.png',
-      ],
-      ringkasan:
-          'Buku cetakan legendaris penerbit Hasta Mitra tahun 1980 karya Pramoedya Ananta Toer. Mengisahkan Minke di tengah pergolakan sosial dan kolonialisme. Halaman lengkap tanpa coretan tinta maupun lipatan kasar.',
-      catatanToko:
-          'Pembeli dipersilakan datang langsung menyentuh dan memeriksa buku. Buku disimpan higienis dalam plastik mika tebal di etalase tengah Kios Wilis Blok A-04.',
-    ),
-  ];
+  static const _bukuTemuan = <BukuTemuan>[];
 
   static const _kategoriTematik = [
     KategoriTematik(

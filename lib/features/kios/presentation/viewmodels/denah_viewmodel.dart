@@ -15,7 +15,7 @@ class DenahViewModel extends ChangeNotifier {
   late final List<BukuPopuler> bukuPopuler;
   late final List<Fasilitas> fasilitasPublik;
 
-  int _terpilih = 3; // Kios A-04 default
+  int _terpilih = 3; // Slot keempat pada denah
   double _zoom = 1.0;
   bool _tidakDitemukan = false;
   final Set<String> _disimpan = {};

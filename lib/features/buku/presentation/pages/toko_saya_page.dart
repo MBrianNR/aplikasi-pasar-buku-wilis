@@ -26,11 +26,11 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   final _cari = TextEditingController();
   late final StokKategoriViewModel _stokVm;
   String _filter = 'Semua';
-  String _namaToko = 'Toko Buku Barokah';
-  String _pemilik = 'H. Ridwan';
-  String _nomorKios = 'Kios A-04';
-  String _tahun = '1994';
-  String _whatsapp = '+62 812-3456-7890';
+  String _namaToko = 'Toko Saya';
+  String _pemilik = 'Pemilik kios';
+  String _nomorKios = 'Kios';
+  String _tahun = 'Belum dicantumkan';
+  String _whatsapp = 'Belum dicantumkan';
   String _statusKios = 'Buka';
   String _jamBuka = 'Senin - Minggu: 08.30 - 18.00 WIB';
   String? _fotoPath;

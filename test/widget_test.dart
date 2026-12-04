@@ -56,7 +56,7 @@ void main() {
 
     // Denah
     await _ketukTab(tester, 'Denah');
-    expect(find.text('Toko Buku Barokah'), findsOneWidget);
+    expect(find.text('Stan ini belum memiliki toko'), findsOneWidget);
 
     // Forum
     await _ketukTab(tester, 'Forum');
