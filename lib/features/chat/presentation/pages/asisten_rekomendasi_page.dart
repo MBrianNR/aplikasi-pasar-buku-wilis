@@ -17,8 +17,9 @@ class AsistenRekomendasiPage extends StatefulWidget {
         MaterialPageRoute(
             builder: (_) => const LoginPage(returnToCaller: true)),
       );
-      if (!context.mounted || berhasilMasuk != true || auth.currentUser == null)
+      if (!context.mounted || berhasilMasuk != true || auth.currentUser == null) {
         return;
+      }
     }
     if (!context.mounted) return;
     await Navigator.of(context).push<void>(
