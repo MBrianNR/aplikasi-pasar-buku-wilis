@@ -11,10 +11,12 @@ import '../../../../core/utils/api_exception.dart';
 import '../../../auth/data/datasources/auth_remote_datasource.dart';
 import '../../domain/entities/buku.dart';
 import '../../domain/usecases/create_buku_usecase.dart';
+import '../../domain/usecases/update_buku_usecase.dart';
 
 class TambahBukuPage extends StatefulWidget {
   final String kiosId;
-  const TambahBukuPage({super.key, required this.kiosId});
+  final Buku? buku;
+  const TambahBukuPage({super.key, required this.kiosId, this.buku});
 
   @override
   State<TambahBukuPage> createState() => _TambahBukuPageState();
@@ -35,6 +37,7 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
   int _stok = 1;
   bool _mengirim = false;
   String _statusPengiriman = 'Menerbitkan...';
+  bool get _modeEdit => widget.buku != null;
 
   static const _kategoriBuku = [
     'Novel & Sastra',
@@ -46,6 +49,27 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
     'Majalah',
     'Buku Langka & Antik',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    final buku = widget.buku;
+    if (buku == null) return;
+    _judul.text = buku.judul;
+    _penulis.text = buku.penulis;
+    _penerbit.text = buku.penerbit ?? '';
+    _tahun.text = buku.tahunTerbit ?? '';
+    _kondisi.text = buku.kondisiFisik ?? '';
+    _halaman.text = buku.jumlahHalaman?.toString() ?? '';
+    _deskripsi.text = buku.deskripsi ?? '';
+    _harga.text = buku.harga.toString();
+    _kategori = _kategoriBuku.contains(buku.kategori) ? buku.kategori : null;
+    _stok = buku.jumlah;
+    _foto.addAll([
+      if (buku.coverUrl != null && buku.coverUrl!.isNotEmpty) buku.coverUrl!,
+      ...buku.fotoTambahanUrls.where((url) => url.isNotEmpty),
+    ]);
+  }
 
   @override
   void dispose() {
@@ -91,12 +115,18 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
       final auth = Injection.get<AuthRemoteDataSource>();
       for (var index = 0; index < _foto.length; index++) {
         if (!mounted) return;
-        setState(() => _statusPengiriman = 'Mengunggah foto ${index + 1}/${_foto.length}...');
-        urls.add(await auth.uploadBookPhoto(_foto[index]));
+        final foto = _foto[index];
+        if (foto.startsWith('https://')) {
+          urls.add(foto);
+        } else {
+          setState(() => _statusPengiriman = 'Mengunggah foto ${index + 1}/${_foto.length}...');
+          urls.add(await auth.uploadBookPhoto(foto));
+        }
       }
-      if (mounted) setState(() => _statusPengiriman = 'Menerbitkan...');
-      await Injection.get<CreateBukuUseCase>().execute(Buku(
-        tanggal: DateTime.now().toIso8601String(),
+      if (mounted) setState(() => _statusPengiriman = _modeEdit ? 'Menyimpan perubahan...' : 'Menerbitkan...');
+      final data = Buku(
+        id: widget.buku?.id,
+        tanggal: widget.buku?.tanggal ?? DateTime.now().toIso8601String(),
         judul: _judul.text.trim(),
         kategori: _kategori!,
         penulis: _penulis.text.trim(),
@@ -111,9 +141,14 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
         kondisiFisik: _kondisi.text.trim().isEmpty ? null : _kondisi.text.trim(),
         jumlahHalaman: _halaman.text.trim().isEmpty ? null : int.tryParse(_halaman.text.trim()),
         kiosId: widget.kiosId,
-      ));
+      );
+      if (_modeEdit) {
+        await Injection.get<UpdateBukuUseCase>().execute(data);
+      } else {
+        await Injection.get<CreateBukuUseCase>().execute(data);
+      }
       if (!mounted) return;
-      pesan(context, 'Buku berhasil diterbitkan ke katalog.');
+      pesan(context, _modeEdit ? 'Perubahan buku berhasil disimpan.' : 'Buku berhasil diterbitkan ke katalog.');
       Navigator.of(context).pop(true);
     } catch (error) {
       if (!mounted) return;
@@ -130,7 +165,7 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
         appBar: AppBar(
           backgroundColor: const Color(0xFFFAF8FF),
           surfaceTintColor: Colors.transparent,
-          title: Text('Tambah Buku', style: sans(17, weight: FontWeight.w700)),
+          title: Text(_modeEdit ? 'Edit Buku' : 'Tambah Buku', style: sans(17, weight: FontWeight.w700)),
           actions: [
             IconButton(onPressed: () => pesan(context, 'Draf buku belum tersedia.'), icon: const Icon(Icons.bookmark_border)),
             IconButton(onPressed: () => pesan(context, 'Bagikan buku tersedia setelah diterbitkan.'), icon: const Icon(Icons.share_outlined)),
@@ -156,7 +191,10 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
                   icon: _mengirim
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.publish),
-                  label: Text(_mengirim ? _statusPengiriman : 'Terbitkan Buku ke Katalog', style: sans(14, weight: FontWeight.w700, color: Colors.white)),
+                  label: Text(
+                    _mengirim ? _statusPengiriman : _modeEdit ? 'Simpan Perubahan' : 'Terbitkan Buku ke Katalog',
+                    style: sans(14, weight: FontWeight.w700, color: Colors.white),
+                  ),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryDark,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
@@ -205,7 +243,9 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
         child: Stack(fit: StackFit.expand, children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: fotoLokal(_foto[index], fit: BoxFit.cover),
+            child: _foto[index].startsWith('https://')
+                ? Image.network(_foto[index], fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined))
+                : fotoLokal(_foto[index], fit: BoxFit.cover),
           ),
           Positioned(
             left: 6,

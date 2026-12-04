@@ -9,6 +9,8 @@ import '../models/buku_model.dart';
 abstract class BukuRemoteDataSource {
   Future<List<BukuModel>> getBuku();
   Future<BukuModel> createBuku(BukuModel buku);
+  Future<BukuModel> updateBuku(BukuModel buku);
+  Future<void> deleteBuku(int id);
 }
 
 class BukuRemoteDataSourceImpl implements BukuRemoteDataSource {
@@ -75,22 +77,55 @@ class BukuRemoteDataSourceImpl implements BukuRemoteDataSource {
             'Accept': 'application/json',
             'Authorization': 'Bearer $token',
           },
-          body: jsonEncode({
-            'judul': b.judul,
-            'penulis': b.penulis,
-            'kategori': b.kategori,
-            'kios_id': b.kiosId,
-            'stok': b.jumlah,
-            'harga': b.harga,
-            if (b.coverUrl != null) 'cover_url': b.coverUrl,
-            if (b.fotoTambahanUrls.isNotEmpty) 'foto_tambahan_urls': b.fotoTambahanUrls,
-            if (b.deskripsi != null) 'deskripsi': b.deskripsi,
-            if (b.penerbit != null) 'penerbit': b.penerbit,
-            if (b.tahunTerbit != null) 'tahun_terbit': int.tryParse(b.tahunTerbit!),
-            if (b.kondisiFisik != null) 'kondisi_fisik': b.kondisiFisik,
-            if (b.jumlahHalaman != null) 'jumlah_halaman': b.jumlahHalaman,
-          }),
+          body: jsonEncode(_payload(b)),
         ));
+    return _bukuDariRespons(res);
+  }
+
+  @override
+  Future<BukuModel> updateBuku(BukuModel b) async {
+    final id = b.id;
+    if (id == null) throw const ApiException('ID buku tidak ditemukan.');
+    final token = await auth.getAccessToken();
+    final res = await _kirim(() => client.put(
+          Uri.parse('$baseUrl/pengunjung/toko/buku/$id'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode(_payload(b)),
+        ));
+    return _bukuDariRespons(res);
+  }
+
+  @override
+  Future<void> deleteBuku(int id) async {
+    final token = await auth.getAccessToken();
+    final res = await _kirim(() => client.delete(
+          Uri.parse('$baseUrl/pengunjung/toko/buku/$id'),
+          headers: {'Accept': 'application/json', 'Authorization': 'Bearer $token'},
+        ));
+    _urai(res);
+  }
+
+  Map<String, dynamic> _payload(BukuModel b) => {
+        'judul': b.judul,
+        'penulis': b.penulis,
+        'kategori': b.kategori,
+        'kios_id': b.kiosId,
+        'stok': b.jumlah,
+        'harga': b.harga,
+        'cover_url': b.coverUrl,
+        'foto_tambahan_urls': b.fotoTambahanUrls,
+        'deskripsi': b.deskripsi,
+        'penerbit': b.penerbit,
+        'tahun_terbit': b.tahunTerbit == null ? null : int.tryParse(b.tahunTerbit!),
+        'kondisi_fisik': b.kondisiFisik,
+        'jumlah_halaman': b.jumlahHalaman,
+      };
+
+  BukuModel _bukuDariRespons(http.Response res) {
     final body = _urai(res);
     if (body is! Map<String, dynamic> || body['data'] is! Map<String, dynamic>) {
       throw const ApiException('Format respons penyimpanan buku tidak sesuai.');

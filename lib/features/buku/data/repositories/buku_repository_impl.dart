@@ -28,6 +28,12 @@ class BukuRepositoryImpl implements BukuRepository {
   }
 
   @override
+  Future<Buku> updateBuku(Buku buku) async => remoteDataSource.updateBuku(BukuModel.fromEntity(buku));
+
+  @override
+  Future<void> deleteBuku(int id) => remoteDataSource.deleteBuku(id);
+
+  @override
   List<KategoriRingkas> getKategoriRingkas() => localDataSource.getKategoriRingkas();
 
   @override

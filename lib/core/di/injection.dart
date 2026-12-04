@@ -12,6 +12,8 @@ import '../../features/buku/data/datasources/buku_remote_datasource.dart';
 import '../../features/buku/data/repositories/buku_repository_impl.dart';
 import '../../features/buku/domain/repositories/buku_repository.dart';
 import '../../features/buku/domain/usecases/create_buku_usecase.dart';
+import '../../features/buku/domain/usecases/update_buku_usecase.dart';
+import '../../features/buku/domain/usecases/delete_buku_usecase.dart';
 import '../../features/buku/domain/usecases/get_buku_list_usecase.dart';
 import '../../features/buku/domain/usecases/get_buku_temuan_usecase.dart';
 import '../../features/buku/domain/usecases/get_kategori_ringkas_usecase.dart';
@@ -139,11 +141,15 @@ class Injection {
     // Buku
     final getBukuListUseCase = GetBukuListUseCase(bukuRepository);
     final createBukuUseCase = CreateBukuUseCase(bukuRepository);
+    final updateBukuUseCase = UpdateBukuUseCase(bukuRepository);
+    final deleteBukuUseCase = DeleteBukuUseCase(bukuRepository);
     final getKategoriRingkasUseCase = GetKategoriRingkasUseCase(bukuRepository);
     final getKategoriTematikUseCase = GetKategoriTematikUseCase(bukuRepository);
     final getBukuTemuanUseCase = GetBukuTemuanUseCase(bukuRepository);
     registerSingleton<GetBukuListUseCase>(getBukuListUseCase);
     registerSingleton<CreateBukuUseCase>(createBukuUseCase);
+    registerSingleton<UpdateBukuUseCase>(updateBukuUseCase);
+    registerSingleton<DeleteBukuUseCase>(deleteBukuUseCase);
     registerSingleton<GetKategoriRingkasUseCase>(getKategoriRingkasUseCase);
     registerSingleton<GetKategoriTematikUseCase>(getKategoriTematikUseCase);
     registerSingleton<GetBukuTemuanUseCase>(getBukuTemuanUseCase);

@@ -5,6 +5,8 @@ import '../entities/kategori.dart';
 abstract class BukuRepository {
   Future<List<Buku>> getBukuList();
   Future<Buku> createBuku(Buku buku);
+  Future<Buku> updateBuku(Buku buku);
+  Future<void> deleteBuku(int id);
   List<KategoriRingkas> getKategoriRingkas();
   List<KategoriTematik> getKategoriTematik();
   List<BukuTemuan> getBukuTemuan();

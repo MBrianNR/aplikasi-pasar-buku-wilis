@@ -4,9 +4,11 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/api_exception.dart';
 import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../domain/entities/buku.dart';
+import '../../domain/usecases/delete_buku_usecase.dart';
 import 'edit_profil_toko_page.dart';
 import 'tambah_buku_page.dart';
 import '../../../chat/presentation/pages/chat_online_pages.dart';
@@ -120,6 +122,43 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
       _jamBuka = profil.jam;
       _fotoPath = profil.fotoPath;
     });
+  }
+
+  Future<void> _hapusBuku(Buku buku) async {
+    final konfirmasi = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus buku?'),
+        content: Text('“${buku.judul}” akan dihapus dari katalog kios Anda.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (konfirmasi != true || buku.id == null) return;
+    try {
+      await Injection.get<DeleteBukuUseCase>().execute(buku.id!);
+      if (!mounted) return;
+      pesan(context, 'Buku berhasil dihapus.');
+      await _stokVm.muat();
+    } catch (error) {
+      if (!mounted) return;
+      pesan(context, error is ApiException ? error.message : 'Buku gagal dihapus. Coba lagi.');
+    }
+  }
+
+  Future<void> _editBuku(Buku buku) async {
+    final berhasil = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => TambahBukuPage(kiosId: widget.kios['id'].toString(), buku: buku),
+      ),
+    );
+    if (berhasil == true) _stokVm.muat();
   }
 
   void _fiturBelumTersedia(String fitur) =>
@@ -350,7 +389,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
               child: SizedBox(
                 height: 34,
                 child: TextButton.icon(
-                  onPressed: () => _fiturBelumTersedia('Edit buku'),
+                  onPressed: () => _editBuku(buku),
                   icon: const Icon(Icons.edit_note, size: 16),
                   label: Text('Edit', style: sans(11, weight: FontWeight.w700)),
                   style: TextButton.styleFrom(backgroundColor: const Color(0xFFEEF0FF), foregroundColor: AppColors.primaryDark, padding: EdgeInsets.zero),
@@ -362,7 +401,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
               height: 34,
               width: 34,
               child: IconButton.filledTonal(
-                onPressed: () => _fiturBelumTersedia('Hapus buku'),
+                onPressed: () => _hapusBuku(buku),
                 icon: const Icon(Icons.delete_outline, size: 17),
                 style: IconButton.styleFrom(backgroundColor: const Color(0xFFFFEEEE), foregroundColor: Colors.red),
                 padding: EdgeInsets.zero,
