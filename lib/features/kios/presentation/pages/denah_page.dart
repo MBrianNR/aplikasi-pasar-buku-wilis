@@ -325,30 +325,34 @@ class _DenahPageState extends State<DenahPage> {
           ),
           child: Stack(clipBehavior: Clip.none, children: [
             Positioned.fill(
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(kios.kode, maxLines: 1, style: sans(13, weight: FontWeight.w800, color: warnaTeks)),
-                ),
-                const SizedBox(height: 2),
-                Expanded(
-                  child: Center(
-                    child: Text(
-                      kios.tersedia ? 'Tersedia' : kios.nama,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: sans(9, weight: FontWeight.w600, color: warnaTeks),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(kios.kode, maxLines: 1, style: sans(13, weight: FontWeight.w800, color: warnaTeks)),
+                  ),
+                  const SizedBox(height: 2),
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        kios.tersedia ? 'Tersedia' : kios.nama,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: sans(9, weight: FontWeight.w600, color: warnaTeks),
+                      ),
                     ),
                   ),
-                ),
-              ]),
+                ]),
+              ),
             ),
-            Positioned(
-              top: -9,
-              right: 0,
-              child: _badgeStatus(statusLabel),
-            ),
+            if (dipilih)
+              Positioned(
+                top: -9,
+                right: 0,
+                child: _badgeStatus(statusLabel),
+              ),
           ]),
         ),
       ),
