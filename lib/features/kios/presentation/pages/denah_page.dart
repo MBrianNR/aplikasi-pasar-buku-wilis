@@ -27,7 +27,10 @@ class _DenahPageState extends State<DenahPage> {
     super.initState();
     _cari = TextEditingController(text: widget.initialQuery);
     _vm = Injection.get<DenahViewModel>();
-    _denahTransform = TransformationController(Matrix4.diagonal3Values(0.55, 0.55, 0.55));
+    _denahTransform = TransformationController(Matrix4.diagonal3Values(0.12, 0.12, 0.12));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _aturUlangZoom();
+    });
     _vm.cariKios(widget.initialQuery);
   }
 
@@ -164,40 +167,59 @@ class _DenahPageState extends State<DenahPage> {
             _kontrolZoom(),
           ]),
           const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              height: 252,
+          Container(
+            height: 252,
+            decoration: BoxDecoration(
+              color: AppColors.sky50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
               child: InteractiveViewer(
-                transformationController: _denahTransform,
-                constrained: false,
-                minScale: 0.18,
-                maxScale: 3,
-                boundaryMargin: const EdgeInsets.all(120),
-                child: SizedBox(
-                  width: 1360,
-                  height: 224,
-                  child: Stack(children: [
-                    Positioned.fill(
-                      child: Image.asset('assets/images/denah_pasar_wilis.png', fit: BoxFit.fill),
-                    ),
-                    for (final posisi in _posisiDenah) _hotspot(posisi),
-                  ]),
+                  transformationController: _denahTransform,
+                  constrained: false,
+                  minScale: 0.08,
+                  maxScale: 3,
+                  boundaryMargin: const EdgeInsets.all(120),
+                  child: SizedBox(
+                    width: 2720,
+                    height: 448,
+                    child: Stack(children: [
+                      const Positioned(
+                        left: 240,
+                        top: 60,
+                        width: 60,
+                        height: 60,
+                        child: _FasilitasDenah(label: 'Toilet'),
+                      ),
+                      const Positioned(
+                        left: 300,
+                        top: 60,
+                        width: 60,
+                        height: 60,
+                        child: _FasilitasDenah(label: 'Toilet'),
+                      ),
+                      const Positioned(
+                        left: 10,
+                        top: 180,
+                        width: 80,
+                        height: 60,
+                        child: _FasilitasDenah(label: 'Musholla'),
+                      ),
+                      for (final posisi in _posisiDenah) _hotspot(posisi),
+                    ]),
+                  ),
                 ),
-              ),
             ),
           ),
           const SizedBox(height: 7),
-          Text('Geser denah untuk melihat seluruh area. Cubit layar atau gunakan tombol zoom.',
+          Text('Cubit untuk memperbesar denah; geser untuk berpindah dan pilih kios.',
               style: sans(10.5, color: AppColors.muted)),
           const SizedBox(height: 12),
-          Wrap(spacing: 16, runSpacing: 6, children: [
-            _legenda('Kios Terpilih', AppColors.primary, AppColors.primary),
-            _legenda('Kios Buka', Colors.white, AppColors.sky200),
-            _legenda('Stan Tersedia', AppColors.greenSoft, AppColors.green),
-          _legenda('Menunggu Verifikasi', const Color(0xFFFFF4D6), AppColors.amber),
-            _legenda('Tutup / Libur', AppColors.slate200, AppColors.slate200),
-          ]),
+          _legenda('Kios Terpilih', AppColors.primary, AppColors.primary),
+          const SizedBox(height: 6),
+          Text('Pilih petak untuk melihat status dan informasi kios.',
+              style: sans(10.5, color: AppColors.muted)),
         ]),
       );
 
@@ -227,14 +249,22 @@ class _DenahPageState extends State<DenahPage> {
 
   void _zoomBy(double perubahan) {
     final skala = _denahTransform.value.getMaxScaleOnAxis();
-    final berikutnya = (skala + perubahan).clamp(0.18, 3.0).toDouble();
-    _denahTransform.value = Matrix4.diagonal3Values(berikutnya, berikutnya, berikutnya);
+    final berikutnya = (skala + perubahan).clamp(0.08, 3.0).toDouble();
+    _denahTransform.value = _transformasiDenah(berikutnya);
   }
 
   void _aturUlangZoom() {
     final lebarLayar = MediaQuery.sizeOf(context).width;
-    final skala = ((lebarLayar - 90) / 1360).clamp(0.18, 1.0).toDouble();
-    _denahTransform.value = Matrix4.diagonal3Values(skala, skala, skala);
+    final skala = ((lebarLayar - 90) / 2720).clamp(0.08, 1.0).toDouble();
+    _denahTransform.value = _transformasiDenah(skala);
+  }
+
+  Matrix4 _transformasiDenah(double skala) {
+    final lebarViewport = MediaQuery.sizeOf(context).width - 60;
+    final x = (lebarViewport - 2720 * skala) / 2;
+    final y = (252 - 448 * skala) / 2;
+    return Matrix4.translationValues(x, y, 0)
+      ..multiply(Matrix4.diagonal3Values(skala, skala, skala));
   }
 
   Widget _hotspot(_DenahSlotPosition posisi) {
@@ -243,33 +273,70 @@ class _DenahPageState extends State<DenahPage> {
     final kios = _vm.daftarKios[index];
     final dipilih = index == _vm.terpilih;
     final warna = dipilih
-        ? AppColors.primary.withAlpha(225)
+        ? AppColors.primary
         : kios.tersedia
-            ? AppColors.green.withAlpha(75)
+            ? AppColors.greenSoft
             : kios.menungguVerifikasi
-                ? AppColors.amber.withAlpha(100)
+                ? const Color(0xFFFFF4D6)
                 : kios.buka
-                    ? Colors.transparent
-                    : AppColors.slate200.withAlpha(115);
+                    ? Colors.white
+                    : AppColors.slate200;
+    final warnaTeks = dipilih
+        ? Colors.white
+        : kios.tersedia
+            ? AppColors.green
+            : kios.menungguVerifikasi
+                ? const Color(0xFF9A6700)
+                : kios.buka
+                    ? AppColors.ink
+                    : AppColors.muted;
+    final keterangan = kios.tersedia ? 'Tersedia' : kios.nama;
     return Positioned(
-      left: posisi.x,
-      top: posisi.y,
-      width: posisi.lebar,
-      height: posisi.tinggi,
+      left: posisi.x * 2,
+      top: posisi.y * 2,
+      width: posisi.lebar * 2,
+      height: posisi.tinggi * 2,
       child: GestureDetector(
         onTap: () {
           _vm.setTerpilih(index);
           _cari.text = 'Kios ${kios.kode}';
         },
         child: Container(
-          alignment: Alignment.center,
+          padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
             color: warna,
-            border: dipilih ? Border.all(color: AppColors.primaryDark, width: 3) : null,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: dipilih
+                  ? AppColors.primaryDark
+                  : kios.tersedia
+                      ? AppColors.green
+                      : kios.menungguVerifikasi
+                          ? AppColors.amber
+                          : kios.buka
+                              ? AppColors.sky200
+                              : AppColors.slate200,
+              width: dipilih ? 2.5 : 1,
+            ),
           ),
-          child: dipilih
-              ? FittedBox(child: Text(posisi.kode, style: sans(17, weight: FontWeight.w800, color: Colors.white)))
-              : null,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(kios.kode, maxLines: 1, style: sans(13, weight: FontWeight.w800, color: warnaTeks)),
+            ),
+            const SizedBox(height: 2),
+            Expanded(
+              child: Center(
+                child: Text(
+                  keterangan,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: sans(9, weight: FontWeight.w600, color: warnaTeks),
+                ),
+              ),
+            ),
+          ]),
         ),
       ),
     );
@@ -534,6 +601,22 @@ class _DenahSlotPosition {
   final double tinggi;
 
   const _DenahSlotPosition(this.kode, this.x, this.y, this.lebar, this.tinggi);
+}
+
+class _FasilitasDenah extends StatelessWidget {
+  final String label;
+  const _FasilitasDenah({required this.label});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: AppColors.slate200),
+          borderRadius: BorderRadius.circular(7),
+        ),
+        child: Text(label, textAlign: TextAlign.center, style: sans(10, weight: FontWeight.w700, color: AppColors.body)),
+      );
 }
 
 final List<_DenahSlotPosition> _posisiDenah = [
