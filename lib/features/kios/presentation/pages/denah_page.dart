@@ -255,19 +255,24 @@ class _DenahPageState extends State<DenahPage> {
   void _zoomBy(double perubahan) {
     final skala = _denahTransform.value.getMaxScaleOnAxis();
     final berikutnya = (skala + perubahan).clamp(0.08, 3.0).toDouble();
-    _denahTransform.value = _transformasiDenah(berikutnya);
+    final rasio = berikutnya / skala;
+    final lebarViewport = MediaQuery.sizeOf(context).width - 60;
+    final xLama = _denahTransform.value.entry(0, 3);
+    final yLama = _denahTransform.value.entry(1, 3);
+    final xBaru = lebarViewport / 2 - (lebarViewport / 2 - xLama) * rasio;
+    final yBaru = 252 / 2 - (252 / 2 - yLama) * rasio;
+    _denahTransform.value = _transformasiDenah(berikutnya, xBaru, yBaru);
   }
 
   void _aturUlangZoom() {
-    final lebarLayar = MediaQuery.sizeOf(context).width;
-    final skala = ((lebarLayar - 90) / 2720).clamp(0.08, 1.0).toDouble();
-    _denahTransform.value = _transformasiDenah(skala);
+    const skala = 0.55;
+    final lebarViewport = MediaQuery.sizeOf(context).width - 60;
+    final x = lebarViewport / 2 - 1360 * skala;
+    final y = 252 / 2 - 224 * skala;
+    _denahTransform.value = _transformasiDenah(skala, x, y);
   }
 
-  Matrix4 _transformasiDenah(double skala) {
-    final lebarViewport = MediaQuery.sizeOf(context).width - 60;
-    final x = (lebarViewport - 2720 * skala) / 2;
-    final y = (252 - 448 * skala) / 2;
+  Matrix4 _transformasiDenah(double skala, double x, double y) {
     return Matrix4.translationValues(x, y, 0)
       ..multiply(Matrix4.diagonal3Values(skala, skala, skala));
   }
