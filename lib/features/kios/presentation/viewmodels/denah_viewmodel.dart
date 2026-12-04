@@ -16,7 +16,6 @@ class DenahViewModel extends ChangeNotifier {
   late final List<Fasilitas> fasilitasPublik;
 
   int _terpilih = 3; // Slot keempat pada denah
-  double _zoom = 1.0;
   bool _tidakDitemukan = false;
   final Set<String> _disimpan = {};
 
@@ -43,7 +42,6 @@ class DenahViewModel extends ChangeNotifier {
   }
 
   int get terpilih => _terpilih;
-  double get zoom => _zoom;
   bool get tidakDitemukan => _tidakDitemukan;
   Kios get kiosTerpilih => daftarKios[_terpilih];
   bool isDisimpan(String kode) => _disimpan.contains(kode);
@@ -67,11 +65,6 @@ class DenahViewModel extends ChangeNotifier {
         (k) => k.kode.toLowerCase().contains(q) || k.nama.toLowerCase().contains(q));
     _tidakDitemukan = i < 0;
     if (i >= 0) _terpilih = i;
-    notifyListeners();
-  }
-
-  void ubahZoom(double nilai) {
-    _zoom = nilai.clamp(1.0, 1.8).toDouble();
     notifyListeners();
   }
 

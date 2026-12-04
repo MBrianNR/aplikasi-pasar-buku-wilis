@@ -113,13 +113,10 @@ class AkunPage extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => EditAkunPage(authVm: authVm)),
                   ),
                 ),
-                _menuItem(context, ikon: Icons.star_border, judul: 'Ulasan Produk'),
                 _pemisah(),
-                _menuItem(context, ikon: Icons.chat_bubble_outline, judul: 'Live Chat'),
                 _menuItem(context, ikon: Icons.info_outline, judul: 'Info Berbelanja'),
                 _menuItem(context, ikon: Icons.arrow_circle_right_outlined, judul: 'Syarat & Ketentuan'),
                 _menuItem(context, ikon: Icons.verified_user_outlined, judul: 'Kebijakan Privasi'),
-                _menuItem(context, ikon: Icons.star_outline, judul: 'Beri Rating Aplikasi'),
                 _pemisah(),
                 _menuItem(
                   context,

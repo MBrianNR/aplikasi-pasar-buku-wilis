@@ -181,7 +181,12 @@ class _TentangPageState extends State<TentangPage> {
   Widget _lokasi() => SoftCard(
         padding: const EdgeInsets.all(10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          RoundedAsset('assets/images/peta_wilis.png', width: double.infinity, height: 176, radius: 14),
+          RoundedAsset(
+            'assets/images/denah_pasar_wilis.png',
+            width: double.infinity,
+            radius: 14,
+            fit: BoxFit.fitWidth,
+          ),
           const SizedBox(height: 14),
           _baris(
             Icons.notes,
