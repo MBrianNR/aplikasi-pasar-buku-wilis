@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
@@ -6,6 +8,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../main_shell/presentation/pages/main_shell.dart';
+import '../../../kios/domain/entities/kios.dart';
+import '../../../kios/presentation/viewmodels/denah_viewmodel.dart';
 import '../../domain/entities/buku.dart';
 import '../../domain/entities/buku_temuan.dart';
 import '../../domain/entities/kategori.dart';
@@ -36,6 +40,8 @@ class _BerandaPageState extends State<BerandaPage> {
   final _cari = TextEditingController();
   bool _langka = true;
   late final StokKategoriViewModel _stokVm;
+  late final DenahViewModel _denahVm;
+  Timer? _timerStatusKios;
   late final List<KategoriRingkas> _kategoriRingkasList;
   late final List<BukuTemuan> _bukuTemuanList;
 
@@ -43,17 +49,30 @@ class _BerandaPageState extends State<BerandaPage> {
   void initState() {
     super.initState();
     _stokVm = Injection.get<StokKategoriViewModel>();
+    _denahVm = Injection.get<DenahViewModel>();
     _kategoriRingkasList = Injection.get<GetKategoriRingkasUseCase>().execute();
     _bukuTemuanList = Injection.get<GetBukuTemuanUseCase>().execute();
     _stokVm.mulaiPantau();
+    _timerStatusKios = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => unawaited(_denahVm.refreshKios()),
+    );
   }
 
   @override
   void dispose() {
     _cari.dispose();
     _stokVm.berhenti();
+    _timerStatusKios?.cancel();
     super.dispose();
   }
+
+  int get _jumlahKiosBukaHariIni => _denahVm.daftarKios
+      .where((Kios kios) =>
+          kios.statusOperasional == 'buka' &&
+          !kios.tersedia &&
+          !kios.menungguVerifikasi)
+      .length;
 
   String _eksemplar(KategoriRingkas k) {
     final n = _stokVm.jumlah(k.kategoriApi);
@@ -163,8 +182,13 @@ class _BerandaPageState extends State<BerandaPage> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: _stokVm, builder: (context, _) => _isi());
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: _stokVm,
+        builder: (context, _) => ListenableBuilder(
+          listenable: _denahVm,
+          builder: (context, _) => _isi(),
+        ),
+      );
 
   Widget _isi() => Column(children: [
         const WilisHeader(
@@ -236,13 +260,21 @@ class _BerandaPageState extends State<BerandaPage> {
             Container(
               width: 9,
               height: 9,
-              decoration: const BoxDecoration(
-                  color: Color(0xFF10B981), shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: _denahVm.kiosTersinkron
+                    ? const Color(0xFF10B981)
+                    : AppColors.slate300,
+                shape: BoxShape.circle,
+              ),
             ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                '58 Kios Buka Hari Ini',
+                _denahVm.kiosTersinkron
+                    ? '$_jumlahKiosBukaHariIni Kios Buka Hari Ini'
+                    : _denahVm.kiosGagalDimuat
+                        ? 'Data kios belum tersedia'
+                        : 'Memuat status kios...',
                 style:
                     sans(12.5, weight: FontWeight.w700, color: AppColors.ink),
                 overflow: TextOverflow.ellipsis,
@@ -252,7 +284,9 @@ class _BerandaPageState extends State<BerandaPage> {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'Koleksi Diperbarui: 15 Menit Lalu',
+                _denahVm.kiosGagalDimuat && _denahVm.kiosTersinkron
+                    ? 'Data terakhir; gagal menyinkronkan'
+                    : 'Status kios diperbarui otomatis',
                 textAlign: TextAlign.right,
                 style: sans(10.5, color: AppColors.muted),
                 overflow: TextOverflow.ellipsis,

@@ -13,6 +13,8 @@ class DenahViewModel extends ChangeNotifier {
   final GetFasilitasPublikUseCase getFasilitasPublikUseCase;
 
   late List<Kios> daftarKios;
+  bool kiosTersinkron = false;
+  bool kiosGagalDimuat = false;
   late final List<Fasilitas> fasilitasPublik;
   List<Buku> bukuKios = const [];
   bool memuatBukuKios = false;
@@ -37,11 +39,15 @@ class DenahViewModel extends ChangeNotifier {
     try {
       final hasil = await getDaftarKiosUseCase.refresh();
       daftarKios = hasil;
+      kiosTersinkron = true;
+      kiosGagalDimuat = false;
       if (_terpilih >= daftarKios.length) _terpilih = 0;
       notifyListeners();
       muatBukuKios();
     } catch (_) {
       // Denah tetap dapat dipakai dengan slot lokal jika server sementara gagal.
+      kiosGagalDimuat = true;
+      notifyListeners();
     }
   }
 

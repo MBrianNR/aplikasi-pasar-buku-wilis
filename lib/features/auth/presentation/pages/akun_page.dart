@@ -7,6 +7,7 @@ import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../buku/presentation/pages/pendaftaran_toko_page.dart';
 import 'edit_akun_page.dart';
+import 'halaman_menu_akun_page.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../../../main_shell/presentation/pages/main_shell.dart';
 
@@ -26,6 +27,12 @@ class AkunPage extends StatelessWidget {
 
   void _pesanMenu(BuildContext context, String judul) {
     pesan(context, '$judul belum tersedia di aplikasi.');
+  }
+
+  void _bukaHalamanMenu(BuildContext context, String judul) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => HalamanMenuAkunPage(judul: judul)),
+    );
   }
 
   Widget _menuItem(
@@ -114,9 +121,24 @@ class AkunPage extends StatelessWidget {
                   ),
                 ),
                 _pemisah(),
-                _menuItem(context, ikon: Icons.info_outline, judul: 'Info Berbelanja'),
-                _menuItem(context, ikon: Icons.arrow_circle_right_outlined, judul: 'Syarat & Ketentuan'),
-                _menuItem(context, ikon: Icons.verified_user_outlined, judul: 'Kebijakan Privasi'),
+                _menuItem(
+                  context,
+                  ikon: Icons.info_outline,
+                  judul: 'Info Berbelanja',
+                  onTap: () => _bukaHalamanMenu(context, 'Info Berbelanja'),
+                ),
+                _menuItem(
+                  context,
+                  ikon: Icons.arrow_circle_right_outlined,
+                  judul: 'Syarat & Ketentuan',
+                  onTap: () => _bukaHalamanMenu(context, 'Syarat & Ketentuan'),
+                ),
+                _menuItem(
+                  context,
+                  ikon: Icons.verified_user_outlined,
+                  judul: 'Kebijakan Privasi',
+                  onTap: () => _bukaHalamanMenu(context, 'Kebijakan Privasi'),
+                ),
                 _pemisah(),
                 _menuItem(
                   context,
