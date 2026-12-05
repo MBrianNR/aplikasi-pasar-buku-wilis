@@ -498,18 +498,24 @@ class _DenahPageState extends State<DenahPage> {
             decoration: const BoxDecoration(
               color: AppColors.sky100,
               shape: BoxShape.circle,
+              border: Border.fromBorderSide(BorderSide(color: AppColors.sky200)),
             ),
             clipBehavior: Clip.antiAlias,
             child: k.avatar != null && k.avatar!.isNotEmpty
                 ? Image.network(
                     k.avatar!,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Image.asset(
-                      'assets/images/avatar_default.jpg',
-                      fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.store_outlined,
+                      size: 27,
+                      color: AppColors.primaryDark,
                     ),
                   )
-                : Image.asset('assets/images/avatar_default.jpg', fit: BoxFit.cover),
+                : const Icon(
+                    Icons.store_outlined,
+                    size: 27,
+                    color: AppColors.primaryDark,
+                  ),
           ),
           const SizedBox(width: 12),
           Expanded(
