@@ -263,7 +263,7 @@ class _BerandaPageState extends State<BerandaPage> {
               decoration: BoxDecoration(
                 color: _denahVm.kiosTersinkron
                     ? const Color(0xFF10B981)
-                    : AppColors.slate300,
+                    : AppColors.slate200,
                 shape: BoxShape.circle,
               ),
             ),
