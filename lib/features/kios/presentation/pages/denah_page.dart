@@ -8,8 +8,11 @@ import '../../../../core/widgets/common_widgets.dart';
 import '../../../buku/domain/entities/buku.dart';
 import '../../../buku/presentation/widgets/buku_cover.dart';
 import '../../../chat/presentation/pages/chat_kios_page.dart';
+import '../../domain/entities/buku_populer.dart';
 import '../../domain/entities/kios.dart';
 import '../viewmodels/denah_viewmodel.dart';
+import '../widgets/garis_putus_painter.dart';
+import '../widgets/viewer_3d_sheet.dart';
 
 /// Denah & Peta Kios: cari kios, lihat denah, detail kios terpilih, dan fasilitas publik.
 class DenahPage extends StatefulWidget {
@@ -188,26 +191,87 @@ class _DenahPageState extends State<DenahPage> {
                     width: 2720,
                     height: 448,
                     child: Stack(children: [
-                      const Positioned(
+                      Positioned(
+                        left: 100,
+                        top: 380,
+                        width: 2500,
+                        height: 22,
+                        child: CustomPaint(
+                          painter: GarisPutusPainter(),
+                          child: Center(
+                            child: Text(
+                              'Garis Putus Lantai',
+                              style: sans(12,
+                                  weight: FontWeight.w600,
+                                  color: AppColors.muted),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 100,
+                        top: 60,
+                        width: 78,
+                        height: 118,
+                        child: GestureDetector(
+                          onTap: () => _bukaFasilitas3D('musholla'),
+                          child: const _FasilitasDenah(
+                            label: 'Musholla\nAl-Ikhlas',
+                            highlight: true,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 180,
+                        top: 60,
+                        width: 60,
+                        height: 40,
+                        child: GestureDetector(
+                          onTap: () => _bukaFasilitas3D('wudhu'),
+                          child: const _FasilitasDenah(
+                            label: 'Wudhu',
+                            highlight: true,
+                          ),
+                        ),
+                      ),
+                      Positioned(
                         left: 240,
                         top: 60,
                         width: 60,
                         height: 40,
-                        child: _FasilitasDenah(label: 'Toilet'),
+                        child: GestureDetector(
+                          onTap: () => _bukaFasilitas3D('km'),
+                          child: const _FasilitasDenah(
+                            label: 'KM 1',
+                            highlight: true,
+                          ),
+                        ),
                       ),
-                      const Positioned(
+                      Positioned(
                         left: 300,
                         top: 60,
                         width: 60,
                         height: 40,
-                        child: _FasilitasDenah(label: 'Toilet'),
+                        child: GestureDetector(
+                          onTap: () => _bukaFasilitas3D('km'),
+                          child: const _FasilitasDenah(
+                            label: 'KM 2',
+                            highlight: true,
+                          ),
+                        ),
                       ),
-                      const Positioned(
-                        left: 100,
-                        top: 60,
-                        width: 140,
-                        height: 120,
-                        child: _MushollaDenah(),
+                      Positioned(
+                        left: 2600,
+                        top: 380,
+                        width: 72,
+                        height: 62,
+                        child: GestureDetector(
+                          onTap: () => _bukaFasilitas3D('kantor'),
+                          child: const _FasilitasDenah(
+                            label: 'Kantor',
+                            highlight: true,
+                          ),
+                        ),
                       ),
                       for (final posisi in _posisiDenah) _hotspot(posisi),
                     ]),
@@ -216,7 +280,7 @@ class _DenahPageState extends State<DenahPage> {
             ),
           ),
           const SizedBox(height: 7),
-          Text('Cubit untuk memperbesar denah; geser untuk berpindah dan pilih kios.',
+          Text('Cubit untuk memperbesar denah; geser & ketuk kios atau fasilitas untuk melihat 3D.',
               style: sans(10.5, color: AppColors.muted)),
           const SizedBox(height: 12),
           Wrap(spacing: 16, runSpacing: 8, children: [
@@ -224,9 +288,10 @@ class _DenahPageState extends State<DenahPage> {
             _legenda('Kios Buka', Colors.white, AppColors.sky200),
             _legenda('Stan Tersedia', AppColors.greenSoft, AppColors.green),
             _legenda('Tutup / Tutup sementara', AppColors.slate200, AppColors.slate200),
+            _legenda('Fasilitas (3D)', const Color(0xFFE0F7F4), const Color(0xFF5EEAD4)),
           ]),
           const SizedBox(height: 6),
-          Text('Pilih petak untuk melihat status dan informasi kios.',
+          Text('Ketuk petak dua kali atau tekan "Lihat Model 3D" untuk menjelajahi tampilan 3D.',
               style: sans(10.5, color: AppColors.muted)),
         ]),
       );
@@ -243,6 +308,16 @@ class _DenahPageState extends State<DenahPage> {
           _tombolZoom(Icons.zoom_out, 'Perkecil', () => _zoomBy(-0.2)),
           Container(width: 1, height: 20, color: AppColors.sky200),
           _tombolZoom(Icons.fullscreen, 'Atur ulang', _aturUlangZoom),
+          Container(width: 1, height: 20, color: AppColors.sky200),
+          _tombolZoom(
+            Icons.view_in_ar_outlined,
+            'Lihat Seluruh Pasar 3D',
+            () => Viewer3DSheet.showMarket(
+              context,
+              daftarKios: _vm.daftarKios,
+              selectedKode: _vm.kiosTerpilih.kode,
+            ),
+          ),
         ]),
       );
 
@@ -315,8 +390,12 @@ class _DenahPageState extends State<DenahPage> {
       height: posisi.tinggi * 2,
       child: GestureDetector(
         onTap: () {
-          _vm.setTerpilih(index);
-          _cari.text = 'Kios ${kios.kode}';
+          if (dipilih) {
+            Viewer3DSheet.showKios(context, kios: kios, index: index);
+          } else {
+            _vm.setTerpilih(index);
+            _cari.text = 'Kios ${kios.kode}';
+          }
         },
         child: Container(
           padding: const EdgeInsets.all(3),
@@ -407,8 +486,26 @@ class _DenahPageState extends State<DenahPage> {
         Text(teks, style: sans(11.5, color: AppColors.body)),
       ]);
 
+  void _bukaFasilitas3D(String id) {
+    final fac = _vm.fasilitasPublik.firstWhere(
+      (f) => f.id3d == id,
+      orElse: () => Fasilitas(
+        id == 'wudhu'
+            ? 'Tempat Air Wudhu'
+            : (id == 'km'
+                ? 'Kamar Mandi / Toilet'
+                : (id == 'kantor' ? 'Kantor Pengelola' : 'Musholla Al-Ikhlas')),
+        'Area Pasar Buku Wilis',
+        '',
+        id,
+      ),
+    );
+    Viewer3DSheet.showFasilitas(context, fasilitas: fac);
+  }
+
   // ---------- Detail kios ----------
   Widget _detail(Kios k) {
+    final idx = _vm.terpilih;
     if (k.menungguVerifikasi) {
       return Container(
         padding: const EdgeInsets.all(18),
@@ -427,6 +524,16 @@ class _DenahPageState extends State<DenahPage> {
           Text('Pengajuan kios sedang diproses', style: serif(20)),
           const SizedBox(height: 6),
           Text('Kios ini belum tersedia untuk didaftarkan. Informasi toko akan tampil setelah admin menyetujui pengajuan.', style: sans(13, color: AppColors.muted, height: 1.45)),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: OutlinedButton.icon(
+              onPressed: () => Viewer3DSheet.showKios(context, kios: k, index: idx),
+              icon: const Icon(Icons.view_in_ar_outlined, size: 19),
+              label: const Text('Lihat Model 3D Stan'),
+            ),
+          ),
         ]),
       );
     }
@@ -448,6 +555,12 @@ class _DenahPageState extends State<DenahPage> {
           Text('Stan ini belum memiliki toko', style: serif(20)),
           const SizedBox(height: 6),
           Text('Pengunjung dapat mengajukan nomor ${k.kode} melalui Akun → Toko Saya.', style: sans(13, color: AppColors.muted, height: 1.45)),
+          const SizedBox(height: 14),
+          PrimaryButton(
+            text: 'Lihat Model 3D Stan',
+            icon: Icons.view_in_ar_outlined,
+            onPressed: () => Viewer3DSheet.showKios(context, kios: k, index: idx),
+          ),
         ]),
       );
     }
@@ -595,6 +708,26 @@ class _DenahPageState extends State<DenahPage> {
         const SizedBox(height: 10),
         _katalogBukuKios(),
         const SizedBox(height: 14),
+        SizedBox(
+          width: double.infinity,
+          height: 46,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              backgroundColor: AppColors.sky50,
+              side: const BorderSide(color: AppColors.sky400, width: 1.4),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
+            onPressed: () =>
+                Viewer3DSheet.showKios(context, kios: k, index: idx),
+            icon: const Icon(Icons.view_in_ar_outlined, size: 19),
+            label: Text('Lihat Model 3D Kios',
+                style: sans(14.5,
+                    weight: FontWeight.w700, color: AppColors.primary)),
+          ),
+        ),
+        const SizedBox(height: 10),
         PrimaryButton(
           text: 'Hubungi Penjual',
           icon: Icons.chat_bubble_outline,
@@ -667,39 +800,60 @@ class _DenahPageState extends State<DenahPage> {
 
   // ---------- Fasilitas ----------
   Widget _fasilitas() {
-    const ikon = [null, Icons.mosque_outlined, Icons.wc];
+    IconData? iconFor(Fasilitas f) {
+      final n = f.nama.toLowerCase();
+      if (n.contains('parkir')) return null;
+      if (n.contains('musholla')) return Icons.mosque_outlined;
+      if (n.contains('wudhu')) return Icons.water_drop_outlined;
+      if (n.contains('kamar mandi') || n.contains('toilet')) return Icons.wc;
+      if (n.contains('kantor')) return Icons.apartment_outlined;
+      return Icons.place_outlined;
+    }
+
     return LayoutBuilder(builder: (context, c) {
       final lebar = (c.maxWidth - 12) / 2;
       return Wrap(spacing: 12, runSpacing: 12, children: [
-        for (var i = 0; i < _vm.fasilitasPublik.length; i++)
+        for (final f in _vm.fasilitasPublik)
           SizedBox(
             width: lebar,
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.sky200),
-              ),
-              child: Row(children: [
-                ikon[i] == null
-                    ? const IconBox(letter: 'P', size: 40)
-                    : IconBox(icon: ikon[i], size: 40),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(_vm.fasilitasPublik[i].nama,
-                            style: sans(13.5,
-                                weight: FontWeight.w700, color: AppColors.ink)),
-                        const SizedBox(height: 2),
-                        Text(_vm.fasilitasPublik[i].lokasi,
-                            style:
-                                sans(11, color: AppColors.muted, height: 1.3)),
-                      ]),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => Viewer3DSheet.showFasilitas(context, fasilitas: f),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.sky200),
                 ),
-              ]),
+                child: Row(children: [
+                  iconFor(f) == null
+                      ? const IconBox(letter: 'P', size: 40)
+                      : IconBox(icon: iconFor(f), size: 40),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(f.nama,
+                              style: sans(13,
+                                  weight: FontWeight.w700, color: AppColors.ink)),
+                          const SizedBox(height: 2),
+                          Text(f.lokasi,
+                              style: sans(10.5,
+                                  color: AppColors.muted, height: 1.25)),
+                          const SizedBox(height: 5),
+                          const Pill(
+                            'Lihat 3D',
+                            background: Color(0xFFE0F7F4),
+                            foreground: Color(0xFF0D9488),
+                            fontSize: 9.5,
+                            letterSpacing: 0,
+                          ),
+                        ]),
+                  ),
+                ]),
+              ),
             ),
           ),
       ]);
@@ -719,60 +873,32 @@ class _DenahSlotPosition {
 
 class _FasilitasDenah extends StatelessWidget {
   final String label;
-  const _FasilitasDenah({required this.label});
+  final bool highlight;
+  const _FasilitasDenah({required this.label, this.highlight = false});
 
   @override
   Widget build(BuildContext context) => Container(
         alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: AppColors.slate200),
-          borderRadius: BorderRadius.circular(7),
+          color: highlight ? const Color(0xFFE0F7F4) : Colors.white,
+          border: Border.all(
+            color: highlight ? const Color(0xFF5EEAD4) : AppColors.slate200,
+            width: 1.2,
+          ),
+          borderRadius: BorderRadius.circular(8),
         ),
-        child: Text(label, textAlign: TextAlign.center, style: sans(10, weight: FontWeight.w700, color: AppColors.body)),
-      );
-}
-
-class _MushollaDenah extends StatelessWidget {
-  const _MushollaDenah();
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-        painter: _MushollaDenahPainter(),
-        child: Align(
-          alignment: const Alignment(0, -0.67),
-          child: Text('Musholla',
-              style: sans(10, weight: FontWeight.w700, color: AppColors.body)),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: sans(10,
+                weight: FontWeight.w700,
+                color: highlight ? const Color(0xFF0F766E) : AppColors.body),
+          ),
         ),
       );
-}
-
-class _MushollaDenahPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height / 3)
-      ..lineTo(size.width * 4 / 7, size.height / 3)
-      ..lineTo(size.width * 4 / 7, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(
-        path,
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.fill);
-    canvas.drawPath(
-        path,
-        Paint()
-          ..color = AppColors.slate200
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1);
-  }
-
-  @override
-  bool shouldRepaint(covariant _MushollaDenahPainter oldDelegate) => false;
 }
 
 final List<_DenahSlotPosition> _posisiDenah = [

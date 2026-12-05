@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D Viewer · Pasar Buku Wilis</title>
+<style>
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#d3ebf9 0%,#a7d1ec 100%);
+  font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;
+}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+.zb{position:fixed;right:12px;bottom:12px;display:flex;flex-direction:column;gap:7px;z-index:5}
+.zb button{
+  width:36px;height:36px;border-radius:50%;border:1.5px solid #bae6fd;
+  background:rgba(255,255,255,.94);color:#0284c7;font:700 17px/1 inherit;
+  cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 10px rgba(2,132,199,.18);
+}
+.hint{
+  position:fixed;left:12px;bottom:12px;margin:0;font-size:11px;font-weight:600;
+  color:#475569;background:rgba(255,255,255,.92);border:1px solid #bae6fd;
+  padding:5px 11px;border-radius:999px;pointer-events:none;max-width:74%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.back-btn{
+  position:fixed;left:12px;top:52px;z-index:6;display:none;
+  border:1.5px solid #7dd3fc;background:rgba(255,255,255,.95);color:#0369a1;
+  font:700 11.5px/1 inherit;padding:7px 12px;border-radius:999px;cursor:pointer;
+  box-shadow:0 3px 10px rgba(2,132,199,.18);
+}
+.back-btn.show{display:inline-flex;align-items:center;gap:5px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<button class="back-btn" id="backMarket">← Semua Kios 3D</button>
+<div class="zb">
+  <button id="zi" aria-label="Dekatkan">+</button>
+  <button id="zo" aria-label="Jauhkan">−</button>
+  <button id="zr" aria-label="Putar otomatis">⟳</button>
+</div>
+<p class="hint" id="hintTxt">Geser untuk memutar • Cubit untuk zoom</p>
+
+<script src="three.min.js"></script>
+<script>
+const cv = document.getElementById('cv');
+const hintTxt = document.getElementById('hintTxt');
+const backBtn = document.getElementById('backMarket');
+
+const R = new THREE.WebGLRenderer({
+  canvas: cv,
+  antialias: true,
+  alpha: true,
+  powerPreference: 'high-performance',
+  precision: 'mediump'
+});
+R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
+const sc = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(42, 1, 0.5, 120);
+const grp = new THREE.Group();
+sc.add(grp);
+sc.add(new THREE.AmbientLight(0xffffff, 0.6));
+sc.add(new THREE.HemisphereLight(0xe0f2fe, 0x64748b, 0.35));
+const dl = new THREE.DirectionalLight(0xffffff, 0.65);
+dl.position.set(8, 14, 10);
+sc.add(dl);
+
+let th = 0.45, ph = 1.12, rad = 11.5, tr = 7.3, minTr = 4.2, maxTr = 12.5;
+let lookY = 1.15, panX = 0, panZ = 0, auto = true, drag = null, downPos = null, pinchDist = 0;
+let dirtyFrames = 4;
+let animHooks = [];
+let pickables = [];
+let kioskInstMesh = null;
+let kioskInstData = [];
+let lastMarketCfg = null;
+let currentMode = 'kiosk';
+
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 12);
+const sphGeo = new THREE.SphereGeometry(1, 12, 10);
+const mats = {}, texCache = {};
+const raycaster = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+const _m4 = new THREE.Matrix4();
+const _pos = new THREE.Vector3();
+const _quat = new THREE.Quaternion();
+const _scl = new THREE.Vector3();
+const _col = new THREE.Color();
+
+function markDirty(n = 3) {
+  if (n > dirtyFrames) dirtyFrames = n;
+}
+
+function M(c, opts = {}) {
+  const k = c + JSON.stringify(opts);
+  if (!mats[k]) mats[k] = new THREE.MeshLambertMaterial({ color: c, ...opts });
+  return mats[k];
+}
+function rng(a) {
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function addMesh(geometry, mat, sx, sy, sz, px, py, pz, rx = 0, ry = 0, rz = 0, parent = grp) {
+  const o = new THREE.Mesh(geometry, mat);
+  o.scale.set(sx, sy, sz);
+  o.position.set(px, py, pz);
+  if (rx || ry || rz) o.rotation.set(rx, ry, rz);
+  parent.add(o);
+  return o;
+}
+const box = (w, h, d, x, y, z, c, m, rx = 0, ry = 0, rz = 0, p = grp) => addMesh(boxGeo, m || M(c), w, h, d, x, y, z, rx, ry, rz, p);
+const cyl = (r, h, x, y, z, c, m, rx = 0, ry = 0, rz = 0, p = grp) => addMesh(cylGeo, m || M(c), r, h, r, x, y, z, rx, ry, rz, p);
+const sph = (r, x, y, z, c, m, p = grp) => addMesh(sphGeo, m || M(c), r, r, r, x, y, z, 0, 0, 0, p);
+
+function createBatchBoxes(items) {
+  if (!items.length) return null;
+  const inst = new THREE.InstancedMesh(boxGeo, M('#ffffff'), items.length);
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    _pos.set(it.x, it.y, it.z);
+    if (it.rx || it.ry || it.rz) _quat.setFromEuler(new THREE.Euler(it.rx || 0, it.ry || 0, it.rz || 0));
+    else _quat.identity();
+    _scl.set(it.w, it.h, it.d);
+    _m4.compose(_pos, _quat, _scl);
+    inst.setMatrixAt(i, _m4);
+    _col.set(it.c);
+    inst.setColorAt(i, _col);
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+  grp.add(inst);
+  return inst;
+}
+
+function makeTex(key, w, h, drawFn) {
+  if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  drawFn(g, w, h);
+  const tx = new THREE.CanvasTexture(c);
+  tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+  tx.generateMipmaps = false;
+  tx.minFilter = THREE.LinearFilter;
+  const mat = new THREE.MeshLambertMaterial({ map: tx });
+  texCache[key] = mat;
+  return mat;
+}
+function getTileMat(key, bg, grout, cells = 6, glossy = false) {
+  return makeTex('tile_' + key, 256, 256, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    if (glossy) {
+      const grad = g.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, 'rgba(255,255,255,.18)');
+      grad.addColorStop(.5, 'rgba(255,255,255,0)');
+      grad.addColorStop(1, 'rgba(255,255,255,.12)');
+      g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    }
+    g.strokeStyle = grout; g.lineWidth = 3;
+    const step = w / cells;
+    for (let i = 0; i <= cells; i++) {
+      g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, h); g.stroke();
+      g.beginPath(); g.moveTo(0, i * step); g.lineTo(w, i * step); g.stroke();
+    }
+  });
+}
+function getSignMat(key, bg, border, title, sub, accent = '#ffffff') {
+  return makeTex('sign_' + key, 512, 128, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = border; g.lineWidth = 6; g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = accent;
+    g.font = '700 32px Georgia,serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(title, w / 2, sub ? 48 : 64);
+    if (sub) {
+      g.fillStyle = 'rgba(255,255,255,.88)';
+      g.font = '700 18px sans-serif';
+      g.fillText(sub, w / 2, 92);
+    }
+  });
+}
+function getPosterMat(key, bg, title, sub, badgeCol) {
+  return makeTex('post_' + key, 128, 170, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.fillStyle = badgeCol; g.fillRect(0, 0, w, 38);
+    g.fillStyle = '#fff'; g.font = '800 15px sans-serif'; g.textAlign = 'center';
+    g.fillText(title, w / 2, 24);
+    g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(11, 50, w - 22, 75);
+    g.fillStyle = bg; g.font = '700 13px sans-serif';
+    g.fillText(sub, w / 2, 92);
+    g.fillStyle = '#fef08a'; g.fillRect(18, 136, w - 36, 20);
+  });
+}
+function getSajadahMat() {
+  return makeTex('sajadah', 256, 256, (g, w, h) => {
+    g.fillStyle = '#157f49'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#86efac'; g.lineWidth = 3;
+    for (let i = 0; i < 4; i++) {
+      const x = i * 64 + 8;
+      g.strokeRect(x, 12, 48, 232);
+      g.beginPath(); g.moveTo(x + 6, 44); g.lineTo(x + 24, 20); g.lineTo(x + 42, 44); g.stroke();
+    }
+  });
+}
+function getPavingMat() {
+  return makeTex('paving', 256, 256, (g, w, h) => {
+    g.fillStyle = '#948e87'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#5f5a55'; g.lineWidth = 2.5;
+    for (let r = 0; r < 8; r++) {
+      const y = r * 32, off = (r % 2) * 32;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+      for (let c = -1; c < 5; c++) {
+        g.beginPath(); g.moveTo(c * 64 + off, y); g.lineTo(c * 64 + off, y + 32); g.stroke();
+      }
+    }
+  });
+}
+
+/* ---------- 1. 3D KIOSK (Instanced Books -> 1 draw call!) ---------- */
+function buildKiosk3D(st) {
+  const r = rng((st.idx || 0) * 97 + 13);
+  const PAL = ['#c2410c','#1d4ed8','#ca8a04','#15803d','#6d28d9','#e2e8f0','#0f766e','#991b1b','#0284c7'];
+  const THEMES = ['#0b6fa4','#0369a1','#78350f','#0284c7','#0f766e','#0891b2','#047857','#4338ca'];
+  const AWNINGS = ['#0284c7','#0ea5e9','#b45309','#38bdf8','#0d9488','#06b6d4','#10b981','#6366f1'];
+  const theme = THEMES[(st.idx || 0) % THEMES.length];
+  const awning = AWNINGS[(st.idx || 0) % AWNINGS.length];
+
+  const floorTile = getTileMat('floor_w', '#f1f5f9', '#cbd5e1', 7, true);
+  const wallCream = '#f3efe6';
+  const frameDark = '#1f2937';
+  const woodMed = '#8b5e3c';
+  const woodLight = '#b8895a';
+
+  box(5.0, 0.12, 4.4, 0, -0.06, 0.35, 0, floorTile);
+  box(4.4, 2.8, 0.14, 0, 1.4, -1.65, wallCream);
+  box(0.14, 2.8, 2.95, -2.13, 1.4, -0.105, wallCream);
+  box(0.14, 2.8, 2.95, 2.13, 1.4, -0.105, wallCream);
+  box(4.4, 0.12, 3.26, 0, 2.86, -0.09, '#e5e0d5');
+
+  box(0.55, 2.8, 0.16, -1.925, 1.4, 1.45, wallCream);
+  box(0.55, 2.8, 0.16, 1.925, 1.4, 1.45, wallCream);
+  box(3.3, 0.82, 0.16, 0, 0.41, 1.45, wallCream);
+  box(3.3, 0.42, 0.16, 0, 2.59, 1.45, wallCream);
+  box(0.08, 2.3, 0.18, 2.24, 1.15, 1.45, '#16a34a');
+
+  box(3.28, 0.08, 0.24, 0, 0.84, 1.45, frameDark);
+  box(3.28, 0.08, 0.24, 0, 2.36, 1.45, frameDark);
+  box(0.08, 1.56, 0.24, -1.6, 1.6, 1.45, frameDark);
+  box(0.08, 1.56, 0.24, 1.6, 1.6, 1.45, frameDark);
+  box(0.05, 1.52, 0.18, 0.65, 1.6, 1.45, frameDark);
+
+  const booksBatch = [];
+  [0.55, 1.05, 1.55, 2.05].forEach(y => {
+    box(3.9, 0.05, 0.45, 0, y, -1.35, '#ffffff');
+    for (let x = -1.85; x < 1.82;) {
+      const bw = 0.06 + r() * 0.07, bh = 0.28 + r() * 0.14;
+      booksBatch.push({ w: bw, h: bh, d: 0.3, x: x + bw / 2, y: y + 0.025 + bh / 2, z: -1.35, c: PAL[r() * PAL.length | 0] });
+      x += bw + 0.008;
+    }
+  });
+  [-1.3, -0.65, 0, 0.65, 1.3].forEach(x => box(0.05, 2.1, 0.45, x, 1.25, -1.35, '#ffffff'));
+
+  [0.7, 1.25, 1.8].forEach(y => {
+    box(0.4, 0.05, 2.2, -1.85, y, -0.1, '#ffffff');
+    box(0.4, 0.05, 2.2, 1.85, y, -0.1, '#ffffff');
+    for (let z = -1.0; z < 0.85; z += 0.13) {
+      const h1 = 0.28 + r() * 0.12, h2 = 0.28 + r() * 0.12;
+      booksBatch.push({ w: 0.28, h: h1, d: 0.09, x: -1.85, y: y + 0.025 + h1 / 2, z, c: PAL[r() * PAL.length | 0] });
+      booksBatch.push({ w: 0.28, h: h2, d: 0.09, x: 1.85, y: y + 0.025 + h2 / 2, z, c: PAL[r() * PAL.length | 0] });
+    }
+  });
+
+  [-0.75, 0.75].forEach(x => {
+    cyl(0.015, 0.45, x, 2.58, -0.3, '#334155');
+    sph(0.1, x, 2.33, -0.3, 0, M('#fffbeb', { emissive: '#fde68a', emissiveIntensity: 0.9 }));
+  });
+  const warmLight = new THREE.PointLight('#ffe8b3', 0.7, 7);
+  warmLight.position.set(0, 2.1, -0.2);
+  grp.add(warmLight);
+
+  for (let k = 0; k < 6; k++) {
+    const px = -1.32 + k * 0.48;
+    const stackH = 2 + (r() * 3 | 0);
+    for (let j = 0; j < stackH; j++) {
+      booksBatch.push({ w: 0.36, h: 0.055, d: 0.26, x: px + (r() - 0.5) * 0.04, y: 0.91 + j * 0.055, z: 1.38, c: PAL[r() * PAL.length | 0] });
+    }
+  }
+  [-0.6, -0.15, 0.3].forEach((x, idx) => {
+    booksBatch.push({ w: 0.24, h: 0.33, d: 0.04, x, y: 1.04, z: 1.24, c: PAL[(idx * 3 + (st.idx || 0)) % PAL.length], rx: -0.2 });
+  });
+
+  if (st.tersedia) {
+    const availSign = getSignMat('avail_' + st.code, '#0f8a5f', '#a7f3d0', 'STAN TERSEDIA', `KIOS ${st.code} • SIAP DIDAFTARKAN`);
+    const ae = M('#0f8a5f');
+    box(2.2, 0.5, 0.06, 0, 1.5, 1.5, 0, [ae, ae, ae, ae, availSign, ae]);
+  } else if (st.open) {
+    box(2.7, 0.07, 0.75, -0.15, 0.58, 2.02, woodLight);
+    [[-1.38, 1.72], [1.08, 1.72], [-1.38, 2.32], [1.08, 2.32]].forEach(([lx, lz]) => {
+      box(0.08, 0.58, 0.08, lx, 0.29, lz, woodMed);
+    });
+    for (let c = 0; c < 6; c++) {
+      for (let row = 0; row < 2; row++) {
+        const bx = -1.18 + c * 0.41;
+        const bz = 1.84 + row * 0.34;
+        for (let s = 0; s < 2 + ((c + row) % 2); s++) {
+          booksBatch.push({ w: 0.33, h: 0.045, d: 0.25, x: bx, y: 0.635 + s * 0.045, z: bz, c: PAL[(c * 2 + row + s + (st.idx || 0)) % PAL.length] });
+        }
+      }
+    }
+    box(0.06, 1.95, 0.62, 1.88, 0.98, 1.82, '#9a6b42', null, 0, -0.22, 0);
+    box(0.06, 1.95, 0.58, 1.96, 0.98, 2.32, '#8b5e3c', null, 0, 0.24, 0);
+  } else {
+    const shutMat = makeTex('shutter', 128, 128, (g, w, h) => {
+      g.fillStyle = '#64748b'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#475569';
+      for (let y = 0; y < h; y += 12) g.fillRect(0, y, w, 4);
+    });
+    box(3.15, 1.5, 0.08, 0, 1.6, 1.46, 0, shutMat);
+    const closedSign = getSignMat('closed_tutup', '#991b1b', '#fca5a5', 'KIOS TUTUP', 'Buka Kembali 08.30');
+    const ce = M('#991b1b');
+    box(1.5, 0.38, 0.05, 0, 1.6, 1.54, 0, [ce, ce, ce, ce, closedSign, ce]);
+  }
+
+  createBatchBoxes(booksBatch);
+
+  const p1 = getPosterMat('p1_' + ((st.idx || 0) % 3), '#1d4ed8', 'SPLASH', 'Matematika', '#0284c7');
+  const p2 = getPosterMat('p2_' + ((st.idx || 0) % 3), '#0f766e', 'X-PRESS', 'AKM Literasi', '#0d9488');
+  const p3 = getPosterMat('p3_' + ((st.idx || 0) % 3), '#0369a1', 'SIAGA', 'Buku Paket', '#f59e0b');
+  box(0.38, 0.5, 0.03, -1.86, 2.15, 1.56, 0, p1, 0, 0, 0.14);
+  box(0.38, 0.5, 0.03, -1.86, 1.52, 1.56, 0, p2, 0, 0, -0.04);
+  box(0.38, 0.5, 0.03, -1.86, 0.88, 1.56, 0, p3, 0, 0, 0.12);
+
+  for (let k = 0; k < 8; k++) {
+    box(0.54, 0.06, 0.95, -1.89 + k * 0.54, 2.52, 1.92, k % 2 ? '#ffffff' : awning, null, 0.22, 0, 0);
+  }
+  const sMat = getSignMat('k_' + st.code + '_' + st.name, theme, '#bae6fd', (st.name || 'Kios Wilis').slice(0, 22), `KIOS ${st.code} • PASAR BUKU WILIS`);
+  const te = M(theme);
+  box(4.1, 0.54, 0.1, 0, 3.06, 1.52, 0, [te, te, te, te, sMat, te]);
+}
+
+/* ---------- 2. 3D MUSHOLLA AL-IKHLAS ---------- */
+function buildMusholla3D() {
+  const floorTile = getTileMat('m_floor', '#f8fafc', '#cbd5e1', 7, true);
+  const blueWallTile = getTileMat('m_blue', '#4ea8c8', '#3286a6', 6, true);
+  const whiteWallTile = getTileMat('m_white', '#f8fafc', '#cbd5e1', 6, true);
+  const sajadah = getSajadahMat();
+
+  box(4.8, 0.12, 4.4, 0, -0.06, 0.4, 0, floorTile);
+  box(4.2, 0.1, 1.35, -0.2, 0.05, 1.85, 0, sajadah);
+  box(0.95, 0.03, 0.48, -1.05, 0.11, 1.85, '#1e293b');
+
+  box(4.1, 0.04, 2.3, -0.15, 0.06, -0.1, 0, sajadah);
+  box(0.14, 2.8, 2.36, -2.15, 1.4, -0.12, 0, whiteWallTile);
+  box(0.14, 2.8, 2.36, 1.85, 1.4, -0.12, 0, whiteWallTile);
+  box(0.9, 1.2, 0.35, -1.45, 0.65, -0.85, '#92400e');
+  for (let i = 0; i < 6; i++) box(0.08, 0.25, 0.22, -1.7 + i * 0.1, 0.9, -0.82, i % 2 ? '#047857' : '#b45309');
+  const mLight = new THREE.PointLight('#fef3c7', 0.7, 6);
+  mLight.position.set(0, 2.4, 0.1);
+  grp.add(mLight);
+
+  box(4.1, 1.45, 0.16, -0.15, 2.255, 1.15, 0, blueWallTile);
+  box(1.9, 1.53, 0.16, 0.95, 0.765, 1.15, 0, whiteWallTile);
+  box(0.35, 1.53, 0.16, -1.98, 0.765, 1.15, 0, whiteWallTile);
+
+  const doorX = -1.05;
+  box(1.18, 2.05, 0.1, doorX, 1.08, 1.16, '#eab308');
+  box(0.68, 0.56, 0.12, doorX, 1.45, 1.16, '#0f172a');
+  box(0.68, 0.56, 0.12, doorX, 0.74, 1.16, '#0f172a');
+  box(0.86, 0.28, 0.12, doorX, 1.92, 1.16, '#15803d');
+  box(0.14, 2.15, 0.22, doorX - 0.65, 1.12, 1.19, '#eba888');
+  box(0.14, 2.15, 0.22, doorX + 0.65, 1.12, 1.19, '#eba888');
+  box(0.95, 0.1, 0.22, doorX - 0.34, 2.42, 1.19, '#eba888', null, 0, 0, 0.65);
+  box(0.95, 0.1, 0.22, doorX + 0.34, 2.42, 1.19, '#eba888', null, 0, 0, -0.65);
+  cyl(0.22, 0.08, doorX, 2.38, 1.24, '#b45309', null, Math.PI / 2, 0, 0);
+
+  const glassBlk = M('#94a3b8', { transparent: true, opacity: 0.75 });
+  [[0.72, 2.22],[0.54, 2.02],[0.90, 2.02],[0.36, 1.82],[0.72, 1.82],[1.08, 1.82]].forEach(([dx, dy]) => {
+    box(0.23, 0.23, 0.19, dx, dy, 1.16, 0, glassBlk, 0, 0, Math.PI / 4);
+  });
+
+  const mSignWhite = makeTex('musholla_board', 512, 128, (g, w, h) => {
+    g.fillStyle = '#f8fafc'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#cbd5e1'; g.lineWidth = 6; g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = '#881337'; g.font = '800 34px Georgia,serif';
+    g.textAlign = 'center'; g.fillText('MUSHOLLA', w / 2, 42);
+    g.fillText('AL-IKHLAS', w / 2, 78);
+    g.fillStyle = '#334155'; g.font = '700 18px sans-serif';
+    g.fillText('PASAR BUKU WILIS', w / 2, 108);
+  });
+  const me = M('#cbd5e1');
+  box(1.38, 0.44, 0.08, 0.65, 2.7, 1.24, 0, [me, me, me, me, mSignWhite, me]);
+  box(0.26, 0.56, 0.22, 1.65, 2.68, 1.28, '#1e293b');
+
+  const steel = '#cbd5e1';
+  box(0.06, 2.75, 0.06, 2.02, 1.4, 1.25, steel);
+  box(0.06, 2.75, 0.06, 2.02, 1.4, 2.45, steel);
+  for (let bz = 1.38; bz <= 2.35; bz += 0.16) cyl(0.02, 2.6, 2.02, 1.38, bz, steel);
+  box(0.05, 0.06, 1.25, 2.02, 2.7, 1.85, steel);
+  box(0.05, 0.06, 1.25, 2.02, 0.15, 1.85, steel);
+}
+
+/* ---------- 3. 3D TEMPAT AIR WUDHU ---------- */
+function buildWudhu3D() {
+  const floorTile = getTileMat('w_floor', '#e0f2fe', '#7dd3fc', 7, true);
+  const blueWall = getTileMat('w_blue', '#38bdf8', '#0284c7', 6, true);
+  const whiteWall = getTileMat('w_white', '#f8fafc', '#cbd5e1', 6, true);
+  const waterMat = M('#38bdf8', { transparent: true, opacity: 0.68 });
+  const chrome = '#e2e8f0';
+
+  box(4.6, 0.12, 3.8, 0, -0.06, 0.2, 0, floorTile);
+  box(4.2, 0.08, 2.9, 0, 0.04, 0.05, 0, floorTile);
+
+  box(4.2, 1.5, 0.16, 0, 0.78, -1.3, 0, whiteWall);
+  box(4.2, 1.16, 0.16, 0, 2.11, -1.3, 0, blueWall);
+  box(0.16, 2.66, 2.68, -2.02, 1.36, 0.12, 0, whiteWall);
+
+  box(3.75, 0.42, 0.72, 0.05, 0.25, -0.88, 0, whiteWall);
+  const basinWater = box(3.55, 0.05, 0.52, 0.05, 0.46, -0.88, 0, waterMat);
+  box(3.75, 0.03, 0.34, 0.05, 0.09, -0.3, '#64748b');
+  for (let gx = -1.7; gx <= 1.8; gx += 0.14) box(0.04, 0.035, 0.3, gx, 0.095, -0.3, '#cbd5e1');
+
+  const streams = [], ripples = [];
+  [-1.25, -0.4, 0.45, 1.3].forEach((fx, idx) => {
+    box(0.1, 0.1, 0.08, fx, 0.98, -1.18, chrome);
+    box(0.045, 0.045, 0.34, fx, 0.98, -1.02, chrome);
+    box(0.045, 0.14, 0.045, fx, 0.92, -0.86, chrome);
+    box(0.14, 0.025, 0.025, fx, 1.04, -1.04, '#0284c7');
+    box(0.46, 0.09, 0.42, fx, 0.12, 0.14, 0, blueWall);
+    if (idx < 3) {
+      const strm = cyl(0.024, 0.42, fx, 0.67, -0.86, 0, waterMat);
+      streams.push({ mesh: strm, phase: idx * 1.4 });
+      const rip = cyl(0.12, 0.015, fx, 0.49, -0.86, 0, M('#bae6fd', { transparent: true, opacity: 0.55 }));
+      ripples.push({ mesh: rip, phase: idx * 1.4 });
+    }
+  });
+
+  const wSign = getSignMat('wudhu_sign', '#0284c7', '#bae6fd', 'TEMPAT AIR WUDHU', 'JAGA KEBERSIHAN • HARAP HEMAT AIR');
+  const we = M('#0369a1');
+  box(2.5, 0.44, 0.07, 0.05, 2.26, -1.18, 0, [we, we, we, we, wSign, we]);
+
+  box(0.28, 0.85, 0.95, -1.78, 0.505, 0.55, '#94a3b8');
+  [-0.25, 0.05, 0.35].forEach((dz, i) => {
+    box(0.2, 0.04, 0.11, -1.76, 0.25, 0.45 + dz, i % 2 ? '#0284c7' : '#16a34a');
+    box(0.2, 0.04, 0.11, -1.76, 0.62, 0.45 + dz, i % 2 ? '#16a34a' : '#0284c7');
+  });
+  box(0.05, 0.45, 0.32, -1.9, 1.35, -0.2, '#10b981');
+
+  cyl(0.2, 0.36, 1.82, 0.24, 1.1, '#b45309');
+  for (let a = 0; a < 6; a++) {
+    const ang = (a / 6) * Math.PI * 2;
+    box(0.08, 0.38, 0.14, 1.82 + Math.cos(ang) * 0.12, 0.52, 1.1 + Math.sin(ang) * 0.12, '#16a34a', null, 0.45 * Math.sin(ang), ang, 0.45 * Math.cos(ang));
+  }
+
+  box(4.2, 0.08, 1.4, 0, 2.66, -0.6, '#0369a1', null, 0.08, 0, 0);
+  box(3.2, 0.04, 0.1, 0.05, 2.6, -0.9, 0, M('#fff', { emissive: '#e0f2fe', emissiveIntensity: 1 }));
+  const wLight = new THREE.PointLight('#e0f2fe', 0.75, 7);
+  wLight.position.set(0, 2.3, -0.2);
+  grp.add(wLight);
+
+  animHooks.push(t => {
+    basinWater.position.y = 0.46 + Math.sin(t * 3) * 0.004;
+    streams.forEach(s => {
+      const pulse = 0.85 + Math.sin(t * 14 + s.phase) * 0.18;
+      s.mesh.scale.x = 0.022 * pulse;
+      s.mesh.scale.z = 0.022 * pulse;
+    });
+    ripples.forEach(r => {
+      const k = (t * 1.4 + r.phase) % 1;
+      const sc = 0.06 + k * 0.18;
+      r.mesh.scale.set(sc, 0.015, sc);
+      r.mesh.material.opacity = (1 - k) * 0.55;
+    });
+  });
+}
+
+/* ---------- 4. 3D KAMAR MANDI / TOILET UMUM ---------- */
+function buildBathroom3D() {
+  const floorTile = getTileMat('km_floor', '#e2e8f0', '#94a3b8', 8, true);
+  const blueWall = getTileMat('km_blue', '#0ea5e9', '#0369a1', 6, true);
+  const whiteWall = getTileMat('km_white', '#f8fafc', '#cbd5e1', 6, true);
+  const waterMat = M('#38bdf8', { transparent: true, opacity: 0.72 });
+
+  box(4.8, 0.14, 3.8, 0, -0.07, 0.15, 0, floorTile);
+  box(4.6, 1.64, 0.14, 0, 0.82, -1.6, 0, whiteWall);
+  box(4.6, 0.9, 0.14, 0, 2.09, -1.6, 0, blueWall);
+  box(0.14, 2.54, 3.06, -2.23, 1.27, 0.0, 0, whiteWall);
+  box(0.14, 2.54, 3.06, 2.23, 1.27, 0.0, 0, whiteWall);
+  box(0.12, 2.3, 2.08, -0.25, 1.15, -0.49, 0, whiteWall);
+
+  box(1.9, 0.25, 0.1, -1.25, 2.25, 0.55, '#0284c7');
+  box(1.9, 0.25, 0.1, 0.75, 2.25, 0.55, '#0d9488');
+  box(0.86, 1.95, 0.06, -1.85, 0.98, 0.92, '#93c5fd', null, 0, -1.05, 0);
+  box(0.86, 1.95, 0.06, 0.22, 0.98, 0.88, '#99f6e4', null, 0, -0.82, 0);
+
+  box(0.82, 0.72, 0.92, -1.72, 0.36, -1.08, 0, blueWall);
+  const bakWater = box(0.66, 0.06, 0.76, -1.72, 0.67, -1.08, 0, waterMat);
+  cyl(0.1, 0.11, -1.48, 0.77, -0.82, '#ef4444');
+  box(0.18, 0.03, 0.04, -1.34, 0.78, -0.82, '#ef4444');
+  box(0.05, 0.05, 0.18, -1.75, 1.05, -1.45, '#e2e8f0');
+  box(0.55, 0.09, 0.68, -0.78, 0.05, -1.05, '#ffffff');
+  box(0.24, 0.11, 0.42, -0.78, 0.06, -1.05, '#334155');
+
+  cyl(0.2, 0.38, 0.62, 0.19, -1.18, '#ffffff');
+  box(0.42, 0.48, 0.2, 0.62, 0.56, -1.38, '#ffffff');
+  box(0.36, 0.05, 0.42, 0.62, 0.4, -1.12, '#f1f5f9');
+  cyl(0.17, 0.32, 1.42, 0.16, -1.18, '#0284c7');
+  cyl(0.14, 0.03, 1.42, 0.31, -1.18, 0, waterMat);
+  cyl(0.08, 0.09, 1.44, 0.36, -1.16, '#eab308');
+  box(0.36, 0.04, 0.24, 1.55, 1.0, -1.42, '#e2e8f0');
+  cyl(0.04, 0.15, 1.55, 1.1, -1.42, '#10b981');
+
+  box(0.65, 0.08, 0.48, 1.82, 0.78, 0.92, '#ffffff');
+  box(0.45, 0.14, 0.34, 1.82, 0.72, 0.92, '#e2e8f0');
+  box(0.05, 0.16, 0.05, 2.08, 0.88, 0.92, '#cbd5e1');
+  box(0.04, 0.72, 0.56, 2.13, 1.38, 0.92, 0, M('#bae6fd', { emissive: '#38bdf8', emissiveIntensity: 0.25 }));
+  cyl(0.14, 0.32, 1.82, 0.16, 1.34, '#475569');
+
+  const tSign = getSignMat('km_sign', '#0f766e', '#99f6e4', 'TOILET UMUM (KM 1 & 2)', 'PASAR BUKU WILIS • JAGA KEBERSIHAN');
+  const te = M('#115e59');
+  box(2.5, 0.42, 0.07, -0.25, 2.38, -1.48, 0, [te, te, te, te, tSign, te]);
+
+  const kmLight = new THREE.PointLight('#f0f9ff', 0.75, 7);
+  kmLight.position.set(0, 2.2, 0);
+  grp.add(kmLight);
+  animHooks.push(t => { bakWater.position.y = 0.67 + Math.sin(t * 2.5) * 0.005; });
+}
+
+/* ---------- 5. 3D KANTOR PENGELOLA ---------- */
+function buildKantor3D() {
+  const paving = getPavingMat();
+  box(5.2, 0.14, 4.6, 0, -0.07, 0.4, 0, paving);
+  box(3.4, 2.35, 2.2, -0.35, 1.18, -0.6, '#6eb4de');
+  box(1.1, 2.1, 2.0, 1.9, 1.05, -0.7, '#86efac');
+  box(3.7, 0.14, 1.45, -0.35, 2.48, -0.05, '#9a3412', null, 0.25, 0, 0);
+  box(3.7, 0.14, 1.45, -0.35, 2.48, -1.15, '#9a3412', null, -0.25, 0, 0);
+  box(4.6, 0.08, 1.55, 0.1, 1.92, 1.1, '#475569', null, 0.1, 0, 0);
+  [-1.9, 1.1].forEach(px => cyl(0.04, 1.85, px, 0.92, 1.75, '#15803d'));
+  cyl(0.05, 1.9, 0.95, 0.95, 1.75, '#94a3b8');
+  box(1.25, 0.85, 0.08, 0.35, 1.25, 0.52, '#451a03');
+  box(1.1, 0.72, 0.1, 0.35, 1.25, 0.52, '#1e293b');
+  box(0.68, 1.5, 0.08, -1.55, 0.8, 0.52, '#451a03');
+
+  const kSign = getSignMat('kantor_sign', '#0c4a6e', '#bae6fd', 'KANTOR PENGELOLA', 'PASAR BUKU WILIS KOTA MALANG');
+  const ke = M('#0c4a6e');
+  box(1.4, 0.42, 0.06, -0.85, 1.38, 0.54, 0, [ke, ke, ke, ke, kSign, ke]);
+
+  box(1.75, 0.32, 0.82, 1.45, 0.16, 1.65, '#dc2626');
+  box(1.62, 0.32, 0.68, 1.45, 0.18, 1.65, '#451a03');
+  for (let p = 0; p < 8; p++) {
+    box(0.14, 0.42 + (p % 3) * 0.14, 0.14, 0.8 + p * 0.18, 0.52, 1.65, p % 3 === 0 ? '#991b1b' : '#16a34a', null, 0.1, p, 0.12);
+  }
+  box(0.45, 0.85, 0.25, 1.95, 0.45, 0.85, '#f8fafc', null, -0.15, 0, 0);
+  box(0.55, 0.58, 0.45, -1.25, 0.29, 1.15, '#1d4ed8');
+  box(0.56, 0.18, 0.46, -1.25, 0.14, 1.15, '#ea580c');
+}
+
+/* ---------- 6. 3D LAHAN PARKIR ---------- */
+function buildParkir3D() {
+  const paving = getPavingMat();
+  box(5.2, 0.14, 4.4, 0, -0.07, 0.2, 0, paving);
+  [-1.6, -0.5, 0.6, 1.7].forEach(x => box(0.06, 0.02, 2.2, x, 0.01, 0.3, '#f8fafc'));
+  box(4.6, 0.08, 2.4, 0, 2.15, -0.1, '#0284c7', null, 0.08, 0, 0);
+  [[-2.1, -1.1], [2.1, -1.1], [-2.1, 0.9], [2.1, 0.9]].forEach(([px, pz]) => cyl(0.05, 2.1, px, 1.05, pz, '#334155'));
+  [-1.05, 0.05, 1.15].forEach((mx, i) => {
+    const col = ['#1e293b', '#dc2626', '#0284c7'][i];
+    cyl(0.22, 0.08, mx, 0.22, -0.35, '#0f172a', null, 0, 0, Math.PI / 2);
+    cyl(0.22, 0.08, mx, 0.22, 0.45, '#0f172a', null, 0, 0, Math.PI / 2);
+    box(0.24, 0.36, 0.9, mx, 0.5, 0.05, col);
+    box(0.46, 0.06, 0.08, mx, 0.85, 0.35, '#cbd5e1');
+  });
+  cyl(0.04, 2.2, -2.15, 1.1, 1.65, '#475569');
+  const pSign = getSignMat('parkir_sign', '#0369a1', '#fff', 'P  PARKIR WILIS', 'JL. SIMPANG WILIS');
+  const pe = M('#0369a1');
+  box(1.3, 0.42, 0.06, -2.15, 2.15, 1.68, 0, [pe, pe, pe, pe, pSign, pe]);
+}
+
+/* ---------- 7. FULL 66-KIOSK + FACILITIES 3D DIORAMA (Instanced + 1 Atlas -> ~8 draw calls!) ---------- */
+const MARKET_SLOTS = [
+  ['A-02',50,90,30,50],['A-01',50,140,30,50],['A-03',110,90,30,60],
+  ['A-21',141,90,49,30],['A-20',190,90,49,30],['A-04',141,120,49,30],['A-05',190,120,49,30],
+  ['A-19',271,90,49,30],['A-18',320,90,50,30],['A-17',370,90,50,30],['A-06',271,120,49,30],['A-07',320,120,50,30],['A-08',370,120,50,30],
+  ['A-16',451,90,49,30],['A-15',500,90,50,30],['A-14',550,90,50,30],['A-13',600,90,50,30],
+  ['A-09',451,120,49,30],['A-10',500,120,50,30],['A-11',550,120,50,30],['A-12',600,120,50,30],
+  ['B-23',711,90,49,30],['B-22',761,90,49,30],['B-21',811,90,49,30],['B-20',861,90,49,30],
+  ['B-01',711,120,49,30],['B-02',761,120,49,30],['B-03',811,120,49,30],['B-04',861,120,49,30],
+  ['B-19',941,90,49,30],['B-18',991,90,49,30],['B-17',1041,90,49,30],['B-05',941,120,49,30],['B-06',991,120,49,30],['B-07',1041,120,49,30],
+  ['B-16',1121,90,49,30],['B-15',1171,90,49,30],['B-14',1221,90,49,30],['B-08',1121,120,49,30],['B-09',1171,120,49,30],['B-10',1221,120,49,30],
+  ['B-13',1300,50,30,40],['B-12',1300,90,30,50],['B-11',1300,140,30,50],
+];
+for (let i = 0; i < 22; i++) {
+  MARKET_SLOTS.push(['C-' + String(i + 1).padStart(2, '0'), 181 + i * 50.9, 30, 50.9, 30]);
+}
+
+function buildRoofLabelsMerged(items) {
+  const cols = 8, rows = 10, cellW = 128, cellH = 96;
+  const c = document.createElement('canvas');
+  c.width = cols * cellW;
+  c.height = rows * cellH;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+
+  const n = items.length;
+  const pos = new Float32Array(n * 4 * 3);
+  const norm = new Float32Array(n * 4 * 3);
+  const uv = new Float32Array(n * 4 * 2);
+  const idx = new Uint16Array(n * 6);
+
+  for (let i = 0; i < n; i++) {
+    const it = items[i];
+    const col = i % cols, row = (i / cols) | 0;
+    const x0 = col * cellW, y0 = row * cellH;
+    g.fillStyle = it.bg;
+    g.fillRect(x0 + 2, y0 + 2, cellW - 4, cellH - 4);
+    g.fillStyle = '#ffffff';
+    g.font = it.text.length > 5 ? '800 24px sans-serif' : '800 32px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(it.text, x0 + cellW / 2, y0 + cellH / 2);
+
+    const hw = it.w * 0.46, hd = it.d * 0.46;
+    const py = it.y;
+    const vi = i * 4, ii = i * 6;
+
+    // 4 vertices facing +Y
+    pos[vi * 3 + 0] = it.x - hw; pos[vi * 3 + 1] = py; pos[vi * 3 + 2] = it.z - hd;
+    pos[vi * 3 + 3] = it.x - hw; pos[vi * 3 + 4] = py; pos[vi * 3 + 5] = it.z + hd;
+    pos[vi * 3 + 6] = it.x + hw; pos[vi * 3 + 7] = py; pos[vi * 3 + 8] = it.z + hd;
+    pos[vi * 3 + 9] = it.x + hw; pos[vi * 3 + 10] = py; pos[vi * 3 + 11] = it.z - hd;
+
+    for (let k = 0; k < 4; k++) {
+      norm[vi * 3 + k * 3 + 1] = 1;
+    }
+
+    const u0 = (x0 + 2) / c.width, u1 = (x0 + cellW - 2) / c.width;
+    const vTop = 1 - (y0 + 2) / c.height;
+    const vBot = 1 - (y0 + cellH - 2) / c.height;
+    uv[vi * 2 + 0] = u0; uv[vi * 2 + 1] = vTop;
+    uv[vi * 2 + 2] = u0; uv[vi * 2 + 3] = vBot;
+    uv[vi * 2 + 4] = u1; uv[vi * 2 + 5] = vBot;
+    uv[vi * 2 + 6] = u1; uv[vi * 2 + 7] = vTop;
+
+    idx[ii + 0] = vi;     idx[ii + 1] = vi + 1; idx[ii + 2] = vi + 2;
+    idx[ii + 3] = vi;     idx[ii + 4] = vi + 2; idx[ii + 5] = vi + 3;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+
+  const tx = new THREE.CanvasTexture(c);
+  tx.generateMipmaps = false;
+  tx.minFilter = THREE.LinearFilter;
+  const mat = new THREE.MeshBasicMaterial({ map: tx });
+  grp.add(new THREE.Mesh(geo, mat));
+}
+
+function buildMarket3D(cfg) {
+  const S = 0.024;
+  const cxOff = 690, czOff = 112;
+  const toX = v => (v - cxOff) * S;
+  const toZ = v => (v - czOff) * S;
+
+  const floorTile = getTileMat('mkt_floor', '#eef6fc', '#cbd5e1', 12, false);
+  const paving = getPavingMat();
+  const statusMap = {};
+  (cfg.kiosks || []).forEach((k, idx) => { statusMap[k.code] = { ...k, idx }; });
+  const selCode = cfg.selectedCode || 'A-04';
+
+  // Base platform + parking apron (2 draw calls)
+  box(32.8, 0.16, 6.2, 0, -0.08, 0.1, 0, floorTile);
+  box(32.8, 0.12, 1.3, 0, -0.06, 3.85, 0, paving);
+
+  const bodiesBatch = [];
+  const decorBatch = [];
+  const roofsBatch = [];
+  const labelsBatch = [];
+  kioskInstData = [];
+
+  // Dashed floor line as 1 instanced batch
+  for (let gx = -15.4; gx <= 15.2; gx += 0.7) {
+    decorBatch.push({ w: 0.38, h: 0.02, d: 0.08, x: gx, y: 0.01, z: toZ(192), c: '#64748b' });
+  }
+
+  // All 66 kiosks batched!
+  MARKET_SLOTS.forEach(([code, x, y, w, h], idx) => {
+    const info = statusMap[code] || { code, name: 'Stan Tersedia', open: false, tersedia: true, idx };
+    const isSel = code === selCode;
+    const kw = w * S * 0.92;
+    const kd = h * S * 0.92;
+    const px = toX(x + w / 2);
+    const pz = toZ(y + h / 2);
+
+    const roofCol = isSel ? '#0284c7' : (info.tersedia ? '#10b981' : (info.open ? '#38bdf8' : '#94a3b8'));
+    const wallCol = isSel ? '#e0f2fe' : (info.tersedia ? '#d1fae5' : (info.open ? '#f8fafc' : '#e2e8f0'));
+
+    bodiesBatch.push({ w: kw, h: 0.62, d: kd, x: px, y: 0.31, z: pz, c: wallCol });
+    kioskInstData.push({
+      type: 'kiosk',
+      code,
+      name: info.name || ('Kios ' + code),
+      open: !!info.open,
+      tersedia: !!info.tersedia,
+      idx: info.idx ?? idx,
+    });
+    decorBatch.push({ w: kw * 0.82, h: 0.16, d: kd * 0.18, x: px, y: 0.28, z: pz - kd * 0.24, c: '#b45309' });
+    decorBatch.push({ w: kw * 0.82, h: 0.16, d: kd * 0.18, x: px, y: 0.28, z: pz + kd * 0.24, c: '#1d4ed8' });
+    roofsBatch.push({ w: kw * 1.03, h: 0.12, d: kd * 1.03, x: px, y: 0.68, z: pz, c: roofCol });
+    labelsBatch.push({ text: code, bg: roofCol, w: kw, d: kd, x: px, y: 0.745, z: pz });
+
+    if (isSel) {
+      sph(0.18, px, 1.15, pz, 0, M('#fbbf24', { emissive: '#f59e0b', emissiveIntensity: 0.9 }));
+    }
+  });
+
+  kioskInstMesh = createBatchBoxes(bodiesBatch);
+  createBatchBoxes(roofsBatch);
+  createBatchBoxes(decorBatch);
+
+  // Facilities (4 separate pickable meshes + batched labels)
+  const addFacPick = (w, h, d, px, py, pz, wallCol, roofCol, lbl, pickInfo) => {
+    const m = box(w, h, d, px, py, pz, wallCol);
+    m.userData.pick = pickInfo;
+    pickables.push(m);
+    box(w * 1.04, 0.12, d * 1.04, px, py + h / 2 + 0.06, pz, roofCol);
+    labelsBatch.push({ text: lbl, bg: roofCol, w, d, x: px, y: py + h / 2 + 0.125, z: pz });
+  };
+
+  addFacPick(39 * S * 0.94, 0.72, 59 * S * 0.94, toX(69.5), 0.36, toZ(59.5), '#4ea8c8', '#0f766e', 'Musholla', { type: 'musholla', code: 'Musholla', name: 'Musholla Al-Ikhlas' });
+  addFacPick(29 * S * 0.94, 0.58, 20 * S * 0.94, toX(105), 0.29, toZ(40), '#38bdf8', '#0284c7', 'Wudhu', { type: 'wudhu', code: 'Tempat Wudhu', name: 'Tempat Air Wudhu' });
+  addFacPick(29 * S * 0.94, 0.58, 20 * S * 0.94, toX(135), 0.29, toZ(40), '#e2e8f0', '#0d9488', 'KM 1', { type: 'km', code: 'KM 1', name: 'Kamar Mandi & Toilet Umum' });
+  addFacPick(29 * S * 0.94, 0.58, 20 * S * 0.94, toX(165), 0.29, toZ(40), '#e2e8f0', '#0d9488', 'KM 2', { type: 'km', code: 'KM 2', name: 'Kamar Mandi & Toilet Umum' });
+  addFacPick(36 * S * 0.94, 0.68, 31 * S * 0.94, toX(1318), 0.34, toZ(205), '#6eb4de', '#9a3412', 'Kantor', { type: 'kantor', code: 'Kantor', name: 'Kantor Pengelola' });
+
+  buildRoofLabelsMerged(labelsBatch);
+}
+
+window.setModel = function(cfg, fromBack = false) {
+  while (grp.children.length) grp.remove(grp.children[0]);
+  animHooks = [];
+  pickables = [];
+  kioskInstMesh = null;
+  kioskInstData = [];
+  const t = cfg.type || 'kiosk';
+  currentMode = t;
+
+  if (t === 'market') {
+    lastMarketCfg = cfg;
+    backBtn.classList.remove('show');
+    hintTxt.textContent = 'Geser putar • Cubit zoom • Ketuk kios/fasilitas untuk detail';
+    th = 0.28; ph = 0.88; rad = 28; tr = 22; minTr = 6; maxTr = 42; lookY = 0.3; panX = 0; panZ = 0; auto = false;
+    buildMarket3D(cfg);
+  } else {
+    if (lastMarketCfg && !fromBack) backBtn.classList.add('show');
+    else if (!lastMarketCfg) backBtn.classList.remove('show');
+    hintTxt.textContent = 'Geser untuk memutar • Cubit untuk zoom';
+    th = (t === 'km' || t === 'wudhu') ? 0.35 : 0.48;
+    ph = (t === 'km') ? 0.96 : 1.12;
+    rad = 11.5; tr = 7.4; minTr = 4.2; maxTr = 12.5; lookY = 1.15; panX = 0; panZ = 0; auto = true;
+    if (t === 'musholla') buildMusholla3D();
+    else if (t === 'wudhu') buildWudhu3D();
+    else if (t === 'km') buildBathroom3D();
+    else if (t === 'kantor') buildKantor3D();
+    else if (t === 'parkir') buildParkir3D();
+    else buildKiosk3D(cfg);
+  }
+  markDirty(5);
+};
+
+backBtn.onclick = () => {
+  if (lastMarketCfg) {
+    backBtn.classList.remove('show');
+    window.setModel(lastMarketCfg, true);
+  }
+};
+
+function sizeGL() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  R.setSize(w, h, false);
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+  markDirty(3);
+}
+window.addEventListener('resize', sizeGL);
+
+cv.onpointerdown = e => {
+  drag = [e.clientX, e.clientY];
+  downPos = [e.clientX, e.clientY];
+  auto = false;
+  cv.setPointerCapture(e.pointerId);
+  markDirty(2);
+};
+cv.onpointermove = e => {
+  if (!drag) return;
+  th -= (e.clientX - drag[0]) * 0.0085;
+  ph = Math.min(1.48, Math.max(0.32, ph - (e.clientY - drag[1]) * 0.0065));
+  drag = [e.clientX, e.clientY];
+  markDirty(2);
+};
+cv.onpointerup = e => {
+  if (downPos && currentMode === 'market') {
+    const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]);
+    if (moved < 8) {
+      const rect = cv.getBoundingClientRect();
+      ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ptr, cam);
+      const targets = kioskInstMesh ? [kioskInstMesh, ...pickables] : pickables;
+      const hits = raycaster.intersectObjects(targets, false);
+      if (hits.length) {
+        const hit = hits[0];
+        if (hit.object === kioskInstMesh && hit.instanceId !== undefined && kioskInstData[hit.instanceId]) {
+          window.setModel(kioskInstData[hit.instanceId]);
+        } else if (hit.object.userData.pick) {
+          window.setModel(hit.object.userData.pick);
+        }
+      }
+    }
+  }
+  drag = null;
+  downPos = null;
+};
+cv.onpointercancel = () => { drag = null; downPos = null; };
+cv.onwheel = e => { e.preventDefault(); tr = Math.min(maxTr, Math.max(minTr, tr + e.deltaY * 0.01)); markDirty(20); };
+cv.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    pinchDist = Math.hypot(dx, dy);
+  }
+}, { passive: true });
+cv.addEventListener('touchmove', e => {
+  if (e.touches.length === 2 && pinchDist > 0) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const d = Math.hypot(dx, dy);
+    tr = Math.min(maxTr, Math.max(minTr, tr - (d - pinchDist) * 0.03));
+    pinchDist = d;
+    markDirty(20);
+  }
+}, { passive: true });
+
+document.getElementById('zi').onclick = () => { tr = Math.max(minTr, tr - (currentMode === 'market' ? 3.0 : 1.0)); markDirty(25); };
+document.getElementById('zo').onclick = () => { tr = Math.min(maxTr, tr + (currentMode === 'market' ? 3.0 : 1.0)); markDirty(25); };
+document.getElementById('zr').onclick = () => { auto = !auto; markDirty(3); };
+
+const q = new URLSearchParams(location.search);
+window.setModel({
+  type: q.get('type') || 'kiosk',
+  code: q.get('code') || 'A-04',
+  name: q.get('name') || 'Toko Buku Barokah',
+  open: q.get('open') !== '0',
+  tersedia: q.get('tersedia') === '1',
+  idx: +(q.get('idx') || 3),
+  selectedCode: q.get('selectedCode') || 'A-04'
+});
+sizeGL();
+
+const clock = new THREE.Clock();
+(function loop() {
+  requestAnimationFrame(loop);
+  const t = clock.getElapsedTime();
+  const zoomEasing = Math.abs(tr - rad) > 0.004;
+  if (!auto && !drag && !zoomEasing && animHooks.length === 0 && dirtyFrames <= 0) {
+    return;
+  }
+  if (dirtyFrames > 0) dirtyFrames--;
+  if (auto) th += 0.0042;
+  if (zoomEasing) rad += (tr - rad) * 0.14;
+  else rad = tr;
+  for (let i = 0; i < animHooks.length; i++) animHooks[i](t);
+  cam.position.set(
+    panX + Math.sin(ph) * Math.sin(th) * rad,
+    lookY + Math.cos(ph) * rad,
+    panZ + Math.sin(ph) * Math.cos(th) * rad
+  );
+  cam.lookAt(panX, lookY, panZ);
+  R.render(sc, cam);
+})();
+</script>
+</body>
+</html>

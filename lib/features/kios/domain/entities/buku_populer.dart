@@ -10,6 +10,12 @@ class Fasilitas {
   final String nama;
   final String lokasi;
   final String deskripsi;
+  final String id3d;
 
-  const Fasilitas(this.nama, this.lokasi, [this.deskripsi = '']);
+  const Fasilitas(
+    this.nama,
+    this.lokasi, [
+    this.deskripsi = '',
+    this.id3d = '',
+  ]);
 }

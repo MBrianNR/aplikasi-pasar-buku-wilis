@@ -31,9 +31,36 @@ class KiosLocalDataSourceImpl implements KiosLocalDataSource {
   ];
 
   static const _fasilitasPublik = [
-    Fasilitas('Lahan Parkir', 'Depan Jl. Simpang Wilis'),
-    Fasilitas('Musholla', 'Ujung Lorong Selatan'),
-    Fasilitas('Toilet Umum', 'Ujung Lorong Selatan'),
+    Fasilitas(
+      'Lahan Parkir',
+      'Depan Jl. Simpang Wilis',
+      'Area parkir pengunjung di halaman depan dengan lantai paving block dan kanopi teduh.',
+      'parkir',
+    ),
+    Fasilitas(
+      'Musholla Al-Ikhlas',
+      'Ujung Lorong Barat',
+      'Musholla berkeramik biru-putih dengan pintu kuning lengkung terakota, roster berlian, dan karpet sajadah hijau.',
+      'musholla',
+    ),
+    Fasilitas(
+      'Tempat Air Wudhu',
+      'Samping Musholla Al-Ikhlas',
+      'Area wudhu 4 pancuran chrome dengan aliran air bersih, saluran grating stainless, pijakan kaki, dan rak sandal.',
+      'wudhu',
+    ),
+    Fasilitas(
+      'Kamar Mandi / Toilet',
+      'Samping Tempat Wudhu',
+      'Toilet umum 2 bilik (KM 1 & KM 2) lengkap dengan bak mandi berair jernih, gayung, kloset, dan wastafel cermin.',
+      'km',
+    ),
+    Fasilitas(
+      'Kantor Pengelola',
+      'Ujung Lorong Timur',
+      'Kantor informasi & pengelolaan pasar bercat biru dengan kanopi, taman bata merah, dan layanan pengunjung.',
+      'kantor',
+    ),
   ];
 
   @override
