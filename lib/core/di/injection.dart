@@ -200,7 +200,7 @@ class Injection {
 
     final denahViewModel = DenahViewModel(
       getDaftarKiosUseCase: getDaftarKiosUseCase,
-      getBukuPopulerUseCase: getBukuPopulerUseCase,
+      getBukuListUseCase: getBukuListUseCase,
       getFasilitasPublikUseCase: getFasilitasPublikUseCase,
     );
     registerSingleton<DenahViewModel>(denahViewModel);

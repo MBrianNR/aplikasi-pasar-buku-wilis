@@ -7,7 +7,7 @@ import '../../../../core/utils/api_exception.dart';
 import '../models/buku_model.dart';
 
 abstract class BukuRemoteDataSource {
-  Future<List<BukuModel>> getBuku();
+  Future<List<BukuModel>> getBuku({String? kiosId});
   Future<BukuModel> createBuku(BukuModel buku);
   Future<BukuModel> updateBuku(BukuModel buku);
   Future<void> deleteBuku(int id);
@@ -54,17 +54,30 @@ class BukuRemoteDataSourceImpl implements BukuRemoteDataSource {
   }
 
   @override
-  Future<List<BukuModel>> getBuku() async {
-    final res = await _kirim(
-      () => client.get(Uri.parse('$baseUrl/buku?limit=100')),
-    );
-    final body = _urai(res);
-    if (body is! Map<String, dynamic> || body['data'] is! List) {
-      throw const ApiException('Format data buku dari server tidak sesuai.');
-    }
-    return (body['data'] as List)
-        .map((e) => BukuModel.fromJson(e as Map<String, dynamic>))
-        .toList();
+  Future<List<BukuModel>> getBuku({String? kiosId}) async {
+    final semuaBuku = <BukuModel>[];
+    var halaman = 1;
+    var totalHalaman = 1;
+    do {
+      final uri = Uri.parse('$baseUrl/buku').replace(queryParameters: {
+        'limit': '100',
+        'page': '$halaman',
+        if (kiosId != null && kiosId.isNotEmpty) 'kios_id': kiosId,
+      });
+      final res = await _kirim(() => client.get(uri));
+      final body = _urai(res);
+      if (body is! Map<String, dynamic> || body['data'] is! List) {
+        throw const ApiException('Format data buku dari server tidak sesuai.');
+      }
+      semuaBuku.addAll((body['data'] as List)
+          .map((e) => BukuModel.fromJson(e as Map<String, dynamic>)));
+      final pagination = body['pagination'];
+      if (pagination is Map && pagination['total_pages'] is num) {
+        totalHalaman = (pagination['total_pages'] as num).toInt().clamp(1, 10000).toInt();
+      }
+      halaman++;
+    } while (kiosId != null && kiosId.isNotEmpty && halaman <= totalHalaman);
+    return semuaBuku;
   }
 
   @override

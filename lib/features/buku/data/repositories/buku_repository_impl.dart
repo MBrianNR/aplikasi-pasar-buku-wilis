@@ -16,8 +16,8 @@ class BukuRepositoryImpl implements BukuRepository {
   });
 
   @override
-  Future<List<Buku>> getBukuList() async {
-    final list = await remoteDataSource.getBuku();
+  Future<List<Buku>> getBukuList({String? kiosId}) async {
+    final list = await remoteDataSource.getBuku(kiosId: kiosId);
     return list;
   }
 

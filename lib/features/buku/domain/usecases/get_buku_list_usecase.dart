@@ -5,5 +5,5 @@ class GetBukuListUseCase {
   final BukuRepository repository;
   GetBukuListUseCase(this.repository);
 
-  Future<List<Buku>> execute() => repository.getBukuList();
+  Future<List<Buku>> execute({String? kiosId}) => repository.getBukuList(kiosId: kiosId);
 }

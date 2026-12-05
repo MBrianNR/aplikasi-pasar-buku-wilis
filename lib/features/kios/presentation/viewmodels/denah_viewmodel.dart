@@ -1,19 +1,23 @@
 import 'package:flutter/foundation.dart';
 
-import '../../domain/entities/buku_populer.dart';
+import '../../../buku/domain/entities/buku.dart';
+import '../../../buku/domain/usecases/get_buku_list_usecase.dart';
+import '../../domain/entities/buku_populer.dart' show Fasilitas;
 import '../../domain/entities/kios.dart';
-import '../../domain/usecases/get_buku_populer_usecase.dart';
 import '../../domain/usecases/get_daftar_kios_usecase.dart';
 import '../../domain/usecases/get_fasilitas_usecase.dart';
 
 class DenahViewModel extends ChangeNotifier {
   final GetDaftarKiosUseCase getDaftarKiosUseCase;
-  final GetBukuPopulerUseCase getBukuPopulerUseCase;
+  final GetBukuListUseCase getBukuListUseCase;
   final GetFasilitasPublikUseCase getFasilitasPublikUseCase;
 
   late List<Kios> daftarKios;
-  late final List<BukuPopuler> bukuPopuler;
   late final List<Fasilitas> fasilitasPublik;
+  List<Buku> bukuKios = const [];
+  bool memuatBukuKios = false;
+  String? errorBukuKios;
+  int _permintaanBuku = 0;
 
   int _terpilih = 3; // Slot keempat pada denah
   bool _tidakDitemukan = false;
@@ -21,11 +25,10 @@ class DenahViewModel extends ChangeNotifier {
 
   DenahViewModel({
     required this.getDaftarKiosUseCase,
-    required this.getBukuPopulerUseCase,
+    required this.getBukuListUseCase,
     required this.getFasilitasPublikUseCase,
   }) {
     daftarKios = getDaftarKiosUseCase.execute();
-    bukuPopuler = getBukuPopulerUseCase.execute();
     fasilitasPublik = getFasilitasPublikUseCase.execute();
     refreshKios();
   }
@@ -36,6 +39,7 @@ class DenahViewModel extends ChangeNotifier {
       daftarKios = hasil;
       if (_terpilih >= daftarKios.length) _terpilih = 0;
       notifyListeners();
+      muatBukuKios();
     } catch (_) {
       // Denah tetap dapat dipakai dengan slot lokal jika server sementara gagal.
     }
@@ -51,6 +55,7 @@ class DenahViewModel extends ChangeNotifier {
       _terpilih = index;
       _tidakDitemukan = false;
       notifyListeners();
+      muatBukuKios();
     }
   }
 
@@ -64,8 +69,41 @@ class DenahViewModel extends ChangeNotifier {
     final i = daftarKios.indexWhere(
         (k) => k.kode.toLowerCase().contains(q) || k.nama.toLowerCase().contains(q));
     _tidakDitemukan = i < 0;
-    if (i >= 0) _terpilih = i;
+    if (i >= 0 && i != _terpilih) {
+      _terpilih = i;
+      muatBukuKios();
+    }
     notifyListeners();
+  }
+
+  Future<void> muatBukuKios() async {
+    final kios = kiosTerpilih;
+    final permintaan = ++_permintaanBuku;
+    if (kios.tersedia || kios.menungguVerifikasi) {
+      bukuKios = const [];
+      memuatBukuKios = false;
+      errorBukuKios = null;
+      notifyListeners();
+      return;
+    }
+
+    bukuKios = const [];
+    memuatBukuKios = true;
+    errorBukuKios = null;
+    notifyListeners();
+    try {
+      final hasil = await getBukuListUseCase.execute(kiosId: kios.kode);
+      if (permintaan != _permintaanBuku) return;
+      bukuKios = hasil;
+    } catch (_) {
+      if (permintaan != _permintaanBuku) return;
+      errorBukuKios = 'Daftar buku kios gagal dimuat. Periksa koneksi internet.';
+    } finally {
+      if (permintaan == _permintaanBuku) {
+        memuatBukuKios = false;
+        notifyListeners();
+      }
+    }
   }
 
   void toggleSimpan(String kode) {

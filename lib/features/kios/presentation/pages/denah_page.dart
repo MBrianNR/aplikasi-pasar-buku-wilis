@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../buku/domain/entities/buku.dart';
+import '../../../buku/presentation/widgets/buku_cover.dart';
 import '../../../chat/presentation/pages/chat_kios_page.dart';
 import '../../domain/entities/kios.dart';
 import '../viewmodels/denah_viewmodel.dart';
@@ -534,7 +537,12 @@ class _DenahPageState extends State<DenahPage> {
               Expanded(
                   child: Text('Jumlah Arsip Terdata :',
                       style: sans(12.5, color: AppColors.muted))),
-              Text(k.jumlahArsip,
+              Text(
+                  _vm.memuatBukuKios
+                      ? 'Memuat...'
+                      : _vm.errorBukuKios != null
+                          ? k.jumlahArsip
+                          : '${_vm.bukuKios.length} Koleksi',
                   style: sans(15,
                       weight: FontWeight.w800, color: AppColors.primary)),
             ]),
@@ -542,53 +550,17 @@ class _DenahPageState extends State<DenahPage> {
         ),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(
-              child: Text('Buku Terpopuler di Stan Ini', style: serif(16))),
-          GestureDetector(
-            onTap: () => pesan(context,
-                'Daftar lengkap buku kios ${k.kode} belum tersedia di prototipe.'),
-            child: Text('Lihat Semua',
-                style: sans(12.5,
-                    weight: FontWeight.w700, color: AppColors.primary)),
-          ),
+          Expanded(child: Text('Semua Buku di Kios', style: serif(16))),
+          Text(
+              _vm.memuatBukuKios
+                  ? 'Memuat...'
+                  : _vm.errorBukuKios != null
+                      ? ''
+                      : '${_vm.bukuKios.length} buku',
+              style: sans(11, weight: FontWeight.w600, color: AppColors.muted)),
         ]),
         const SizedBox(height: 10),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final b in _vm.bukuPopuler)
-              Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: Container(
-                  width: 104,
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.sky200),
-                  ),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        RoundedAsset(b.gambar,
-                            width: 94, height: 108, radius: 10),
-                        const SizedBox(height: 6),
-                        Text(
-                          b.judul,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: sans(12,
-                              weight: FontWeight.w700, color: AppColors.ink),
-                        ),
-                        Text(b.penulis,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: sans(10.5, color: AppColors.muted)),
-                      ]),
-                ),
-              ),
-          ]),
-        ),
+        _katalogBukuKios(),
         const SizedBox(height: 14),
         PrimaryButton(
           text: 'Hubungi Penjual',
@@ -598,6 +570,67 @@ class _DenahPageState extends State<DenahPage> {
       ]),
     );
   }
+
+  Widget _katalogBukuKios() {
+    if (_vm.memuatBukuKios) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (_vm.errorBukuKios != null) {
+      return Text(_vm.errorBukuKios!,
+          style: sans(12, color: AppColors.muted));
+    }
+    if (_vm.bukuKios.isEmpty) {
+      return Text('Belum ada buku yang terdaftar di kios ini.',
+          style: sans(12, color: AppColors.muted));
+    }
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final buku in _vm.bukuKios) _kartuBuku(buku),
+      ]),
+    );
+  }
+
+  Widget _kartuBuku(Buku buku) => Padding(
+        padding: const EdgeInsets.only(right: 10),
+        child: Container(
+          width: 112,
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.sky200),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox(
+                width: 100,
+                height: 108,
+                child: BukuCover(
+                  source: buku.coverUrl ?? '',
+                  fallbackAsset: 'assets/images/kategori_8.png',
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(buku.judul, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: sans(12, weight: FontWeight.w700, color: AppColors.ink)),
+            Text(buku.penulis, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: sans(10.5, color: AppColors.muted)),
+            const SizedBox(height: 3),
+            Text('Rp ${formatRibuan(buku.harga)}', maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: sans(10.5, weight: FontWeight.w700, color: AppColors.primaryDark)),
+            Text(buku.jumlah > 0 ? 'Stok: ${buku.jumlah}' : 'Stok habis',
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: sans(9.5, color: buku.jumlah > 0 ? AppColors.green : AppColors.like)),
+          ]),
+        ),
+      );
 
   // ---------- Fasilitas ----------
   Widget _fasilitas() {
