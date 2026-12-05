@@ -19,16 +19,7 @@ import '../viewmodels/stok_kategori_viewmodel.dart';
 import '../widgets/buku_cover.dart';
 import 'detail_buku_page.dart';
 
-const _ikonKategori = [
-  Icons.school_outlined,
-  Icons.apartment_outlined,
-  Icons.translate,
-  Icons.image_outlined,
-  Icons.menu_book_outlined,
-  Icons.newspaper_outlined,
-];
-
-/// Beranda: sambutan, pencarian, kategori pilihan, dan temuan istimewa hari ini.
+/// Beranda: sambutan, kategori pilihan, pencarian, dan temuan istimewa hari ini.
 class BerandaPage extends StatefulWidget {
   final ValueChanged<int> onNavigate;
   const BerandaPage({super.key, required this.onNavigate});
@@ -73,40 +64,6 @@ class _BerandaPageState extends State<BerandaPage> {
           !kios.tersedia &&
           !kios.menungguVerifikasi)
       .length;
-
-  String _eksemplar(KategoriRingkas k) {
-    final n = _stokVm.jumlah(k.kategoriApi);
-    return n == null ? k.eksemplar : '${formatRibuan(n)} eks';
-  }
-
-  List<KategoriRingkas> get _kategoriRingkasDariKatalog {
-    if (!_stokVm.termuat) return _kategoriRingkasList;
-
-    // Pilihan kategori kosong tetap tersedia agar bisa diisi kemudian.
-    final hasil = _kategoriRingkasList.toList();
-    final kategoriTersedia = hasil
-        .expand((kategori) => kategori.kategoriApi)
-        .map((nama) => nama.trim().toLowerCase())
-        .toSet();
-    final namaKategori = _stokVm.buku
-        .map((buku) => buku.kategori.trim())
-        .where((nama) => nama.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-
-    for (final nama in namaKategori) {
-      if (kategoriTersedia.contains(nama.toLowerCase())) continue;
-      hasil.add(KategoriRingkas(
-        nama,
-        'Koleksi kategori $nama',
-        '0 eks',
-        4,
-        kategoriApi: [nama],
-      ));
-    }
-    return hasil;
-  }
 
   String _teksUnggulan() {
     final n = _stokVm.jumlah(const ['Novel & Sastra']);
@@ -208,8 +165,6 @@ class _BerandaPageState extends State<BerandaPage> {
               _judulKategori(),
               const SizedBox(height: 12),
               _kategoriUnggulan(),
-              const SizedBox(height: 12),
-              _gridKategori(),
               const SizedBox(height: 28),
               Text('Temuan Istimewa Hari Ini',
                   style:
@@ -402,22 +357,27 @@ class _BerandaPageState extends State<BerandaPage> {
   Widget _judulKategori() => Row(children: [
         Expanded(
           child: Wrap(
-              spacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              children: [
-                Text('Kategori Pilihan',
-                    style: sans(18,
-                        weight: FontWeight.w700, color: AppColors.ink)),
-                Text('${_kategoriRingkasDariKatalog.length} Kategori',
-                    style: sans(12.5, color: AppColors.muted)),
-              ]),
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              Text(
+                'Kategori Pilihan',
+                style: sans(18, weight: FontWeight.w700, color: AppColors.ink),
+              ),
+              Text(
+                '${_kategoriRingkasList.length} Lorong Tematik',
+                style: sans(12.5, color: AppColors.muted),
+              ),
+            ],
+          ),
         ),
         const SizedBox(width: 8),
         GestureDetector(
           onTap: () => widget.onNavigate(NavTab.kategori),
-          child: Text('Lihat Semua ›',
-              style: sans(13,
-                  weight: FontWeight.w700, color: AppColors.primary)),
+          child: Text(
+            'Lihat Semua ›',
+            style: sans(13, weight: FontWeight.w700, color: AppColors.primary),
+          ),
         ),
       ]);
 
@@ -429,31 +389,34 @@ class _BerandaPageState extends State<BerandaPage> {
           child: Row(children: [
             Expanded(
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Pill(
-                      'PALING BANYAK DICARI',
-                      background: AppColors.sky200,
-                      foreground: AppColors.primaryDark,
-                      fontSize: 10,
-                      letterSpacing: 0.6,
-                    ),
-                    const SizedBox(height: 10),
-                    Text('Novel & Sastra Klasik',
-                        style: sans(18,
-                            weight: FontWeight.w700, color: AppColors.ink)),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Pramoedya, Mochtar Lubis, Rosihan Anwar',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: sans(12.5, color: AppColors.muted),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(_teksUnggulan(),
-                        style: sans(13,
-                            weight: FontWeight.w700, color: AppColors.primary)),
-                  ]),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Pill(
+                    'PALING BANYAK DICARI',
+                    background: AppColors.sky200,
+                    foreground: AppColors.primaryDark,
+                    fontSize: 10,
+                    letterSpacing: 0.6,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Novel & Sastra Klasik',
+                    style: sans(18, weight: FontWeight.w700, color: AppColors.ink),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Pramoedya, Mochtar Lubis, Rosihan Anwar',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: sans(12.5, color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    _teksUnggulan(),
+                    style: sans(13, weight: FontWeight.w700, color: AppColors.primary),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(width: 12),
             Container(
@@ -464,59 +427,15 @@ class _BerandaPageState extends State<BerandaPage> {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.sky200),
               ),
-              child: const Icon(Icons.menu_book_outlined,
-                  color: AppColors.primary, size: 26),
+              child: const Icon(
+                Icons.menu_book_outlined,
+                color: AppColors.primary,
+                size: 26,
+              ),
             ),
           ]),
         ),
       );
-
-  Widget _gridKategori() => LayoutBuilder(builder: (context, c) {
-        final lebar = (c.maxWidth - 12) / 2;
-        return Wrap(spacing: 12, runSpacing: 12, children: [
-          for (final k in _kategoriRingkasDariKatalog)
-            SizedBox(
-              width: lebar,
-              child: GestureDetector(
-                onTap: () => widget.onNavigate(NavTab.kategori),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.sky200),
-                  ),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          IconBox(icon: _ikonKategori[k.ikon], size: 34),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(_eksemplar(k),
-                                textAlign: TextAlign.right,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: sans(11, color: AppColors.muted)),
-                          ),
-                        ]),
-                        const SizedBox(height: 10),
-                        Text(k.nama,
-                            style: sans(13.5,
-                                weight: FontWeight.w700, color: AppColors.ink)),
-                        const SizedBox(height: 2),
-                        Text(
-                          k.contoh,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: sans(11, color: AppColors.muted),
-                        ),
-                      ]),
-                ),
-              ),
-            ),
-        ]);
-      });
 
   Widget _temuan() {
     final data = _hasil;
@@ -549,17 +468,17 @@ class _BerandaPageState extends State<BerandaPage> {
   Widget _kartuBuku(BukuTemuan b) => GestureDetector(
         onTap: () => _bukaDetailBuku(b),
         child: Material(
-          color: AppColors.sky50,
+          color: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.sky200),
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: AppColors.slate200),
           ),
           clipBehavior: Clip.antiAlias,
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(
               width: double.infinity,
-              height: 165,
+              height: 150,
               child: ColoredBox(
                 color: Colors.white,
                 child: Padding(
@@ -579,33 +498,66 @@ class _BerandaPageState extends State<BerandaPage> {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                padding: const EdgeInsets.fromLTRB(9, 5, 9, 6),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Pill(
+                        b.kategori.isEmpty ? 'Koleksi Buku' : b.kategori,
+                        fontSize: 9,
+                        letterSpacing: 0,
+                        weight: FontWeight.w500,
+                      ),
+                      const SizedBox(height: 4),
                       Text(
                         b.judul,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: sans(13.5,
+                        style: sans(12.5,
                             weight: FontWeight.w700,
                             color: AppColors.ink,
-                            height: 1.2),
+                            height: 1.15),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(b.penulis,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: sans(11.5, color: AppColors.muted)),
-                      const SizedBox(height: 8),
+                          style: sans(10.5, color: AppColors.muted)),
+                      const SizedBox(height: 5),
                       Text(
                         b.harga,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: sans(13,
+                        style: sans(12.5,
                             weight: FontWeight.w700,
                             color: AppColors.primary),
                       ),
+                      const SizedBox(height: 2),
+                      Row(children: [
+                        Icon(
+                          Icons.circle,
+                          size: 6,
+                          color: b.stokTersedia.toLowerCase().contains('habis')
+                              ? Colors.deepOrange
+                              : AppColors.green,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            b.stokTersedia == 'Tidak dicantumkan'
+                                ? 'Stok tidak dicantumkan'
+                                : 'Stok: ${b.stokTersedia}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: sans(
+                              9,
+                              color: b.stokTersedia.toLowerCase().contains('habis')
+                                  ? Colors.deepOrange
+                                  : AppColors.green,
+                            ),
+                          ),
+                        ),
+                      ]),
                     ]),
               ),
             ),

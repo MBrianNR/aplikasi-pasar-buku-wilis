@@ -11,6 +11,7 @@ import '../../../kios/domain/entities/kios.dart';
 import '../../../kios/domain/usecases/get_daftar_kios_usecase.dart';
 import '../../../kios/presentation/pages/denah_page.dart';
 import '../../domain/entities/buku_temuan.dart';
+import 'toko_saya_page.dart';
 import '../widgets/buku_cover.dart';
 
 class DetailBukuPage extends StatefulWidget {
@@ -305,7 +306,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
             child: OutlinedButton.icon(
               onPressed: _kunjungiKios,
               icon: const Icon(Icons.explore_outlined, size: 17),
-              label: Text('Kunjungi ${buku.kios}',
+              label: Text('Profil Toko',
                   style: sans(12.5, weight: FontWeight.w700)),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
@@ -513,14 +514,50 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
         child: Text(text, style: sans(10, color: Colors.white)),
       );
 
-  Future<void> _kunjungiKios() => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => DenahPage(
-            initialQuery: widget.buku.kios.replaceFirst('Kios', '').trim(),
+  Future<void> _kunjungiKios() async {
+    final kode = widget.buku.kios
+        .replaceFirst(RegExp(r'^Kios\s*', caseSensitive: false), '')
+        .trim();
+    try {
+      final daftar = await Injection.get<GetDaftarKiosUseCase>().refresh();
+      Kios? kios;
+      for (final item in daftar) {
+        if (item.kode.toUpperCase() == kode.toUpperCase()) {
+          kios = item;
+          break;
+        }
+      }
+      final kiosTerpilih = kios;
+      if (kiosTerpilih != null && mounted) {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => TokoSayaPage(
+              hanyaLihat: true,
+              kios: {
+                'id': kiosTerpilih.kode,
+                'nama': kiosTerpilih.nama,
+                'pemilik': kiosTerpilih.pemilik,
+                'status': kiosTerpilih.menungguVerifikasi ? 'pending' : 'buka',
+                'status_operasional': kiosTerpilih.statusOperasional,
+                'foto_toko_url': kiosTerpilih.avatar,
+              },
+            ),
           ),
-        ),
-      );
+        );
+        return;
+      }
+    } catch (_) {
+      // Jika profil gagal dimuat, tetap arahkan pelanggan ke denah kios.
+    }
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DenahPage(initialQuery: kode),
+      ),
+    );
+  }
 
   void _chatPenjual() {
     final buku = widget.buku;

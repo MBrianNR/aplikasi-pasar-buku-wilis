@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../buku/domain/entities/buku.dart';
+import '../../../buku/presentation/pages/toko_saya_page.dart';
 import '../../../buku/presentation/widgets/buku_cover.dart';
 import '../../../chat/presentation/pages/chat_kios_page.dart';
 import '../../domain/entities/buku_populer.dart';
@@ -707,6 +708,41 @@ class _DenahPageState extends State<DenahPage> {
         ]),
         const SizedBox(height: 10),
         _katalogBukuKios(),
+        if (!k.tersedia && !k.menungguVerifikasi) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                backgroundColor: AppColors.sky50,
+                side: const BorderSide(color: AppColors.sky200),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
+              ),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => TokoSayaPage(
+                  hanyaLihat: true,
+                  kios: {
+                    'id': k.kode,
+                    'nama': k.nama,
+                    'pemilik': k.pemilik,
+                    'status': k.menungguVerifikasi ? 'pending' : 'buka',
+                    'status_operasional': k.statusOperasional,
+                    'foto_toko_url': k.avatar,
+                  },
+                ),
+              )),
+              icon: const Icon(Icons.store_outlined, size: 18),
+              label: Text(
+                'Lihat Profil Toko',
+                style: sans(13, weight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         SizedBox(
           width: double.infinity,

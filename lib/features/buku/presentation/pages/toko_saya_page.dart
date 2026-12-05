@@ -10,6 +10,7 @@ import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../domain/entities/buku.dart';
 import '../../domain/usecases/delete_buku_usecase.dart';
+import '../../domain/usecases/get_buku_list_usecase.dart';
 import 'edit_profil_toko_page.dart';
 import 'tambah_buku_page.dart';
 import '../../../chat/presentation/pages/chat_online_pages.dart';
@@ -19,7 +20,8 @@ import '../widgets/buku_cover.dart';
 /// Katalog buku milik kios pada halaman Toko Saya.
 class TokoSayaPage extends StatefulWidget {
   final Map<String, dynamic> kios;
-  const TokoSayaPage({super.key, required this.kios});
+  final bool hanyaLihat;
+  const TokoSayaPage({super.key, required this.kios, this.hanyaLihat = false});
 
   @override
   State<TokoSayaPage> createState() => _TokoSayaPageState();
@@ -39,6 +41,9 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   String _jamBuka = 'Senin - Minggu: 08.30 - 18.00 WIB';
   String? _fotoPath;
   String? _fotoUrl;
+  List<Buku> _bukuPublik = const [];
+  bool _publikMemuat = true;
+  String? _publikError;
 
   @override
   void initState() {
@@ -56,13 +61,18 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
     };
     _jamBuka = widget.kios['jam_operasional']?.toString() ?? _jamBuka;
     _fotoUrl = widget.kios['foto_toko_url']?.toString();
-    _stokVm = Injection.get<StokKategoriViewModel>()..mulaiPantau();
+    _stokVm = Injection.get<StokKategoriViewModel>();
+    if (widget.hanyaLihat) {
+      _muatKatalogPublik();
+    } else {
+      _stokVm.mulaiPantau();
+    }
   }
 
   @override
   void dispose() {
     _cari.dispose();
-    _stokVm.berhenti();
+    if (!widget.hanyaLihat) _stokVm.berhenti();
     super.dispose();
   }
 
@@ -82,9 +92,27 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
       ..sort((a, b) => (b.id ?? 0).compareTo(a.id ?? 0));
   }
 
-  List<Buku> get _bukuToko => _stokVm.buku
+  List<Buku> get _bukuToko => (widget.hanyaLihat ? _bukuPublik : _stokVm.buku)
       .where((buku) => buku.kiosId == _kiosId)
       .toList();
+
+  Future<void> _muatKatalogPublik() async {
+    try {
+      final buku = await Injection.get<GetBukuListUseCase>().execute(kiosId: _kiosId);
+      if (!mounted) return;
+      setState(() {
+        _bukuPublik = buku;
+        _publikMemuat = false;
+        _publikError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _publikMemuat = false;
+        _publikError = 'Katalog buku toko gagal dimuat. Periksa koneksi lalu coba lagi.';
+      });
+    }
+  }
 
   String _coverFallback(Buku buku) {
     final kategori = buku.kategori.toLowerCase();
@@ -232,7 +260,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                   children: [
                     _profilToko(),
                     const SizedBox(height: 10),
-                    SizedBox(
+                    if (!widget.hanyaLihat) SizedBox(
                       height: 48,
                       child: FilledButton.icon(
                         onPressed: () async {
@@ -258,13 +286,17 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                     const SizedBox(height: 18),
                     _judulKatalog(),
                     const SizedBox(height: 12),
-                    if (!_stokVm.termuat && _stokVm.error == null)
+                    if (widget.hanyaLihat
+                        ? _publikMemuat
+                        : !_stokVm.termuat && _stokVm.error == null)
                       const Padding(
                         padding: EdgeInsets.all(36),
                         child: Center(child: CircularProgressIndicator()),
                       )
-                    else if (_stokVm.error != null && _stokVm.buku.isEmpty)
-                      _statusKosong('Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi.')
+                    else if ((widget.hanyaLihat ? _publikError : _stokVm.error) != null && _bukuToko.isEmpty)
+                      _statusKosong(widget.hanyaLihat
+                          ? _publikError!
+                          : 'Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi.')
                     else if (_hasil().isEmpty)
                       _statusKosong('Tidak ada buku yang cocok dengan pencarian ini.')
                     else
@@ -283,7 +315,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
         decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: AppColors.slate200))),
         child: Row(children: [
           IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, color: AppColors.primaryDark)),
-          Expanded(child: Text('Toko Saya', textAlign: TextAlign.center, style: sans(17, weight: FontWeight.w700))),
+          Expanded(child: Text(widget.hanyaLihat ? 'Profil Toko' : 'Toko Saya', textAlign: TextAlign.center, style: sans(17, weight: FontWeight.w700))),
           IconButton(onPressed: () => pesan(context, 'Daftar buku tersimpan belum tersedia.'), icon: const Icon(Icons.bookmark_border)),
           const ChatNotificationsBell(),
         ]),
@@ -341,13 +373,15 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                   listenable: _stokVm,
                   builder: (context, _) => Text('▣ ${_bukuToko.length} Buku', style: sans(11, color: AppColors.primary)),
                 ),
-                const Spacer(),
-                TextButton.icon(
-                  onPressed: _editProfil,
-                  icon: const Icon(Icons.edit, size: 13),
-                  label: Text('Edit Profil', style: sans(10, weight: FontWeight.w700)),
-                  style: TextButton.styleFrom(backgroundColor: const Color(0xFFEEF0FF), visualDensity: VisualDensity.compact),
-                ),
+                if (!widget.hanyaLihat) ...[
+                  const Spacer(),
+                  TextButton.icon(
+                    onPressed: _editProfil,
+                    icon: const Icon(Icons.edit, size: 13),
+                    label: Text('Edit Profil', style: sans(10, weight: FontWeight.w700)),
+                    style: TextButton.styleFrom(backgroundColor: const Color(0xFFEEF0FF), visualDensity: VisualDensity.compact),
+                  ),
+                ],
               ]),
             ]),
           ),
@@ -460,8 +494,8 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
             const SizedBox(width: 4),
             Expanded(child: Text(buku.jumlah > 0 ? 'Stok: ${buku.jumlah} eks' : 'Stok habis', style: sans(10, color: buku.jumlah > 0 ? AppColors.green : Colors.deepOrange))),
           ]),
-          const Spacer(),
-          Row(children: [
+          if (!widget.hanyaLihat) const Spacer(),
+          if (!widget.hanyaLihat) Row(children: [
             Expanded(
               child: SizedBox(
                 height: 34,
