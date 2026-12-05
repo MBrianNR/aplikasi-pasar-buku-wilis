@@ -203,11 +203,11 @@ class _DenahPageState extends State<DenahPage> {
                         child: _FasilitasDenah(label: 'Toilet'),
                       ),
                       const Positioned(
-                        left: 10,
-                        top: 180,
-                        width: 80,
-                        height: 60,
-                        child: _FasilitasDenah(label: 'Musholla'),
+                        left: 100,
+                        top: 60,
+                        width: 140,
+                        height: 120,
+                        child: _MushollaDenah(),
                       ),
                       for (final posisi in _posisiDenah) _hotspot(posisi),
                     ]),
@@ -698,6 +698,48 @@ class _FasilitasDenah extends StatelessWidget {
         ),
         child: Text(label, textAlign: TextAlign.center, style: sans(10, weight: FontWeight.w700, color: AppColors.body)),
       );
+}
+
+class _MushollaDenah extends StatelessWidget {
+  const _MushollaDenah();
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        painter: _MushollaDenahPainter(),
+        child: Align(
+          alignment: const Alignment(0, -0.5),
+          child: Text('Musholla',
+              style: sans(10, weight: FontWeight.w700, color: AppColors.body)),
+        ),
+      );
+}
+
+class _MushollaDenahPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height / 2)
+      ..lineTo(size.width * 4 / 7, size.height / 2)
+      ..lineTo(size.width * 4 / 7, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.fill);
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = AppColors.slate200
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1);
+  }
+
+  @override
+  bool shouldRepaint(covariant _MushollaDenahPainter oldDelegate) => false;
 }
 
 final List<_DenahSlotPosition> _posisiDenah = [
