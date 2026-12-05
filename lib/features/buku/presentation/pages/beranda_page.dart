@@ -29,7 +29,6 @@ class BerandaPage extends StatefulWidget {
 
 class _BerandaPageState extends State<BerandaPage> {
   final _cari = TextEditingController();
-  bool _langka = true;
   late final StokKategoriViewModel _stokVm;
   late final DenahViewModel _denahVm;
   Timer? _timerStatusKios;
@@ -109,7 +108,7 @@ class _BerandaPageState extends State<BerandaPage> {
       gambarUrl: buku.coverUrl,
       galeri: galeri,
       info: '${buku.jumlah} eksemplar tersedia',
-      stokTersedia: buku.jumlah > 0 ? '${buku.jumlah} eksemplar tersedia' : 'Stok habis',
+      stokTersedia: buku.jumlah > 0 ? '${formatRibuan(buku.jumlah)} Buku' : 'Stok habis',
       judul: buku.judul,
       penulis: buku.penulis,
       harga: buku.harga > 0 ? 'Rp ${formatRibuan(buku.harga)}' : 'Tanyakan harga di kios',
@@ -159,8 +158,6 @@ class _BerandaPageState extends State<BerandaPage> {
               _hero(),
               const SizedBox(height: 16),
               _pencarian(),
-              const SizedBox(height: 12),
-              _filter(),
               const SizedBox(height: 24),
               _judulKategori(),
               const SizedBox(height: 12),
@@ -262,30 +259,8 @@ class _BerandaPageState extends State<BerandaPage> {
               hintText: 'Cari judul, pengarang, komik, atau kaset...',
               hintStyle: sans(13.5, color: const Color(0xFF94A3B8)),
               prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-              suffixIcon: Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => pesan(context,
-                          'Filter lanjutan belum tersedia di prototipe.'),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                            color: AppColors.sky100,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: const Icon(Icons.tune,
-                            size: 20, color: AppColors.primary),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               filled: true,
-              fillColor: AppColors.sky50,
+              fillColor: Colors.white,
               contentPadding: const EdgeInsets.symmetric(vertical: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -304,55 +279,6 @@ class _BerandaPageState extends State<BerandaPage> {
           ),
         ),
       ]);
-
-  Widget _filter() => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(children: [
-          GestureDetector(
-            onTap: () => setState(() => _langka = !_langka),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: _langka ? AppColors.primary : AppColors.sky50,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                    color: _langka ? AppColors.primary : AppColors.sky200),
-              ),
-              child: Text(
-                'Buku Langka',
-                style: sans(13,
-                    weight: FontWeight.w700,
-                    color: _langka ? Colors.white : AppColors.body),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          _chipDropdown('Kondisi: Bekas / Baru'),
-          const SizedBox(width: 8),
-          _chipDropdown('Lokasi Lorong'),
-        ]),
-      );
-
-  Widget _chipDropdown(String teks) => GestureDetector(
-        onTap: () =>
-            pesan(context, 'Filter "$teks" belum tersedia di prototipe.'),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-          decoration: BoxDecoration(
-            color: AppColors.sky50,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.sky200),
-          ),
-          child: Row(children: [
-            Text(teks,
-                style:
-                    sans(13, weight: FontWeight.w500, color: AppColors.body)),
-            const SizedBox(width: 2),
-            const Icon(Icons.keyboard_arrow_down,
-                size: 20, color: AppColors.muted),
-          ]),
-        ),
-      );
 
   Widget _judulKategori() => Row(children: [
         Expanded(
@@ -544,8 +470,8 @@ class _BerandaPageState extends State<BerandaPage> {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            b.stokTersedia == 'Tidak dicantumkan'
-                                ? 'Stok tidak dicantumkan'
+                            b.stokTersedia == 'Stok habis'
+                                ? b.stokTersedia
                                 : 'Stok: ${b.stokTersedia}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

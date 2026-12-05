@@ -220,7 +220,9 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          b.jumlah > 0 ? 'Stok: ${b.jumlah} eks' : 'Stok habis',
+                          b.jumlah > 0
+                              ? 'Stok: ${formatRibuan(b.jumlah)} Buku'
+                              : 'Stok habis',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: sans(
@@ -248,7 +250,9 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
           ...b.fotoTambahanUrls,
         ],
         info: b.tanggal.isEmpty ? 'Stok ${b.jumlah} tersedia' : b.tanggal,
-        stokTersedia: b.jumlah > 0 ? '${b.jumlah} eksemplar tersedia' : 'Stok habis',
+        stokTersedia: b.jumlah > 0
+            ? '${formatRibuan(b.jumlah)} Buku'
+            : 'Stok habis',
         judul: b.judul,
         penulis: b.penulis,
         harga:

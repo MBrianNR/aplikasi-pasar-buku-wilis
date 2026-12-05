@@ -321,7 +321,7 @@ class _HalamanTopikState extends State<_HalamanTopik> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.pageSoft,
+        backgroundColor: const Color(0xFFFAF8FF),
         appBar: AppBar(
             title: const Text('Diskusi Topik'),
             backgroundColor: Colors.white,

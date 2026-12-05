@@ -4,13 +4,16 @@ import 'package:flutter/services.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../domain/entities/buku.dart';
 import '../../../chat/domain/entities/produk_chat.dart';
 import '../../../chat/presentation/pages/chat_kios_page.dart';
 import '../../../kios/domain/entities/kios.dart';
 import '../../../kios/domain/usecases/get_daftar_kios_usecase.dart';
 import '../../../kios/presentation/pages/denah_page.dart';
 import '../../domain/entities/buku_temuan.dart';
+import '../../domain/usecases/get_buku_list_usecase.dart';
 import 'toko_saya_page.dart';
 import '../widgets/buku_cover.dart';
 
@@ -31,6 +34,115 @@ class DetailBukuPage extends StatefulWidget {
 class _DetailBukuPageState extends State<DetailBukuPage> {
   bool _disimpan = false;
   int _fotoTerpilih = 0;
+  String? _fotoTokoUrl;
+  late List<BukuTemuan> _rekomendasi;
+
+  @override
+  void initState() {
+    super.initState();
+    _fotoTokoUrl = widget.buku.fotoTokoUrl;
+    _rekomendasi = widget.rekomendasi;
+    _muatRekomendasi();
+    if (_fotoTokoUrl?.trim().isNotEmpty != true) {
+      _muatFotoToko();
+    }
+  }
+
+  Future<void> _muatRekomendasi() async {
+    try {
+      final daftar = await Injection.get<GetBukuListUseCase>().execute();
+      final kategori = widget.buku.kategori.trim().toLowerCase();
+      final terkait = daftar
+          .where((buku) =>
+              buku.judul.trim().toLowerCase() !=
+                  widget.buku.judul.trim().toLowerCase() &&
+              buku.kategori.trim().toLowerCase() == kategori)
+          .map(_ubahKeBukuTemuan)
+          .toList();
+      if (mounted) {
+        setState(() => _rekomendasi = terkait);
+      }
+    } catch (_) {
+      // Gunakan rekomendasi dari halaman sebelumnya jika katalog gagal dimuat.
+    }
+  }
+
+  BukuTemuan _ubahKeBukuTemuan(Buku buku) {
+    final kios = buku.kiosId?.trim() ?? '';
+    final fallback = switch (buku.kategori.toLowerCase()) {
+      'kuliah' || 'teknik' => 'assets/images/kategori_3.png',
+      'kamus' || 'bahasa' => 'assets/images/kategori_4.png',
+      'komik' => 'assets/images/kategori_5.png',
+      'agama' => 'assets/images/kategori_6.png',
+      'majalah' => 'assets/images/kategori_7.png',
+      'novel' || 'sastra' => 'assets/images/cover_bumi.png',
+      _ => 'assets/images/kategori_8.png',
+    };
+    return BukuTemuan(
+      gambar: fallback,
+      gambarUrl: buku.coverUrl,
+      galeri: [
+        if (buku.coverUrl?.trim().isNotEmpty == true) buku.coverUrl!,
+        ...buku.fotoTambahanUrls,
+      ],
+      info: buku.jumlah > 0 ? 'Stok ${buku.jumlah} tersedia' : 'Stok habis',
+      stokTersedia: buku.jumlah > 0
+          ? '${formatRibuan(buku.jumlah)} Buku'
+          : 'Stok habis',
+      judul: buku.judul,
+      penulis: buku.penulis,
+      harga: buku.harga > 0
+          ? 'Rp ${formatRibuan(buku.harga)}'
+          : 'Tanyakan harga di kios',
+      kios: kios,
+      kategori: buku.kategori,
+      penerbit: buku.penerbit ?? 'Tidak dicantumkan',
+      tahunTerbit: buku.tahunTerbit ?? 'Tidak dicantumkan',
+      jumlahHalaman: buku.jumlahHalaman == null
+          ? 'Tidak dicantumkan'
+          : '${buku.jumlahHalaman} halaman',
+      kondisi: buku.kondisiFisik ?? 'Tidak dicantumkan',
+      namaToko: buku.pemasok,
+      pemilikToko: '',
+      lokasiToko: kios.isEmpty ? '' : 'Kios $kios',
+      jamBuka: 'Tidak dicantumkan',
+      ringkasan: buku.deskripsi ?? 'Tidak dicantumkan',
+    );
+  }
+
+  Future<void> _muatFotoToko() async {
+    final kode = _kodeKios;
+    if (kode.isEmpty) return;
+    try {
+      final daftar = await Injection.get<GetDaftarKiosUseCase>().refresh();
+      for (final kios in daftar) {
+        if (kios.kode.toUpperCase() == kode.toUpperCase()) {
+          if (mounted && kios.avatar?.trim().isNotEmpty == true) {
+            setState(() => _fotoTokoUrl = kios.avatar);
+          }
+          return;
+        }
+      }
+    } catch (_) {
+      // Detail buku tetap dapat dibuka meski foto toko gagal dimuat.
+    }
+  }
+
+  String get _kodeKios {
+    String normalisasi(String value) => value
+        .replaceFirst(RegExp(r'^Kios(?:\s+Blok)?\s*', caseSensitive: false), '')
+        .trim();
+
+    final kode = normalisasi(widget.buku.kios.trim());
+    if (kode.isNotEmpty &&
+        !kode.toLowerCase().contains('tidak dicantumkan')) {
+      return kode;
+    }
+    final lokasi = normalisasi(widget.buku.lokasiToko.trim());
+    return lokasi.toLowerCase().contains('tidak dicantumkan') ? '' : lokasi;
+  }
+
+  String get _labelKios => _kodeKios.isEmpty ? '' : 'Kios $_kodeKios';
 
   List<String> get _galeri =>
       widget.buku.galeri.isEmpty
@@ -41,7 +153,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
   Widget build(BuildContext context) {
     final buku = widget.buku;
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: AppColors.ink,
@@ -83,7 +195,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                 _buildRingkasan(),
                 const SizedBox(height: 16),
                 _buildSpesifikasi(),
-                if (widget.rekomendasi.isNotEmpty) ...[
+                if (_rekomendasi.isNotEmpty) ...[
                   const SizedBox(height: 28),
                   _buildRekomendasi(),
                 ],
@@ -240,20 +352,16 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
           Row(
             children: [
               ClipOval(
-                child: Image.asset(
-                  buku.fotoPenjual,
+                child: SizedBox(
                   width: 52,
                   height: 52,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => CircleAvatar(
-                    backgroundColor: AppColors.sky100,
-                    child: Text(
-                        buku.namaToko.isEmpty
-                            ? '?'
-                            : buku.namaToko.substring(0, 1),
-                        style: sans(18,
-                            weight: FontWeight.w700, color: AppColors.primary)),
-                  ),
+                  child: _fotoTokoUrl?.trim().isNotEmpty == true
+                      ? Image.network(
+                          _fotoTokoUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _avatarTokoFallback(),
+                        )
+                      : _avatarTokoFallback(),
                 ),
               ),
               const SizedBox(width: 10),
@@ -274,12 +382,11 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                             size: 16, color: AppColors.primary),
                       ],
                     ),
-                    Text(buku.pemilikToko,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: sans(11.5, color: AppColors.body)),
-                    Text(buku.lokasiToko,
-                        style: sans(11.5, color: AppColors.muted)),
+                    if (_labelKios.isNotEmpty)
+                      Text(_labelKios,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sans(11.5, color: AppColors.muted)),
                   ],
                 ),
               ),
@@ -320,6 +427,11 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
       ),
     );
   }
+
+  Widget _avatarTokoFallback() => ColoredBox(
+        color: AppColors.sky100,
+        child: const Icon(Icons.store_outlined, color: AppColors.primary),
+      );
 
   Widget _buildRingkasan() => _card(
         padding: const EdgeInsets.all(15),
@@ -389,15 +501,31 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
             ],
           ),
           const SizedBox(height: 8),
-          SizedBox(
-            height: 255,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: widget.rekomendasi.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (context, index) =>
-                  _kartuRekomendasi(widget.rekomendasi[index]),
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final lebarKartu = (constraints.maxWidth - 12) / 2;
+              return SizedBox(
+                height: 278,
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var i = 0; i < _rekomendasi.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 12),
+                          SizedBox(
+                            width: lebarKartu,
+                            child: _kartuRekomendasi(_rekomendasi[i]),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       );
@@ -408,49 +536,101 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
           MaterialPageRoute(
             builder: (_) => DetailBukuPage(
               buku: buku,
-              rekomendasi: widget.rekomendasi
+              rekomendasi: _rekomendasi
                   .where((item) => item.judul != buku.judul)
                   .toList(),
             ),
           ),
         ),
-        child: Container(
-          width: 158,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.slate200),
+        child: Material(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: AppColors.slate200),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                height: 155,
                 width: double.infinity,
-                child: BukuCover(
-                  source: buku.gambarUrl ?? buku.gambar,
-                  fallbackAsset: buku.gambar,
+                height: 150,
+                child: ColoredBox(
+                  color: Colors.white,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: 3 / 4,
+                        child: BukuCover(
+                          source: buku.gambarUrl ?? buku.gambar,
+                          fallbackAsset: buku.gambar,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(9),
-                child: Column(
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(9, 5, 9, 6),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Pill(
+                      buku.kategori.isEmpty ? 'Koleksi Buku' : buku.kategori,
+                      fontSize: 9,
+                      letterSpacing: 0,
+                      weight: FontWeight.w500,
+                    ),
+                    const SizedBox(height: 4),
                     Text(buku.judul,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: sans(11.5, weight: FontWeight.w700)),
+                        style: sans(12.5,
+                            weight: FontWeight.w700,
+                            color: AppColors.ink,
+                            height: 1.15)),
+                    const SizedBox(height: 2),
                     Text(buku.penulis,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: sans(10, color: AppColors.muted)),
-                    const SizedBox(height: 6),
+                        style: sans(10.5, color: AppColors.muted)),
+                    const SizedBox(height: 5),
                     Text(buku.harga,
-                        style: sans(12,
-                            weight: FontWeight.w800, color: AppColors.primary)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: sans(12.5,
+                            weight: FontWeight.w700, color: AppColors.primary)),
+                    const SizedBox(height: 2),
+                    Row(children: [
+                      Icon(
+                        Icons.circle,
+                        size: 6,
+                        color: buku.stokTersedia.toLowerCase().contains('habis')
+                            ? Colors.deepOrange
+                            : AppColors.green,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          buku.stokTersedia == 'Stok habis'
+                              ? buku.stokTersedia
+                              : 'Stok: ${buku.stokTersedia}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sans(
+                            9,
+                            color: buku.stokTersedia.toLowerCase().contains('habis')
+                                ? Colors.deepOrange
+                                : AppColors.green,
+                          ),
+                        ),
+                      ),
+                    ]),
                   ],
+                  ),
                 ),
               ),
             ],
@@ -493,7 +673,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.slate200),
+          border: Border.all(color: AppColors.sky200),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.025),

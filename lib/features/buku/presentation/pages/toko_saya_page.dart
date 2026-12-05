@@ -9,9 +9,11 @@ import '../../../../core/utils/api_exception.dart';
 import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../domain/entities/buku.dart';
+import '../../domain/entities/buku_temuan.dart';
 import '../../domain/usecases/delete_buku_usecase.dart';
 import '../../domain/usecases/get_buku_list_usecase.dart';
 import 'edit_profil_toko_page.dart';
+import 'detail_buku_page.dart';
 import 'tambah_buku_page.dart';
 import '../../../chat/presentation/pages/chat_online_pages.dart';
 import '../viewmodels/stok_kategori_viewmodel.dart';
@@ -131,6 +133,51 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
     return 'assets/images/kategori_8.png';
   }
 
+  BukuTemuan _ubahKeBukuTemuan(Buku buku) => BukuTemuan(
+        gambar: _coverFallback(buku),
+        gambarUrl: buku.coverUrl,
+        galeri: [
+          if (buku.coverUrl?.trim().isNotEmpty == true) buku.coverUrl!,
+          ...buku.fotoTambahanUrls,
+        ],
+        info: buku.jumlah > 0 ? 'Stok ${buku.jumlah} tersedia' : 'Stok habis',
+        stokTersedia: buku.jumlah > 0
+            ? '${formatRibuan(buku.jumlah)} Buku'
+            : 'Stok habis',
+        judul: buku.judul,
+        penulis: buku.penulis,
+        harga: buku.harga > 0
+            ? 'Rp ${formatRibuan(buku.harga)}'
+            : 'Tanyakan harga di kios',
+        kios: buku.kiosId?.trim().isNotEmpty == true ? buku.kiosId! : _kiosId,
+        kategori: buku.kategori,
+        penerbit: buku.penerbit ?? 'Tidak dicantumkan',
+        tahunTerbit: buku.tahunTerbit ?? 'Tidak dicantumkan',
+        jumlahHalaman: buku.jumlahHalaman == null
+            ? 'Tidak dicantumkan'
+            : '${buku.jumlahHalaman} halaman',
+        kondisi: buku.kondisiFisik ?? 'Tidak dicantumkan',
+        namaToko: _namaToko,
+        pemilikToko: _pemilik,
+        lokasiToko: 'Kios $_kiosId',
+        jamBuka: _jamBuka,
+        ringkasan: buku.deskripsi ?? 'Tidak dicantumkan',
+        fotoTokoUrl: _fotoUrl,
+      );
+
+  void _bukaDetailBuku(Buku buku) {
+    final detail = _ubahKeBukuTemuan(buku);
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => DetailBukuPage(
+        buku: detail,
+        rekomendasi: _bukuToko
+            .where((item) => item.id != buku.id)
+            .map(_ubahKeBukuTemuan)
+            .toList(),
+      ),
+    ));
+  }
+
   Future<void> _editProfil() async {
     final profil = await Navigator.of(context).push<ProfilTokoData>(
       MaterialPageRoute(
@@ -248,7 +295,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFFAF8FF),
+        backgroundColor: Colors.white,
         body: SafeArea(
           child: Column(children: [
             _header(),
@@ -323,7 +370,11 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
 
   Widget _profilToko() => Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.sky200),
+        ),
         child: Row(children: [
           CircleAvatar(
             radius: 27,
@@ -391,7 +442,11 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   Widget _pencarian() => Container(
         height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.sky200),
+        ),
         child: Row(children: [
           const Icon(Icons.search, size: 20, color: AppColors.primaryDark),
           const SizedBox(width: 8),
@@ -403,7 +458,6 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
               style: sans(13),
             ),
           ),
-          IconButton(onPressed: () => _fiturBelumTersedia('Filter lanjutan'), icon: const Icon(Icons.tune, color: AppColors.primaryDark)),
         ]),
       );
 
@@ -426,7 +480,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
       label: Text('$label  $jumlah', style: sans(11, weight: FontWeight.w600, color: aktif ? Colors.white : AppColors.primaryDark)),
       selectedColor: AppColors.primaryDark,
       backgroundColor: Colors.white,
-      side: BorderSide.none,
+      side: BorderSide(color: aktif ? AppColors.primaryDark : AppColors.sky200),
       showCheckmark: false,
       padding: const EdgeInsets.symmetric(horizontal: 6),
       visualDensity: VisualDensity.compact,
@@ -447,18 +501,24 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: buku.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
-          mainAxisExtent: 366,
+          mainAxisExtent: widget.hanyaLihat ? 278 : 366,
         ),
         itemBuilder: (context, index) => _kartuBuku(buku[index]),
       );
 
-  Widget _kartuBuku(Buku buku) => Container(
-        padding: const EdgeInsets.all(9),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15)),
+  Widget _kartuBuku(Buku buku) => GestureDetector(
+        onTap: widget.hanyaLihat ? () => _bukaDetailBuku(buku) : null,
+        child: Container(
+        padding: EdgeInsets.all(widget.hanyaLihat ? 6 : 9),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: AppColors.slate200),
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
             height: 165,
@@ -480,19 +540,19 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
               ),
             ),
           ),
-          const SizedBox(height: 7),
+          SizedBox(height: widget.hanyaLihat ? 3 : 7),
           Pill(buku.kategori.isEmpty ? 'Koleksi Buku' : buku.kategori, fontSize: 9, letterSpacing: 0, weight: FontWeight.w500),
-          const SizedBox(height: 6),
-          Text(buku.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: sans(13, weight: FontWeight.w700, height: 1.25)),
-          const SizedBox(height: 3),
-          Text(buku.penulis, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(10.5, color: AppColors.muted)),
-          const SizedBox(height: 8),
-          Text('Rp ${formatRibuan(buku.harga)}', style: sans(14, weight: FontWeight.w800, color: AppColors.primaryDark)),
-          const SizedBox(height: 2),
+          SizedBox(height: widget.hanyaLihat ? 2 : 6),
+          Text(buku.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: sans(widget.hanyaLihat ? 12 : 13, weight: FontWeight.w700, height: widget.hanyaLihat ? 1.1 : 1.25)),
+          SizedBox(height: widget.hanyaLihat ? 2 : 3),
+          Text(buku.penulis, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(widget.hanyaLihat ? 9.5 : 10.5, color: AppColors.muted)),
+          SizedBox(height: widget.hanyaLihat ? 3 : 8),
+          Text('Rp ${formatRibuan(buku.harga)}', style: sans(widget.hanyaLihat ? 12.5 : 14, weight: FontWeight.w800, color: AppColors.primaryDark)),
+          SizedBox(height: widget.hanyaLihat ? 1 : 2),
           Row(children: [
-            Icon(Icons.circle, size: 7, color: buku.jumlah > 0 ? const Color(0xFF10B981) : Colors.orange),
+            Icon(Icons.circle, size: widget.hanyaLihat ? 6 : 7, color: buku.jumlah > 0 ? const Color(0xFF10B981) : Colors.orange),
             const SizedBox(width: 4),
-            Expanded(child: Text(buku.jumlah > 0 ? 'Stok: ${buku.jumlah} eks' : 'Stok habis', style: sans(10, color: buku.jumlah > 0 ? AppColors.green : Colors.deepOrange))),
+            Expanded(child: Text(buku.jumlah > 0 ? 'Stok: ${formatRibuan(buku.jumlah)} Buku' : 'Stok habis', style: sans(widget.hanyaLihat ? 9 : 10, color: buku.jumlah > 0 ? AppColors.green : Colors.deepOrange))),
           ]),
           if (!widget.hanyaLihat) const Spacer(),
           if (!widget.hanyaLihat) Row(children: [
@@ -520,6 +580,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
             ),
           ]),
         ]),
+      ),
       );
 
   Widget _statusKosong(String teks) => Padding(

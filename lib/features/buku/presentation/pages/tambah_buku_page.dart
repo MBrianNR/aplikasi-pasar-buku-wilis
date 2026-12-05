@@ -161,9 +161,9 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFFAF8FF),
+        backgroundColor: Colors.white,
         appBar: AppBar(
-          backgroundColor: const Color(0xFFFAF8FF),
+          backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           title: Text(_modeEdit ? 'Edit Buku' : 'Tambah Buku', style: sans(17, weight: FontWeight.w700)),
           actions: [
@@ -407,7 +407,11 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
 
   Widget _card({required Widget child}) => Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.slate200),
+        ),
         child: child,
       );
 }
