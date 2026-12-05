@@ -192,14 +192,14 @@ class _DenahPageState extends State<DenahPage> {
                         left: 240,
                         top: 60,
                         width: 60,
-                        height: 60,
+                        height: 40,
                         child: _FasilitasDenah(label: 'Toilet'),
                       ),
                       const Positioned(
                         left: 300,
                         top: 60,
                         width: 60,
-                        height: 60,
+                        height: 40,
                         child: _FasilitasDenah(label: 'Toilet'),
                       ),
                       const Positioned(
@@ -707,7 +707,7 @@ class _MushollaDenah extends StatelessWidget {
   Widget build(BuildContext context) => CustomPaint(
         painter: _MushollaDenahPainter(),
         child: Align(
-          alignment: const Alignment(0, -0.5),
+          alignment: const Alignment(0, -0.67),
           child: Text('Musholla',
               style: sans(10, weight: FontWeight.w700, color: AppColors.body)),
         ),
@@ -720,8 +720,8 @@ class _MushollaDenahPainter extends CustomPainter {
     final path = Path()
       ..moveTo(0, 0)
       ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height / 2)
-      ..lineTo(size.width * 4 / 7, size.height / 2)
+      ..lineTo(size.width, size.height / 3)
+      ..lineTo(size.width * 4 / 7, size.height / 3)
       ..lineTo(size.width * 4 / 7, size.height)
       ..lineTo(0, size.height)
       ..close();
