@@ -24,6 +24,7 @@ abstract class AuthRemoteDataSource {
   Future<UserModel> uploadProfilePhoto(String filePath);
   Future<Map<String, dynamic>?> getMyStore();
   Future<void> updateMyStoreOperationalStatus(String status);
+  Future<Map<String, dynamic>> updateMyStoreProfile(Map<String, dynamic> profile);
   Future<Map<String, dynamic>> uploadStorePhoto(String filePath);
   Future<Map<String, dynamic>> uploadStoreDocument(String filePath);
   Future<String> uploadBookPhoto(String filePath);
@@ -381,6 +382,30 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       rethrow;
     } catch (_) {
       throw const ApiException('Status toko gagal disimpan. Periksa koneksi internet Anda.');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> updateMyStoreProfile(Map<String, dynamic> profile) async {
+    final token = await _authToken();
+    try {
+      final response = await client.put(
+        Uri.parse('$baseUrl/pengunjung/toko/profile'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode(profile),
+      ).timeout(const Duration(seconds: 20));
+      final result = _decodeResponse(response);
+      final kios = (result['data'] as Map?)?['kios'];
+      if (kios is! Map) throw const ApiException('Data toko tidak diterima dari server.');
+      return Map<String, dynamic>.from(kios);
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw const ApiException('Profil toko gagal disimpan. Periksa koneksi internet Anda.');
     }
   }
 

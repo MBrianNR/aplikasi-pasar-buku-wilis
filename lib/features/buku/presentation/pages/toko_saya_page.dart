@@ -31,6 +31,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   String _filter = 'Semua';
   String _namaToko = 'Toko Saya';
   String _pemilik = 'Pemilik kios';
+  late String _kiosId;
   String _nomorKios = 'Kios';
   String _tahun = 'Belum dicantumkan';
   String _whatsapp = 'Belum dicantumkan';
@@ -44,7 +45,8 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
     super.initState();
     _namaToko = widget.kios['nama']?.toString() ?? _namaToko;
     _pemilik = widget.kios['pemilik']?.toString() ?? _pemilik;
-    _nomorKios = 'Kios ${widget.kios['id'] ?? ''}'.trim();
+    _kiosId = widget.kios['id']?.toString() ?? '';
+    _nomorKios = 'Kios $_kiosId'.trim();
     _tahun = widget.kios['tahun_berdiri']?.toString() ?? _tahun;
     _whatsapp = widget.kios['whatsapp']?.toString() ?? _whatsapp;
     _statusKios = switch (widget.kios['status_operasional'] ?? widget.kios['status']) {
@@ -81,7 +83,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   }
 
   List<Buku> get _bukuToko => _stokVm.buku
-      .where((buku) => buku.kiosId == widget.kios['id']?.toString())
+      .where((buku) => buku.kiosId == _kiosId)
       .toList();
 
   String _coverFallback(Buku buku) {
@@ -131,31 +133,49 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
         return;
       }
     }
+    final statusServer = switch (profil.status) {
+      'Tutup' => 'tutup',
+      'Tutup Sementara' => 'tutup_sementara',
+      _ => 'buka',
+    };
+    late final Map<String, dynamic> kiosTersimpan;
     try {
-      final statusServer = switch (profil.status) {
-        'Tutup' => 'tutup',
-        'Tutup Sementara' => 'tutup_sementara',
-        _ => 'buka',
-      };
-      await Injection.get<AuthRemoteDataSource>().updateMyStoreOperationalStatus(statusServer);
+      kiosTersimpan = await Injection.get<AuthRemoteDataSource>().updateMyStoreProfile({
+        'nama': profil.nama,
+        'pemilik': profil.pemilik,
+        'whatsapp': profil.whatsapp,
+        'status_operasional': statusServer,
+        'tahun_berdiri': int.tryParse(profil.tahun.trim()),
+        'jam_operasional': profil.jam,
+      });
+      if (!mounted) return;
+      setState(() {
+        _kiosId = kiosTersimpan['id']?.toString() ?? _kiosId;
+        _nomorKios = 'Kios $_kiosId';
+        _namaToko = kiosTersimpan['nama']?.toString() ?? profil.nama;
+        _pemilik = kiosTersimpan['pemilik']?.toString() ?? profil.pemilik;
+        _tahun = kiosTersimpan['tahun_berdiri']?.toString() ?? 'Belum dicantumkan';
+        _whatsapp = kiosTersimpan['whatsapp']?.toString() ?? profil.whatsapp;
+        _statusKios = kiosTersimpan['status_operasional']?.toString() == 'tutup'
+            ? 'Tutup'
+            : kiosTersimpan['status_operasional']?.toString() == 'tutup_sementara'
+                ? 'Tutup Sementara'
+                : 'Buka';
+        _jamBuka = kiosTersimpan['jam_operasional']?.toString() ?? profil.jam;
+        _fotoUrl = fotoUrl;
+        _fotoPath = null;
+      });
     } catch (error) {
       if (mounted) {
-        pesan(context, error is ApiException ? error.message : 'Status toko gagal disimpan.');
+        pesan(context, error is ApiException ? error.message : 'Profil toko gagal disimpan.');
       }
       return;
     }
-    if (!mounted) return;
-    setState(() {
-      _namaToko = profil.nama;
-      _pemilik = profil.pemilik;
-      _nomorKios = profil.kios;
-      _tahun = profil.tahun;
-      _whatsapp = profil.whatsapp;
-      _statusKios = profil.status;
-      _jamBuka = profil.jam;
-      _fotoUrl = fotoUrl;
-      _fotoPath = null;
-    });
+    try {
+      await _stokVm.muat();
+    } catch (_) {
+      // Profil sudah tersimpan; kegagalan memuat ulang katalog tidak membatalkan perubahan.
+    }
   }
 
   Future<void> _hapusBuku(Buku buku) async {
@@ -189,7 +209,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   Future<void> _editBuku(Buku buku) async {
     final berhasil = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => TambahBukuPage(kiosId: widget.kios['id'].toString(), buku: buku),
+        builder: (_) => TambahBukuPage(kiosId: _kiosId, buku: buku),
       ),
     );
     if (berhasil == true) _stokVm.muat();
@@ -218,7 +238,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                         onPressed: () async {
                           final berhasil = await Navigator.of(context).push<bool>(
                             MaterialPageRoute(
-                              builder: (_) => TambahBukuPage(kiosId: widget.kios['id'].toString()),
+                              builder: (_) => TambahBukuPage(kiosId: _kiosId),
                             ),
                           );
                           if (berhasil == true) _stokVm.muat();

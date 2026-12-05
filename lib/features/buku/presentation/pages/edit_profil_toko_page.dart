@@ -253,7 +253,8 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
           const SizedBox(height: 12),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
-                child: _field('Nomor Kios', _kios, wajib: true, berubah: true)),
+                child: _field('Nomor Kios (ditetapkan admin)', _kios,
+                    wajib: true, readOnly: true)),
             const SizedBox(width: 10),
             Expanded(
                 child: _field('Tahun Berdiri (opsional)', _tahun,
@@ -314,6 +315,7 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
   Widget _field(String label, TextEditingController controller,
           {bool wajib = false,
           bool berubah = false,
+          bool readOnly = false,
           TextInputType? keyboard}) =>
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,6 +332,7 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
           TextFormField(
             controller: controller,
             keyboardType: keyboard,
+            readOnly: readOnly,
             onChanged: berubah ? (_) => setState(() {}) : null,
             validator: wajib
                 ? (value) => (value == null || value.trim().isEmpty)
