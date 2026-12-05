@@ -6,6 +6,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../buku/domain/entities/buku.dart';
+import '../../../buku/domain/entities/buku_temuan.dart';
+import '../../../buku/presentation/pages/detail_buku_page.dart';
 import '../../../buku/presentation/pages/toko_saya_page.dart';
 import '../../../buku/presentation/widgets/buku_cover.dart';
 import '../../../chat/presentation/pages/chat_kios_page.dart';
@@ -717,7 +719,7 @@ class _DenahPageState extends State<DenahPage> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 backgroundColor: AppColors.sky50,
-                side: const BorderSide(color: AppColors.sky200),
+                side: const BorderSide(color: AppColors.sky400, width: 1.4),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(13),
                 ),
@@ -738,7 +740,8 @@ class _DenahPageState extends State<DenahPage> {
               icon: const Icon(Icons.store_outlined, size: 18),
               label: Text(
                 'Lihat Profil Toko',
-                style: sans(13, weight: FontWeight.w700),
+                style: sans(13,
+                    weight: FontWeight.w700, color: AppColors.primary),
               ),
             ),
           ),
@@ -796,9 +799,67 @@ class _DenahPageState extends State<DenahPage> {
     );
   }
 
+  BukuTemuan _ubahKeBukuTemuan(Buku buku, Kios kios) {
+    final kategori = buku.kategori.toLowerCase();
+    final gambar = kategori.contains('komik')
+        ? 'assets/images/kategori_5.png'
+        : kategori.contains('novel') || kategori.contains('sastra')
+            ? 'assets/images/cover_bumi.png'
+            : kategori.contains('agama')
+                ? 'assets/images/kategori_6.png'
+                : kategori.contains('kamus') || kategori.contains('bahasa')
+                    ? 'assets/images/kategori_4.png'
+                    : 'assets/images/kategori_8.png';
+    return BukuTemuan(
+      gambar: gambar,
+      gambarUrl: buku.coverUrl,
+      galeri: [
+        if (buku.coverUrl?.trim().isNotEmpty == true) buku.coverUrl!,
+        ...buku.fotoTambahanUrls,
+      ],
+      info: buku.jumlah > 0 ? 'Stok ${buku.jumlah} tersedia' : 'Stok habis',
+      stokTersedia: buku.jumlah > 0 ? '${formatRibuan(buku.jumlah)} Buku' : 'Stok habis',
+      judul: buku.judul,
+      penulis: buku.penulis,
+      harga: buku.harga > 0
+          ? 'Rp ${formatRibuan(buku.harga)}'
+          : 'Tanyakan harga di kios',
+      kios: kios.kode,
+      kategori: buku.kategori,
+      penerbit: buku.penerbit ?? 'Tidak dicantumkan',
+      tahunTerbit: buku.tahunTerbit ?? 'Tidak dicantumkan',
+      jumlahHalaman: buku.jumlahHalaman == null
+          ? 'Tidak dicantumkan'
+          : '${buku.jumlahHalaman} halaman',
+      kondisi: buku.kondisiFisik ?? 'Tidak dicantumkan',
+      namaToko: kios.nama,
+      pemilikToko: kios.pemilik,
+      lokasiToko: 'Kios ${kios.kode}',
+      jamBuka: 'Tidak dicantumkan',
+      ringkasan: buku.deskripsi ?? 'Tidak dicantumkan',
+      fotoTokoUrl: kios.avatar,
+    );
+  }
+
+  void _bukaDetailBuku(Buku buku) {
+    final kios = _vm.kiosTerpilih;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => DetailBukuPage(
+        buku: _ubahKeBukuTemuan(buku, kios),
+        rekomendasi: _vm.bukuKios
+            .where((item) => item.id != buku.id)
+            .map((item) => _ubahKeBukuTemuan(item, kios))
+            .toList(),
+      ),
+    ));
+  }
+
   Widget _kartuBuku(Buku buku) => Padding(
         padding: const EdgeInsets.only(right: 10),
-        child: Container(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => _bukaDetailBuku(buku),
+          child: Container(
           width: 112,
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
@@ -831,6 +892,7 @@ class _DenahPageState extends State<DenahPage> {
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: sans(9.5, color: buku.jumlah > 0 ? AppColors.green : AppColors.like)),
           ]),
+          ),
         ),
       );
 

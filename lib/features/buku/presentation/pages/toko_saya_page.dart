@@ -416,10 +416,6 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
               Text('$_nomorKios • $_pemilik', style: sans(11, color: AppColors.muted)),
               const SizedBox(height: 5),
               Row(children: [
-                Text('★ 4.9', style: sans(11, weight: FontWeight.w700, color: const Color(0xFFE07B00))),
-                const SizedBox(width: 9),
-                Text('•', style: sans(11, color: AppColors.border)),
-                const SizedBox(width: 9),
                 ListenableBuilder(
                   listenable: _stokVm,
                   builder: (context, _) => Text('▣ ${_bukuToko.length} Buku', style: sans(11, color: AppColors.primary)),

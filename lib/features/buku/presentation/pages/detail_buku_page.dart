@@ -151,7 +151,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
 
   @override
   Widget build(BuildContext context) {
-    final buku = widget.buku;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -163,7 +162,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
         title: Column(
           children: [
             Text('Detail Buku', style: sans(16, weight: FontWeight.w700)),
-            Text(buku.kategori, style: sans(11, color: AppColors.muted)),
           ],
         ),
         actions: [
