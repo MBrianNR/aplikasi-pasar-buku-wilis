@@ -40,6 +40,7 @@ class KiosRemoteDataSourceImpl implements KiosRemoteDataSource {
         kode: json['id']?.toString() ?? '',
         nama: json['nama']?.toString() ?? 'Toko belum diberi nama',
         pemilik: json['pemilik']?.toString() ?? '',
+        avatar: json['foto_toko_url']?.toString(),
         spesialisasi: spesialisasi is List
             ? spesialisasi.map((item) => item.toString()).toList()
             : const [],

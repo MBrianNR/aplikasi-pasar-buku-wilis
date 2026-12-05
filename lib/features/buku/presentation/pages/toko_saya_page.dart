@@ -37,6 +37,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   String _statusKios = 'Buka';
   String _jamBuka = 'Senin - Minggu: 08.30 - 18.00 WIB';
   String? _fotoPath;
+  String? _fotoUrl;
 
   @override
   void initState() {
@@ -52,6 +53,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
       _ => 'Buka',
     };
     _jamBuka = widget.kios['jam_operasional']?.toString() ?? _jamBuka;
+    _fotoUrl = widget.kios['foto_toko_url']?.toString();
     _stokVm = Injection.get<StokKategoriViewModel>()..mulaiPantau();
   }
 
@@ -112,11 +114,23 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
             status: _statusKios,
             jam: _jamBuka,
             fotoPath: _fotoPath,
+            fotoUrl: _fotoUrl,
           ),
         ),
       ),
     );
     if (!mounted || profil == null) return;
+    var fotoUrl = _fotoUrl;
+    if (profil.fotoPath != null) {
+      try {
+        final fotoTersimpan = await Injection.get<AuthRemoteDataSource>().uploadStorePhoto(profil.fotoPath!);
+        fotoUrl = fotoTersimpan['foto_toko_url']?.toString();
+        if (mounted) setState(() { _fotoUrl = fotoUrl; _fotoPath = null; });
+      } catch (error) {
+        if (mounted) pesan(context, error is ApiException ? error.message : 'Foto profil toko gagal diunggah.');
+        return;
+      }
+    }
     try {
       final statusServer = switch (profil.status) {
         'Tutup' => 'tutup',
@@ -139,7 +153,8 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
       _whatsapp = profil.whatsapp;
       _statusKios = profil.status;
       _jamBuka = profil.jam;
-      _fotoPath = profil.fotoPath;
+      _fotoUrl = fotoUrl;
+      _fotoPath = null;
     });
   }
 
@@ -260,9 +275,32 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
         child: Row(children: [
           CircleAvatar(
             radius: 27,
-            backgroundImage: _fotoPath == null
-                ? const AssetImage('assets/images/avatar_default.jpg') as ImageProvider<Object>
-                : fotoLokalProvider(_fotoPath!),
+            backgroundColor: AppColors.sky100,
+            child: ClipOval(
+              child: SizedBox(
+                width: 54,
+                height: 54,
+                child: _fotoPath != null
+                    ? fotoLokal(_fotoPath!, width: 54, height: 54, fit: BoxFit.cover)
+                    : _fotoUrl != null && _fotoUrl!.isNotEmpty
+                        ? Image.network(
+                            _fotoUrl!,
+                            width: 54,
+                            height: 54,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.store_outlined,
+                              size: 27,
+                              color: AppColors.primaryDark,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.store_outlined,
+                            size: 27,
+                            color: AppColors.primaryDark,
+                          ),
+              ),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(

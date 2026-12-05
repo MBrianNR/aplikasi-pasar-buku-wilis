@@ -24,6 +24,7 @@ abstract class AuthRemoteDataSource {
   Future<UserModel> uploadProfilePhoto(String filePath);
   Future<Map<String, dynamic>?> getMyStore();
   Future<void> updateMyStoreOperationalStatus(String status);
+  Future<Map<String, dynamic>> uploadStorePhoto(String filePath);
   Future<Map<String, dynamic>> uploadStoreDocument(String filePath);
   Future<String> uploadBookPhoto(String filePath);
   Future<Map<String, dynamic>> submitStoreApplication(Map<String, dynamic> data);
@@ -399,6 +400,24 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       return Map<String, dynamic>.from(data);
     } on ApiException { rethrow; }
     catch (_) { throw const ApiException('Upload dokumen gagal. Periksa koneksi dan alamat server upload.'); }
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadStorePhoto(String filePath) async {
+    final token = await _authToken();
+    final request = http.MultipartRequest('POST', Uri.parse('$blobBaseUrl/api/pengunjung/toko/photo'))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..files.add(await _berkasFoto(filePath));
+    try {
+      final streamed = await request.send().timeout(const Duration(seconds: 45));
+      final result = _decodeResponse(await http.Response.fromStream(streamed));
+      final data = result['data'];
+      if (data is! Map || data['foto_toko_url'] is! String || data['foto_toko_file_key'] is! String) {
+        throw const ApiException('Server tidak mengirim data foto toko yang valid.');
+      }
+      return Map<String, dynamic>.from(data);
+    } on ApiException { rethrow; }
+    catch (_) { throw const ApiException('Upload foto toko gagal. Periksa koneksi dan alamat server upload.'); }
   }
 
   @override

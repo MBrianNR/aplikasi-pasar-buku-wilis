@@ -15,6 +15,7 @@ class ProfilTokoData {
   final String status;
   final String jam;
   final String? fotoPath;
+  final String? fotoUrl;
 
   const ProfilTokoData({
     required this.nama,
@@ -25,6 +26,7 @@ class ProfilTokoData {
     required this.status,
     required this.jam,
     this.fotoPath,
+    this.fotoUrl,
   });
 }
 
@@ -183,9 +185,34 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
           Stack(alignment: Alignment.bottomRight, children: [
             CircleAvatar(
               radius: 37,
-              backgroundImage: _fotoPath == null
-                  ? const AssetImage('assets/images/avatar_default.jpg')
-                  : fotoLokalProvider(_fotoPath!),
+              backgroundColor: AppColors.sky100,
+              child: ClipOval(
+                child: SizedBox(
+                  width: 74,
+                  height: 74,
+                  child: _fotoPath != null
+                      ? fotoLokal(_fotoPath!,
+                          width: 74, height: 74, fit: BoxFit.cover)
+                      : widget.profil.fotoUrl != null &&
+                              widget.profil.fotoUrl!.isNotEmpty
+                          ? Image.network(
+                              widget.profil.fotoUrl!,
+                              width: 74,
+                              height: 74,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.store_outlined,
+                                size: 34,
+                                color: AppColors.primaryDark,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.store_outlined,
+                              size: 34,
+                              color: AppColors.primaryDark,
+                            ),
+                ),
+              ),
             ),
             InkWell(
               onTap: _pilihFoto,
@@ -204,7 +231,7 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
           Text('${_kios.text} • ${_pemilik.text}',
               style: sans(12, color: AppColors.muted)),
           const SizedBox(height: 10),
-          const Pill('Format JPG/PNG maks. 5MB',
+          const Pill('Format JPG/JPEG/PNG maks. 5MB',
               background: Color(0xFFEEF0FF),
               foreground: AppColors.body,
               fontSize: 10,

@@ -460,24 +460,28 @@ class _DenahPageState extends State<DenahPage> {
         border: Border.all(color: AppColors.sky400, width: 2),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Pill('Kios ${k.kode}',
-              background: AppColors.primary,
-              foreground: Colors.white,
-              fontSize: 12,
-              letterSpacing: 0),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Pill(
-              k.buka ? 'Buka (Tutup ${k.tutup})' : 'Tutup',
-              icon: Icons.schedule,
-              background: k.buka ? AppColors.greenSoft : AppColors.slate200,
-              foreground: k.buka ? AppColors.green : AppColors.muted,
-              fontSize: 11.5,
-              letterSpacing: 0,
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Pill('Kios ${k.kode}',
+                    background: AppColors.primary,
+                    foreground: Colors.white,
+                    fontSize: 12,
+                    letterSpacing: 0),
+                Pill(
+                  k.labelStatus,
+                  icon: Icons.schedule,
+                  background: k.buka ? AppColors.greenSoft : const Color(0xFFFEE2E2),
+                  foreground: k.buka ? AppColors.green : const Color(0xFFB91C1C),
+                  fontSize: 11.5,
+                  letterSpacing: 0,
+                ),
+              ],
             ),
           ),
-          const Spacer(),
           IconButton(
             tooltip: tersimpan ? 'Hapus dari tersimpan' : 'Simpan kios',
             visualDensity: VisualDensity.compact,
@@ -487,15 +491,38 @@ class _DenahPageState extends State<DenahPage> {
           ),
         ]),
         const SizedBox(height: 8),
-        Text(k.nama,
-            style: serif(24, height: 1.2)),
-        const SizedBox(height: 10),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.person_outline, size: 18, color: AppColors.primary),
-          const SizedBox(width: 8),
+        Row(children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: const BoxDecoration(
+              color: AppColors.sky100,
+              shape: BoxShape.circle,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: k.avatar != null && k.avatar!.isNotEmpty
+                ? Image.network(
+                    k.avatar!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Image.asset(
+                      'assets/images/avatar_default.jpg',
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : Image.asset('assets/images/avatar_default.jpg', fit: BoxFit.cover),
+          ),
+          const SizedBox(width: 12),
           Expanded(
-              child: Text(k.pemilik,
-                  style: sans(12.5, color: AppColors.body, height: 1.4))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(k.nama, style: serif(24, height: 1.2)),
+              const SizedBox(height: 7),
+              Row(children: [
+                const Icon(Icons.person_outline, size: 18, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Expanded(child: Text(k.pemilik, style: sans(12.5, color: AppColors.body, height: 1.4))),
+              ]),
+            ]),
+          ),
         ]),
         const SizedBox(height: 14),
         Container(

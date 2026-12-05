@@ -183,19 +183,31 @@ class _EditAkunPageState extends State<EditAkunPage> {
           children: [
             Center(
               child: Column(children: [
-                ClipOval(
-                  child: _fotoPath != null && _fotoBerubah
-                      ? fotoLokal(_fotoPath!, width: 142, height: 142, fit: BoxFit.cover)
-                      : widget.authVm.currentUser.fotoProfilUrl != null
-                          ? Image.network(widget.authVm.currentUser.fotoProfilUrl!, width: 142, height: 142, fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover))
-                          : _fotoPath != null
-                              ? fotoLokal(_fotoPath!, width: 142, height: 142, fit: BoxFit.cover)
-                              : Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover),
-                ),
+                Stack(alignment: Alignment.bottomRight, children: [
+                  ClipOval(
+                    child: _fotoPath != null && _fotoBerubah
+                        ? fotoLokal(_fotoPath!, width: 142, height: 142, fit: BoxFit.cover)
+                        : widget.authVm.currentUser.fotoProfilUrl != null
+                            ? Image.network(widget.authVm.currentUser.fotoProfilUrl!, width: 142, height: 142, fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover))
+                            : _fotoPath != null
+                                ? fotoLokal(_fotoPath!, width: 142, height: 142, fit: BoxFit.cover)
+                                : Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover),
+                  ),
+                  Material(
+                    color: AppColors.primaryDark,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: _pilihFoto,
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(Icons.edit, size: 17, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ]),
                 const SizedBox(height: 18),
-                OutlinedButton(onPressed: _pilihFoto, child: Text('Ubah Foto Profil', style: sans(13, weight: FontWeight.w700, color: AppColors.ink))),
-                const SizedBox(height: 8),
                 Text('Format JPG/JPEG/PNG maks 5MB', style: sans(11, color: AppColors.muted)),
               ]),
             ),
