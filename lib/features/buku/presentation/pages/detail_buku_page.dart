@@ -40,17 +40,17 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
   bool _wishlistLokal = false;
   int _fotoTerpilih = 0;
   String? _fotoTokoUrl;
+  String? _jamOperasional;
   late List<BukuTemuan> _rekomendasi;
 
   @override
   void initState() {
     super.initState();
     _fotoTokoUrl = widget.buku.fotoTokoUrl;
+    _jamOperasional = widget.buku.jamBuka;
     _rekomendasi = widget.rekomendasi;
     _muatRekomendasi();
-    if (_fotoTokoUrl?.trim().isNotEmpty != true) {
-      _muatFotoToko();
-    }
+    _muatInfoToko();
   }
 
   Future<void> _muatRekomendasi() async {
@@ -115,21 +115,28 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     );
   }
 
-  Future<void> _muatFotoToko() async {
+  Future<void> _muatInfoToko() async {
     final kode = _kodeKios;
     if (kode.isEmpty) return;
     try {
       final daftar = await Injection.get<GetDaftarKiosUseCase>().refresh();
       for (final kios in daftar) {
         if (kios.kode.toUpperCase() == kode.toUpperCase()) {
-          if (mounted && kios.avatar?.trim().isNotEmpty == true) {
-            setState(() => _fotoTokoUrl = kios.avatar);
+          if (mounted) {
+            setState(() {
+              if (kios.avatar?.trim().isNotEmpty == true) {
+                _fotoTokoUrl = kios.avatar;
+              }
+              if (kios.jamOperasional?.trim().isNotEmpty == true) {
+                _jamOperasional = kios.jamOperasional;
+              }
+            });
           }
           return;
         }
       }
     } catch (_) {
-      // Detail buku tetap dapat dibuka meski foto toko gagal dimuat.
+      // Informasi awal tetap ditampilkan jika data kios gagal dimuat.
     }
   }
 
@@ -481,9 +488,9 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                    _display(buku.jamBuka) == 'Tidak dicantumkan'
+                    _display(_jamOperasional ?? '') == 'Tidak dicantumkan'
                         ? 'Jam operasional: Tidak dicantumkan'
-                        : 'Buka hari ini (${buku.jamBuka} WIB)',
+                        : 'Buka hari ini ($_jamOperasional WIB)',
                     style: sans(12, color: AppColors.body)),
               ),
             ],
@@ -803,6 +810,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                 'status': kiosTerpilih.menungguVerifikasi ? 'pending' : 'buka',
                 'status_operasional': kiosTerpilih.statusOperasional,
                 'foto_toko_url': kiosTerpilih.avatar,
+                'jam_operasional': kiosTerpilih.jamOperasional,
               },
             ),
           ),

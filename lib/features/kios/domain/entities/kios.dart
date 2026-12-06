@@ -7,6 +7,7 @@ class Kios {
   final List<String> spesialisasi;
   final String jumlahArsip;
   final String? avatar;
+  final String? jamOperasional;
   final bool tersedia;
   final bool menungguVerifikasi;
   final String statusOperasional;
@@ -20,6 +21,7 @@ class Kios {
     this.buka = true,
     this.tutup = '18.00',
     this.avatar,
+    this.jamOperasional,
     this.tersedia = false,
     this.menungguVerifikasi = false,
     this.statusOperasional = 'buka',
