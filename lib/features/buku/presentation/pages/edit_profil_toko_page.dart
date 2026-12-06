@@ -99,9 +99,9 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFFAF8FF),
+        backgroundColor: Colors.white,
         appBar: AppBar(
-          backgroundColor: const Color(0xFFFAF8FF),
+          backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           title: Text('Edit Profil Toko',
               style: sans(17, weight: FontWeight.w700)),
@@ -304,7 +304,9 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
       );
 
   BoxDecoration _dekorasiKartu() => BoxDecoration(
-      color: Colors.white, borderRadius: BorderRadius.circular(17));
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: AppColors.slate200));
 
   Widget _judulBagian(IconData ikon, String judul) => Row(children: [
         Icon(ikon, size: 19, color: AppColors.primaryDark),

@@ -24,5 +24,5 @@ class AppColors {
   static const amber = Color(0xFFFBBF24);
   static const like = Color(0xFFE11D48);
 
-  static const pageSoft = Color(0xFFF8FBFF);
+  static const pageSoft = Colors.white;
 }

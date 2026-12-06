@@ -137,10 +137,10 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
         .toList();
 
     return Material(
-      color: const Color(0xFFF1F9FE),
+      color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.sky200),
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.slate200),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -154,7 +154,7 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 165,
+              height: 140,
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -186,34 +186,63 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Pill(
+                      b.kategori.isEmpty ? 'Koleksi Buku' : b.kategori,
+                      fontSize: 9,
+                      letterSpacing: 0,
+                      weight: FontWeight.w500,
+                    ),
+                    const SizedBox(height: 4),
                     Text(
                       b.judul,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: sans(13,
-                          weight: FontWeight.w700, color: AppColors.ink),
+                      style: sans(12.5,
+                          weight: FontWeight.w700, color: AppColors.ink, height: 1.15),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       b.penulis,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: sans(11.5, color: AppColors.muted),
+                      style: sans(10.5, color: AppColors.muted),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 4),
                     Text(
                       b.harga > 0
                           ? 'Rp ${formatRibuan(b.harga)}'
                           : 'Tanya harga di kios',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: sans(11.5,
+                      style: sans(12.5,
                           weight: FontWeight.w700, color: AppColors.primary),
                     ),
+                    const SizedBox(height: 2),
+                    Row(children: [
+                      Icon(
+                        Icons.circle,
+                        size: 6,
+                        color: b.jumlah > 0 ? AppColors.green : Colors.deepOrange,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          b.jumlah > 0
+                              ? 'Stok: ${formatRibuan(b.jumlah)} Buku'
+                              : 'Stok habis',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sans(
+                            9,
+                            color: b.jumlah > 0 ? AppColors.green : Colors.deepOrange,
+                          ),
+                        ),
+                      ),
+                    ]),
                   ],
                 ),
               ),
@@ -232,7 +261,9 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
           ...b.fotoTambahanUrls,
         ],
         info: b.tanggal.isEmpty ? 'Stok ${b.jumlah} tersedia' : b.tanggal,
-        stokTersedia: b.jumlah > 0 ? '${b.jumlah} eksemplar tersedia' : 'Stok habis',
+        stokTersedia: b.jumlah > 0
+            ? '${formatRibuan(b.jumlah)} Buku'
+            : 'Stok habis',
         judul: b.judul,
         penulis: b.penulis,
         harga:

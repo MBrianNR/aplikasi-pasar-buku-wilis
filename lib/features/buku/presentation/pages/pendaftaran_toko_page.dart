@@ -72,7 +72,7 @@ class _TokoSayaGatePageState extends State<TokoSayaGatePage> {
       );
 
   Widget _statusPage(BuildContext context, {required String title, required String message, required String action, required VoidCallback onAction}) => Scaffold(
-        backgroundColor: const Color(0xFFFAF8FF),
+        backgroundColor: Colors.white,
         appBar: AppBar(title: Text(title, style: sans(17, weight: FontWeight.w700)), backgroundColor: Colors.white, foregroundColor: AppColors.ink),
         body: Center(child: Padding(
           padding: const EdgeInsets.all(28),
@@ -166,7 +166,7 @@ class _PendaftaranTokoPageState extends State<PendaftaranTokoPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFFAF8FF),
+        backgroundColor: Colors.white,
         appBar: AppBar(title: Text('Pendaftaran Toko', style: sans(17, weight: FontWeight.w700)), backgroundColor: Colors.white, foregroundColor: AppColors.ink),
         body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [
           _notice(),
@@ -225,7 +225,7 @@ class _PendaftaranTokoPageState extends State<PendaftaranTokoPage> {
   );
 
   Widget _section(String title, IconData icon, List<Widget> children) => Container(
-    padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+    padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.slate200)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [Icon(icon, color: AppColors.primary, size: 20), const SizedBox(width: 8), Text(title, style: sans(15, weight: FontWeight.w700))]),
       const SizedBox(height: 14),

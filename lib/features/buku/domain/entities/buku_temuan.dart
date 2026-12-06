@@ -22,6 +22,7 @@ class BukuTemuan {
   final String ringkasan;
   final String catatanToko;
   final String fotoPenjual;
+  final String? fotoTokoUrl;
   final List<String> galeri;
 
   const BukuTemuan({
@@ -49,6 +50,7 @@ class BukuTemuan {
     this.catatanToko =
         'Silakan tanyakan ketersediaan dan kondisi buku langsung kepada penjual.',
     this.fotoPenjual = 'assets/images/avatar_default.jpg',
+    this.fotoTokoUrl,
     this.galeri = const [],
   });
 }
