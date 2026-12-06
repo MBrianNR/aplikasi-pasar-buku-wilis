@@ -179,7 +179,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   }
 
   Future<void> _hapusBuku(Buku buku) async {
-    final konfirmasi = await showDialog<bool>(
+    final konfirmasi = await showWilisDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Hapus buku?'),
@@ -284,7 +284,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
         child: Row(children: [
           IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, color: AppColors.primaryDark)),
           Expanded(child: Text('Toko Saya', textAlign: TextAlign.center, style: sans(17, weight: FontWeight.w700))),
-          IconButton(onPressed: () => pesan(context, 'Daftar buku tersimpan belum tersedia.'), icon: const Icon(Icons.bookmark_border)),
+          const WilisBookmarkButton(),
           const ChatNotificationsBell(),
         ]),
       );

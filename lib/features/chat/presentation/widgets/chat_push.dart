@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../auth/data/datasources/auth_remote_datasource.dart';
 import '../../../forum/presentation/widgets/forum_push.dart';
 import '../../data/datasources/chat_remote_datasource.dart';
+import 'lampiran_foto_sheet.dart';
 
 const _kunciTercatat = 'chat_terakhir_dinotifikasi';
 
@@ -60,7 +61,7 @@ class ChatPush {
       final id = int.tryParse('${row['id']}');
       if (id == null) continue;
       final belumDibaca = int.tryParse('${row['jumlah_belum_dibaca'] ?? 0}') ?? 0;
-      final pesan = '${row['pesan_terakhir'] ?? ''}'.trim();
+      final pesan = formatRingkasanPesanChat('${row['pesan_terakhir'] ?? ''}'.trim());
       final tanda = '$belumDibaca|$pesan';
       baru['$id'] = tanda;
 

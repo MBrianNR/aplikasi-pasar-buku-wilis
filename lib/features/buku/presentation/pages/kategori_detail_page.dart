@@ -155,22 +155,33 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
           children: [
             SizedBox(
               height: 165,
-              child: ColoredBox(
-                color: Colors.white,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: 3 / 4,
-                      child: BukuCover(
-                        source:
-                            b.coverUrl ?? _gambarUntukKategori(b.kategori),
-                        fallbackAsset: _gambarUntukKategori(b.kategori),
-                        fit: BoxFit.contain,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                        child: Center(
+                          child: AspectRatio(
+                            aspectRatio: 3 / 4,
+                            child: BukuCover(
+                              source:
+                                  b.coverUrl ?? _gambarUntukKategori(b.kategori),
+                              fallbackAsset: _gambarUntukKategori(b.kategori),
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: WishlistHeartButton(buku: detailBuku),
+                  ),
+                ],
               ),
             ),
             Expanded(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/common_widgets.dart' show pesan;
 import '../../../forum/domain/entities/post_forum.dart';
 import '../../../forum/presentation/widgets/forum_notifier.dart';
 import '../../../kios/domain/entities/kios.dart';
@@ -10,6 +11,7 @@ import '../../data/datasources/chat_remote_datasource.dart';
 import '../../domain/entities/produk_chat.dart';
 import 'asisten_rekomendasi_page.dart';
 import '../widgets/chip_tanggal.dart';
+import '../widgets/lampiran_foto_sheet.dart';
 
 Future<void> showChatNotifications(BuildContext context) => showModalBottomSheet<void>(
       context: context,
@@ -197,7 +199,7 @@ class _ChatNotificationsSheetState extends State<_ChatNotificationsSheet> {
                                 final row = _items[index];
                                 final name = '${row['nama_lawan'] ?? 'Pengguna'}';
                                 final store = '${row['nama_toko_lawan'] ?? ''}'.trim();
-                                final preview = '${row['pesan_terakhir'] ?? ''}';
+                                final preview = formatRingkasanPesanChat('${row['pesan_terakhir'] ?? ''}');
                                 final unread = int.tryParse('${row['jumlah_belum_dibaca'] ?? 0}') ?? 0;
                                 return ListTile(
                                   leading: _chatAvatar(row['foto_lawan'] as String?, name, 44),
@@ -240,6 +242,7 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
   int? _conversationId;
   bool _loading = true, _sending = false;
   String? _error;
+  ResolusiFotoChat _resolusiTerakhir = ResolusiFotoChat.tinggi;
   @override void initState() {
     super.initState();
     _conversationId = widget.conversationId;
@@ -274,18 +277,72 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
     try {
       final rows = await _api.daftarPesan(id);
       if (!mounted) return;
+      final jumlahBerubah = rows.length != _messages.length;
       setState(() { _messages..clear()..addAll(rows); _error = null; });
-      WidgetsBinding.instance.addPostFrameCallback((_) { if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent); });
+      if (jumlahBerubah) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        });
+      }
     } catch (e) { if (mounted && _messages.isEmpty) setState(() => _error = e.toString()); }
   }
+  Future<void> _lampirkanFoto() async {
+    if (_sending || _conversationId == null) return;
+    final pilihan = await pilihFotoChat(context, resolusiAwal: _resolusiTerakhir);
+    if (pilihan == null || !mounted) return;
+    if (pilihan.bytes.length > 5 * 1024 * 1024) {
+      pesan(context, 'Ukuran foto melebihi batas 5 MB. Pilih Resolusi Rendah atau foto lain.');
+      return;
+    }
+    _resolusiTerakhir = pilihan.resolusi;
+    final hasil = await bukaPratinjauKirimFoto(
+      context,
+      foto: pilihan,
+      penerima: _namaLawan,
+      captionAwal: _text.text.trim(),
+    );
+    if (hasil == null || !mounted) return;
+    if (hasil.caption.length > 3600) {
+      pesan(context, 'Keterangan foto terlalu panjang (maks. 3.600 karakter).');
+      return;
+    }
+    _text.clear();
+    setState(() => _sending = true);
+    try {
+      final url = await _api.uploadFotoChat(hasil.foto.berkas.path);
+      final payload = encodePesanFotoChat(
+        url: url,
+        resolusi: hasil.foto.resolusi,
+        caption: hasil.caption,
+      );
+      await _api.kirimPesan(_conversationId!, payload);
+      await _refresh();
+    } catch (e) {
+      if (mounted) {
+        if (hasil.caption.isNotEmpty) _text.text = hasil.caption;
+        pesan(context, e.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   Future<void> _send() async {
     final text = _text.text.trim();
     if (text.isEmpty || _sending || _conversationId == null) return;
     setState(() => _sending = true);
     _text.clear();
-    try { await _api.kirimPesan(_conversationId!, text); await _refresh(); }
-    catch (e) { if (mounted) { _text.text = text; ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString()))); } }
-    finally { if (mounted) setState(() => _sending = false); }
+    try {
+      await _api.kirimPesan(_conversationId!, text);
+      await _refresh();
+    } catch (e) {
+      if (mounted) {
+        _text.text = text;
+        pesan(context, e.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
   @override void dispose() { _timer?.cancel(); _text.dispose(); _scroll.dispose(); super.dispose(); }
   @override Widget build(BuildContext context) => Scaffold(
@@ -303,7 +360,7 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
         ])),
       ]),
       actions: [PopupMenuButton<String>(
-        onSelected: (value) { if (value == 'info') ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${widget.kios.nama} • Kios ${widget.kios.kode}'))); },
+        onSelected: (value) { if (value == 'info') pesan(context, '${widget.kios.nama} • Kios ${widget.kios.kode}'); },
         itemBuilder: (_) => const [PopupMenuItem(value: 'info', child: Text('Info kios'))],
       )],
     ),
@@ -323,16 +380,26 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         child: Row(children: [
           Container(width: 40, height: 40, decoration: const BoxDecoration(color: Color(0xFFE7F4FF), shape: BoxShape.circle), child: IconButton(
-            padding: EdgeInsets.zero, tooltip: 'Lampiran', icon: const Icon(Icons.add_circle_outline, color: AppColors.primary),
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lampiran foto belum tersedia untuk chat online.'))),
+            padding: EdgeInsets.zero, tooltip: 'Lampirkan foto', icon: const Icon(Icons.add_circle_outline, color: AppColors.primary),
+            onPressed: _sending ? null : _lampirkanFoto,
           )),
           const SizedBox(width: 8),
           Expanded(child: TextField(controller: _text, minLines: 1, maxLines: 4, textInputAction: TextInputAction.newline,
-            decoration: InputDecoration(hintText: 'Ketik pesan atau ajukan pertanyaan', hintStyle: sans(12.5, color: AppColors.muted), filled: true, fillColor: const Color(0xFFF2F3FF), border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: const Color(0xFFD9DCEF))), contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10)))),
+            decoration: InputDecoration(
+              hintText: 'Ketik pesan atau ajukan pertanyaan',
+              hintStyle: sans(12.5, color: AppColors.muted),
+              filled: true,
+              fillColor: const Color(0xFFF2F3FF),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: Color(0xFFD9DCEF))),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            ))),
           const SizedBox(width: 7),
           SizedBox(width: 42, height: 42, child: FilledButton(
             style: FilledButton.styleFrom(shape: const CircleBorder(), padding: EdgeInsets.zero, backgroundColor: AppColors.primaryDark),
-            onPressed: _sending ? null : _send, child: const Icon(Icons.send, size: 20),
+            onPressed: _sending ? null : _send,
+            child: _sending
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                : const Icon(Icons.send, size: 20),
           )),
         ]),
       )),
@@ -360,26 +427,130 @@ class _ChatOnlinePageState extends State<ChatOnlinePage> {
         ? DateTime.tryParse('${message['dibuat_pada'] ?? ''}')
         : DateTime.fromMillisecondsSinceEpoch(epochMs.toInt(), isUtc: true).toLocal();
     final timeText = time == null ? '' : '${time.hour.toString().padLeft(2, '0')}.${time.minute.toString().padLeft(2, '0')}';
+    final rawText = '${message['isi'] ?? ''}';
+    final fotoPesan = parsePesanFotoChat(rawText);
+    final senderName = message['nama_toko_pengirim'] is String && (message['nama_toko_pengirim'] as String).trim().isNotEmpty
+        ? '${message['nama_pengirim'] ?? _namaLawan} (${message['nama_toko_pengirim']})'
+        : '${message['nama_pengirim'] ?? _namaLawan}';
+    final size = MediaQuery.sizeOf(context);
     final bubble = Container(
-      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.76),
-      margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.fromLTRB(14, 11, 12, 7),
+      constraints: BoxConstraints(maxWidth: size.width * 0.76),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: fotoPesan != null ? const EdgeInsets.all(4) : const EdgeInsets.fromLTRB(14, 11, 12, 7),
       decoration: BoxDecoration(
         color: mine ? AppColors.primaryDark : Colors.white,
         borderRadius: BorderRadius.only(topLeft: const Radius.circular(18), topRight: const Radius.circular(18), bottomLeft: Radius.circular(mine ? 18 : 5), bottomRight: Radius.circular(mine ? 5 : 18)),
         boxShadow: const [BoxShadow(color: Color(0x10000000), blurRadius: 8, offset: Offset(0, 3))],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (!mine) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(
-          message['nama_toko_pengirim'] is String && (message['nama_toko_pengirim'] as String).trim().isNotEmpty
-              ? '${message['nama_pengirim'] ?? _namaLawan} (${message['nama_toko_pengirim']})'
-              : '${message['nama_pengirim'] ?? _namaLawan}',
-          maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13, weight: FontWeight.w700, color: AppColors.primary),
-        )),
-        Text('${message['isi'] ?? ''}', style: sans(14, height: 1.5, color: mine ? Colors.white : AppColors.ink)),
-        Align(alignment: Alignment.bottomRight, child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(timeText, style: sans(10, color: mine ? Colors.white70 : AppColors.muted)),
-          if (mine) ...[const SizedBox(width: 4), Icon(Icons.done_all, size: 13, color: Colors.white.withValues(alpha: 0.8))],
-        ])),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        if (!mine)
+          Padding(
+            padding: fotoPesan != null ? const EdgeInsets.fromLTRB(8, 5, 8, 6) : const EdgeInsets.only(bottom: 4),
+            child: Text(senderName, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(13, weight: FontWeight.w700, color: AppColors.primary)),
+          ),
+        if (fotoPesan != null) ...[
+          GestureDetector(
+            onTap: () => tampilkanFotoPenuh(
+              context,
+              image: Image.network(fotoPesan.url, fit: BoxFit.contain),
+              pengirim: mine ? 'Anda' : senderName,
+              waktu: timeText,
+              badge: fotoPesan.labelLengkap,
+              caption: fotoPesan.caption,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: size.width * 0.72,
+                  maxHeight: size.height * 0.56,
+                ),
+                child: Stack(children: [
+                  Image.network(
+                    fotoPesan.url,
+                    fit: BoxFit.contain,
+                    loadingBuilder: (_, child, progress) => progress == null
+                        ? child
+                        : Container(
+                            width: 220,
+                            height: 280,
+                            color: mine ? Colors.white.withValues(alpha: 0.14) : AppColors.sky50,
+                            alignment: Alignment.center,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: mine ? Colors.white : AppColors.primary),
+                          ),
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 220,
+                      height: 160,
+                      color: mine ? Colors.white.withValues(alpha: 0.12) : AppColors.sky50,
+                      alignment: Alignment.center,
+                      child: Icon(Icons.broken_image_outlined, color: mine ? Colors.white70 : AppColors.muted),
+                    ),
+                  ),
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 44,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x00000000), Color(0x88000000)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 8,
+                    bottom: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.56),
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                      child: Text(fotoPesan.labelResolusi, style: sans(10, weight: FontWeight.w700, color: Colors.white)),
+                    ),
+                  ),
+                  if (fotoPesan.caption.isEmpty)
+                    Positioned(
+                      right: 8,
+                      bottom: 6,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(timeText, style: sans(10.5, weight: FontWeight.w500, color: Colors.white)),
+                        if (mine) ...[const SizedBox(width: 4), Icon(Icons.done_all, size: 13.5, color: AppColors.sky200)],
+                      ]),
+                    ),
+                ]),
+              ),
+            ),
+          ),
+          if (fotoPesan.caption.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 7, 8, 2),
+              child: Text(fotoPesan.caption, style: sans(14, height: 1.45, color: mine ? Colors.white : AppColors.ink)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(timeText, style: sans(10, color: mine ? Colors.white70 : AppColors.muted)),
+                  if (mine) ...[const SizedBox(width: 4), Icon(Icons.done_all, size: 13, color: Colors.white.withValues(alpha: 0.8))],
+                ]),
+              ),
+            ),
+          ],
+        ] else ...[
+          Text(rawText, style: sans(14, height: 1.5, color: mine ? Colors.white : AppColors.ink)),
+          Align(alignment: Alignment.bottomRight, child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(timeText, style: sans(10, color: mine ? Colors.white70 : AppColors.muted)),
+            if (mine) ...[const SizedBox(width: 4), Icon(Icons.done_all, size: 13, color: Colors.white.withValues(alpha: 0.8))],
+          ])),
+        ],
       ]),
     );
     return Padding(padding: const EdgeInsets.symmetric(horizontal: 1), child: Row(

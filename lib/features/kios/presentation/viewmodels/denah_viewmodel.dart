@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../buku/domain/entities/buku.dart';
 import '../../../buku/domain/usecases/get_buku_list_usecase.dart';
+import '../../../buku/presentation/viewmodels/koleksi_pribadi_viewmodel.dart';
 import '../../domain/entities/buku_populer.dart' show Fasilitas;
 import '../../domain/entities/kios.dart';
 import '../../domain/usecases/get_daftar_kios_usecase.dart';
@@ -11,6 +12,7 @@ class DenahViewModel extends ChangeNotifier {
   final GetDaftarKiosUseCase getDaftarKiosUseCase;
   final GetBukuListUseCase getBukuListUseCase;
   final GetFasilitasPublikUseCase getFasilitasPublikUseCase;
+  final KoleksiPribadiViewModel? koleksiPribadi;
 
   late List<Kios> daftarKios;
   bool kiosTersinkron = false;
@@ -29,9 +31,11 @@ class DenahViewModel extends ChangeNotifier {
     required this.getDaftarKiosUseCase,
     required this.getBukuListUseCase,
     required this.getFasilitasPublikUseCase,
+    this.koleksiPribadi,
   }) {
     daftarKios = getDaftarKiosUseCase.execute();
     fasilitasPublik = getFasilitasPublikUseCase.execute();
+    koleksiPribadi?.addListener(notifyListeners);
     refreshKios();
   }
 
@@ -54,7 +58,8 @@ class DenahViewModel extends ChangeNotifier {
   int get terpilih => _terpilih;
   bool get tidakDitemukan => _tidakDitemukan;
   Kios get kiosTerpilih => daftarKios[_terpilih];
-  bool isDisimpan(String kode) => _disimpan.contains(kode);
+  bool isDisimpan(String kode) =>
+      koleksiPribadi?.isKiosTersimpan(kode) ?? _disimpan.contains(kode);
 
   void setTerpilih(int index) {
     if (index >= 0 && index < daftarKios.length) {
@@ -113,6 +118,10 @@ class DenahViewModel extends ChangeNotifier {
   }
 
   void toggleSimpan(String kode) {
+    if (koleksiPribadi != null) {
+      koleksiPribadi!.toggleKiosTersimpan(kode);
+      return;
+    }
     if (_disimpan.contains(kode)) {
       _disimpan.remove(kode);
     } else {

@@ -7,6 +7,7 @@ import '../../../../core/widgets/common_widgets.dart';
 import '../../domain/entities/lampiran_foto.dart';
 import '../../domain/entities/penjual_chat.dart';
 import '../../domain/entities/pesan_chat.dart';
+import 'lampiran_foto_sheet.dart';
 
 const double _rasioLebarMaks = 0.72;
 const double _lebarAvatar = 36;
@@ -81,41 +82,60 @@ Widget _gambarFoto(LampiranFoto f, {BoxFit fit = BoxFit.cover}) {
 }
 
 void _bukaFoto(BuildContext context, LampiranFoto f) {
-  showDialog<void>(
-    context: context,
-    builder: (context) => Dialog(
-      backgroundColor: Colors.black,
-      insetPadding: const EdgeInsets.all(12),
-      child: Stack(children: [
-        InteractiveViewer(child: Center(child: _gambarFoto(f, fit: BoxFit.contain))),
-        Positioned(
-          top: 4,
-          right: 4,
-          child: IconButton(
-            tooltip: 'Tutup',
-            icon: const Icon(Icons.close, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
-      ]),
-    ),
+  tampilkanFotoPenuh(
+    context,
+    image: _gambarFoto(f, fit: BoxFit.contain),
+    badge: f.label.isNotEmpty ? f.label : null,
   );
 }
 
-/// Satu atau beberapa foto berdampingan; ketuk untuk memperbesar.
+/// Satu foto menjaga proporsi asli (full portrait/landscape); beberapa foto berdampingan.
 class _KisiFoto extends StatelessWidget {
   final List<LampiranFoto> foto;
   const _KisiFoto(this.foto);
 
   @override
-  Widget build(BuildContext context) => Row(children: [
+  Widget build(BuildContext context) {
+    if (foto.length == 1) {
+      final f = foto.first;
+      final size = MediaQuery.sizeOf(context);
+      return GestureDetector(
+        onTap: () => _bukaFoto(context, f),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: size.width * 0.70,
+              maxHeight: size.height * 0.54,
+            ),
+            child: Stack(children: [
+              _gambarFoto(f, fit: BoxFit.contain),
+              if (f.label.isNotEmpty)
+                Positioned(
+                  left: 7,
+                  bottom: 7,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.56),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(f.label, style: sans(10, weight: FontWeight.w700, color: Colors.white)),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      );
+    }
+    return Row(children: [
         for (var i = 0; i < foto.length; i++) ...[
           if (i > 0) const SizedBox(width: 6),
           Expanded(
             child: GestureDetector(
               onTap: () => _bukaFoto(context, foto[i]),
               child: AspectRatio(
-                aspectRatio: foto.length == 1 ? 1.5 : 1.6,
+                aspectRatio: 1.6,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: Stack(fit: StackFit.expand, children: [
@@ -140,6 +160,7 @@ class _KisiFoto extends StatelessWidget {
           ),
         ],
       ]);
+  }
 }
 
 /// Pesan dari pengunjung: biru tua, rata kanan, dengan tanda terkirim/dibaca.

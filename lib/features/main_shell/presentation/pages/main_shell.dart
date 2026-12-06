@@ -38,6 +38,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _tab = NavTab.beranda;
+  final List<GlobalKey> _tabKeys = List.generate(6, (_) => GlobalKey());
 
   @override
   void initState() {
@@ -133,7 +134,7 @@ class _MainShellState extends State<MainShell> {
                   BerandaPage(onNavigate: _ke),
                   KategoriPage(onNavigate: _ke),
                   const DenahPage(),
-                  const ForumPage(),
+                  ForumPage(forumTabKey: _tabKeys[NavTab.forum]),
                   const TentangPage(),
                   const AkunPage(),
                 ],
@@ -141,7 +142,7 @@ class _MainShellState extends State<MainShell> {
             ),
           ),
         ),
-        bottomNavigationBar: WilisBottomNav(index: _tab, onTap: _ke),
+        bottomNavigationBar: WilisBottomNav(index: _tab, onTap: _ke, tabKeys: _tabKeys),
       );
 }
 

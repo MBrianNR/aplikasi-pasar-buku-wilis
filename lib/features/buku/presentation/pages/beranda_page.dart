@@ -560,21 +560,32 @@ class _BerandaPageState extends State<BerandaPage> {
             SizedBox(
               width: double.infinity,
               height: 165,
-              child: ColoredBox(
-                color: Colors.white,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: 3 / 4,
-                      child: BukuCover(
-                        source: b.gambarUrl ?? b.gambar,
-                        fallbackAsset: b.gambar,
-                        fit: BoxFit.contain,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                        child: Center(
+                          child: AspectRatio(
+                            aspectRatio: 3 / 4,
+                            child: BukuCover(
+                              source: b.gambarUrl ?? b.gambar,
+                              fallbackAsset: b.gambar,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: WishlistHeartButton(buku: b),
+                  ),
+                ],
               ),
             ),
             Expanded(

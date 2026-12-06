@@ -44,4 +44,20 @@ ThemeData buildTheme() => ThemeData(
       scaffoldBackgroundColor: Colors.white,
       dividerColor: AppColors.slate200,
       splashFactory: InkRipple.splashFactory,
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.primary,
+        contentTextStyle: sans(13.5, weight: FontWeight.w700, color: Colors.white),
+        shape: const StadiumBorder(),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: AppColors.sky200, width: 1.4),
+        ),
+        titleTextStyle: serif(19),
+        contentTextStyle: sans(13.5, color: AppColors.body, height: 1.45),
+      ),
     );

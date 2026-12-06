@@ -11,7 +11,8 @@ import '../viewmodels/forum_viewmodel.dart';
 import '../widgets/forum_notifier.dart';
 
 class ForumPage extends StatefulWidget {
-  const ForumPage({super.key});
+  final GlobalKey? forumTabKey;
+  const ForumPage({super.key, this.forumTabKey});
 
   @override
   State<ForumPage> createState() => _ForumPageState();
@@ -70,13 +71,10 @@ class _ForumPageState extends State<ForumPage> {
         isi: hasil['isi'] ?? '',
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Topik berhasil diterbitkan.')),
-      );
+      pesan(context, 'Topik berhasil diterbitkan.', targetKey: widget.forumTabKey);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$error')));
+      pesan(context, '$error');
     }
   }
 
@@ -88,8 +86,7 @@ class _ForumPageState extends State<ForumPage> {
       return true;
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('$error')));
+        pesan(context, '$error');
       }
       return false;
     }
@@ -181,8 +178,7 @@ class _ForumPageState extends State<ForumPage> {
         await _vm.muatBalasan(topik);
       } catch (error) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('$error')));
+        pesan(context, '$error');
       }
     }
     if (!mounted) return;

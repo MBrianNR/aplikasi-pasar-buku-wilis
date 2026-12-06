@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -20,6 +18,7 @@ import '../../domain/usecases/terima_balasan_usecase.dart';
 import '../viewmodels/chat_viewmodel.dart';
 import '../widgets/gelembung_chat.dart';
 import '../widgets/kolom_input_chat.dart';
+import '../widgets/lampiran_foto_sheet.dart';
 import '../widgets/saran_cepat.dart';
 import 'chat_online_pages.dart';
 
@@ -54,7 +53,7 @@ class _ChatKiosPageState extends State<ChatKiosPage> {
   final TextEditingController _kontrol = TextEditingController();
   final ScrollController _gulir = ScrollController();
   final FocusNode _fokus = FocusNode();
-  final ImagePicker _picker = ImagePicker();
+  ResolusiFotoChat _resolusiTerakhir = ResolusiFotoChat.tinggi;
 
   @override
   void initState() {
@@ -124,60 +123,26 @@ class _ChatKiosPageState extends State<ChatKiosPage> {
 
   void _kirimSaran(String teks) => _vm.kirim(teks);
 
-  void _lampirkan() {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (context) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-            leading: const IconBox(icon: Icons.photo_camera_outlined),
-            title: Text('Ambil foto', style: sans(15, weight: FontWeight.w600, color: AppColors.ink)),
-            onTap: () {
-              Navigator.pop(context);
-              _ambilFoto(ImageSource.camera);
-            },
-          ),
-          ListTile(
-            leading: const IconBox(icon: Icons.photo_library_outlined),
-            title: Text('Pilih dari galeri', style: sans(15, weight: FontWeight.w600, color: AppColors.ink)),
-            onTap: () {
-              Navigator.pop(context);
-              _ambilFoto(ImageSource.gallery);
-            },
-          ),
-          const SizedBox(height: 8),
-        ]),
-      ),
+  Future<void> _lampirkan() async {
+    final pilihan = await pilihFotoChat(context, resolusiAwal: _resolusiTerakhir);
+    if (pilihan == null || !mounted) return;
+    _resolusiTerakhir = pilihan.resolusi;
+    final hasil = await bukaPratinjauKirimFoto(
+      context,
+      foto: pilihan,
+      penerima: _penjual.nama,
+      captionAwal: _kontrol.text.trim(),
+    );
+    if (hasil == null || !mounted) return;
+    _kontrol.clear();
+    await _vm.kirim(
+      hasil.caption,
+      foto: [LampiranFoto(bytes: hasil.foto.bytes, label: hasil.foto.resolusi.labelSingkat)],
     );
   }
 
-  Future<void> _ambilFoto(ImageSource sumber) async {
-    try {
-      final foto = await _picker.pickImage(source: sumber, imageQuality: 85, maxWidth: 1600);
-      if (foto == null || !mounted) return;
-      final bytes = await foto.readAsBytes();
-      if (!mounted) return;
-      await _vm.kirim('', foto: [LampiranFoto(bytes: bytes)]);
-    } on PlatformException catch (error) {
-      if (!mounted) return;
-      final izinDitolak = error.code.toLowerCase().contains('denied') ||
-          error.code.toLowerCase().contains('permission');
-      pesan(
-        context,
-        izinDitolak
-            ? 'Izin ditolak. Izinkan akses Kamera/Foto untuk Pasar Buku Wilis di Setelan HP.'
-            : 'Foto tidak dapat dibuka: ${error.message ?? error.code}',
-      );
-    } catch (_) {
-      if (!mounted) return;
-      pesan(context, 'Foto tidak dapat dilampirkan.');
-    }
-  }
-
   Future<void> _konfirmasiHapus() async {
-    final ya = await showDialog<bool>(
+    final ya = await showWilisDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Hapus percakapan?', style: serif(18)),

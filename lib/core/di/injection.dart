@@ -18,6 +18,7 @@ import '../../features/buku/domain/usecases/get_buku_list_usecase.dart';
 import '../../features/buku/domain/usecases/get_buku_temuan_usecase.dart';
 import '../../features/buku/domain/usecases/get_kategori_ringkas_usecase.dart';
 import '../../features/buku/domain/usecases/get_kategori_tematik_usecase.dart';
+import '../../features/buku/presentation/viewmodels/koleksi_pribadi_viewmodel.dart';
 import '../../features/buku/presentation/viewmodels/stok_kategori_viewmodel.dart';
 import '../../features/chat/data/datasources/chat_local_datasource.dart';
 import '../../features/chat/data/datasources/chat_remote_datasource.dart';
@@ -70,6 +71,12 @@ class Injection {
       return _factories[T]!() as T;
     }
     throw Exception('Object of type $T is not registered in Injection container.');
+  }
+
+  static T? tryGet<T>() {
+    if (_instances.containsKey(T)) return _instances[T] as T;
+    if (_factories.containsKey(T)) return _factories[T]!() as T;
+    return null;
   }
 
   static void init() {
@@ -193,6 +200,9 @@ class Injection {
     );
     registerSingleton<AuthViewModel>(authViewModel);
 
+    final koleksiPribadiViewModel = KoleksiPribadiViewModel()..init();
+    registerSingleton<KoleksiPribadiViewModel>(koleksiPribadiViewModel);
+
     final stokKategoriViewModel = StokKategoriViewModel(
       getBukuListUseCase: getBukuListUseCase,
     );
@@ -202,6 +212,7 @@ class Injection {
       getDaftarKiosUseCase: getDaftarKiosUseCase,
       getBukuListUseCase: getBukuListUseCase,
       getFasilitasPublikUseCase: getFasilitasPublikUseCase,
+      koleksiPribadi: koleksiPribadiViewModel,
     );
     registerSingleton<DenahViewModel>(denahViewModel);
 

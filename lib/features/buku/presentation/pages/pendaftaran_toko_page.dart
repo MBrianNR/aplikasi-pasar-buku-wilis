@@ -7,6 +7,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/api_exception.dart';
+import '../../../../core/widgets/common_widgets.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import 'toko_saya_page.dart';
 
@@ -126,7 +127,7 @@ class _PendaftaranTokoPageState extends State<PendaftaranTokoPage> {
     final size = await File(file.path).length();
     if (!mounted) return;
     if (!['jpg', 'jpeg', 'png'].contains(ext) || size > 5 * 1024 * 1024) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pilih JPG, JPEG, atau PNG dengan ukuran maksimal 5 MB.')));
+      pesan(context, 'Pilih JPG, JPEG, atau PNG dengan ukuran maksimal 5 MB.');
       return;
     }
     setState(() => _documentPath = file.path);
@@ -153,7 +154,7 @@ class _PendaftaranTokoPageState extends State<PendaftaranTokoPage> {
       });
       if (!mounted) return;
       widget.onSubmitted();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pengajuan terkirim. Menunggu verifikasi Admin.')));
+      pesan(context, 'Pengajuan terkirim. Menunggu verifikasi Admin.');
     } catch (error) {
       if (mounted) _message(error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -161,7 +162,7 @@ class _PendaftaranTokoPageState extends State<PendaftaranTokoPage> {
     }
   }
 
-  void _message(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _message(String text) => pesan(context, text);
 
   @override
   Widget build(BuildContext context) => Scaffold(

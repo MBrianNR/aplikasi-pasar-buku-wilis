@@ -69,7 +69,7 @@ class _EditAkunPageState extends State<EditAkunPage> {
   }
 
   Future<void> _ubahTeks({required String judul, required String nilai, required ValueChanged<String> onSimpan, bool sandi = false}) async {
-    final hasil = await showDialog<String>(
+    final hasil = await showWilisDialog<String>(
       context: context,
       builder: (_) => _DialogUbahTeks(judul: judul, nilai: nilai, sandi: sandi),
     );

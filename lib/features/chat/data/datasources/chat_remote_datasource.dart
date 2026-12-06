@@ -39,6 +39,8 @@ class ChatRemoteDataSource {
     final rows = (await _request('GET', '/percakapan/$id/pesan'))['pesan'];
     return rows is List ? rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
   }
+  Future<String> uploadFotoChat(String filePath) => auth.uploadBookPhoto(filePath);
+
   Future<void> kirimPesan(int id, String text) async {
     await _request('POST', '/percakapan/$id/pesan', body: {'isi': text});
   }

@@ -599,8 +599,17 @@ class _DenahPageState extends State<DenahPage> {
             tooltip: tersimpan ? 'Hapus dari tersimpan' : 'Simpan kios',
             visualDensity: VisualDensity.compact,
             icon: Icon(tersimpan ? Icons.bookmark : Icons.bookmark_border,
-                color: AppColors.muted),
-            onPressed: () => _vm.toggleSimpan(k.kode),
+                color: tersimpan ? AppColors.primary : AppColors.muted),
+            onPressed: () {
+              final nowSaved = !tersimpan;
+              _vm.toggleSimpan(k.kode);
+              pesan(
+                context,
+                nowSaved
+                    ? 'Kios ${k.kode} disimpan ke Daftar Tersimpan.'
+                    : 'Kios ${k.kode} dihapus dari Daftar Tersimpan.',
+              );
+            },
           ),
         ]),
         const SizedBox(height: 8),

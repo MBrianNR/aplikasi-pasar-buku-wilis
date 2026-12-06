@@ -6,6 +6,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/foto_lokal.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../../buku/presentation/pages/pendaftaran_toko_page.dart';
+import '../../../buku/presentation/pages/wishlist_page.dart';
+import '../../../buku/presentation/viewmodels/koleksi_pribadi_viewmodel.dart';
 import 'edit_akun_page.dart';
 import 'halaman_menu_akun_page.dart';
 import '../viewmodels/auth_viewmodel.dart';
@@ -39,6 +41,8 @@ class AkunPage extends StatelessWidget {
     BuildContext context, {
     required IconData ikon,
     required String judul,
+    Color? iconColor,
+    Widget? trailing,
     VoidCallback? onTap,
   }) =>
       SizedBox(
@@ -48,7 +52,7 @@ class AkunPage extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Row(children: [
-              Icon(ikon, size: 20, color: AppColors.ink),
+              Icon(ikon, size: 20, color: iconColor ?? AppColors.ink),
               const SizedBox(width: 18),
               Expanded(
                 child: Text(
@@ -56,6 +60,7 @@ class AkunPage extends StatelessWidget {
                   style: sans(14, weight: FontWeight.w700, color: AppColors.ink),
                 ),
               ),
+              if (trailing != null) trailing,
             ]),
           ),
         ),
@@ -69,11 +74,13 @@ class AkunPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authVm = Injection.get<AuthViewModel>();
+    final koleksi = Injection.tryGet<KoleksiPribadiViewModel>();
 
     return ListenableBuilder(
-      listenable: authVm,
+      listenable: koleksi != null ? Listenable.merge([authVm, koleksi]) : authVm,
       builder: (context, _) {
         final user = authVm.currentUser;
+        final wishCount = koleksi?.totalWishlist ?? 0;
         return Column(children: [
           const WilisHeader(title: 'Akun'),
           Expanded(
@@ -111,7 +118,30 @@ class AkunPage extends StatelessWidget {
                     ),
                   ]),
                 ),
-                _menuItem(context, ikon: Icons.favorite_border, judul: 'Wishlist'),
+                _menuItem(
+                  context,
+                  ikon: wishCount > 0 ? Icons.favorite : Icons.favorite_border,
+                  iconColor: wishCount > 0 ? AppColors.like : AppColors.ink,
+                  judul: 'Wishlist',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (wishCount > 0)
+                        Pill(
+                          '$wishCount buku',
+                          background: const Color(0xFFFFE4E6),
+                          foreground: AppColors.like,
+                          fontSize: 10.5,
+                        ),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.chevron_right,
+                          size: 18, color: AppColors.muted),
+                    ],
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const WishlistPage()),
+                  ),
+                ),
                 _menuItem(
                   context,
                   ikon: Icons.person_outline,

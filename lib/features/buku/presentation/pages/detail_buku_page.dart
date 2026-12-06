@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -11,6 +10,7 @@ import '../../../kios/domain/entities/kios.dart';
 import '../../../kios/domain/usecases/get_daftar_kios_usecase.dart';
 import '../../../kios/presentation/pages/denah_page.dart';
 import '../../domain/entities/buku_temuan.dart';
+import '../viewmodels/koleksi_pribadi_viewmodel.dart';
 import '../widgets/buku_cover.dart';
 
 class DetailBukuPage extends StatefulWidget {
@@ -28,8 +28,49 @@ class DetailBukuPage extends StatefulWidget {
 }
 
 class _DetailBukuPageState extends State<DetailBukuPage> {
-  bool _disimpan = false;
+  late final KoleksiPribadiViewModel? _koleksi =
+      Injection.tryGet<KoleksiPribadiViewModel>();
+  final GlobalKey _wishlistBtnKey = GlobalKey();
+  final GlobalKey _simpanBtnKey = GlobalKey();
+  bool _disimpanLokal = false;
+  bool _wishlistLokal = false;
   int _fotoTerpilih = 0;
+
+  bool get _disimpan =>
+      _koleksi?.isBukuTersimpan(widget.buku) ?? _disimpanLokal;
+
+  bool get _diWishlist =>
+      _koleksi?.isWishlist(widget.buku) ?? _wishlistLokal;
+
+  void _toggleSimpan() {
+    final koleksi = _koleksi;
+    final nowSaved = koleksi != null
+        ? koleksi.toggleBukuTersimpan(widget.buku)
+        : (_disimpanLokal = !_disimpanLokal);
+    setState(() {});
+    pesan(
+      context,
+      nowSaved
+          ? '"${widget.buku.judul}" disimpan ke Daftar Tersimpan.'
+          : '"${widget.buku.judul}" dihapus dari Daftar Tersimpan.',
+      targetKey: _simpanBtnKey,
+    );
+  }
+
+  void _toggleWishlist() {
+    final koleksi = _koleksi;
+    final nowAdded = koleksi != null
+        ? koleksi.toggleWishlist(widget.buku)
+        : (_wishlistLokal = !_wishlistLokal);
+    setState(() {});
+    pesan(
+      context,
+      nowAdded
+          ? '"${widget.buku.judul}" ditambahkan ke Wishlist.'
+          : '"${widget.buku.judul}" dihapus dari Wishlist.',
+      targetKey: _wishlistBtnKey,
+    );
+  }
 
   List<String> get _galeri =>
       widget.buku.galeri.isEmpty
@@ -53,19 +94,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
             Text(buku.kategori, style: sans(11, color: AppColors.muted)),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: _disimpan ? 'Hapus dari tersimpan' : 'Simpan buku',
-            onPressed: () => setState(() => _disimpan = !_disimpan),
-            icon: Icon(_disimpan ? Icons.bookmark : Icons.bookmark_border),
-          ),
-          IconButton(
-            tooltip: 'Salin detail buku',
-            onPressed: _bagikan,
-            icon: const Icon(Icons.share_outlined),
-          ),
-          const SizedBox(width: 4),
-        ],
       ),
       body: Column(
         children: [
@@ -104,17 +132,73 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                   ),
                 ],
               ),
-              child: FilledButton.icon(
-                onPressed: _chatPenjual,
-                icon: const Icon(Icons.chat_outlined),
-                label: const Text('Chat Penjual'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
+              child: Row(
+                children: [
+                  SizedBox(
+                    key: _wishlistBtnKey,
+                    width: 48,
+                    height: 48,
+                    child: OutlinedButton(
+                      onPressed: _toggleWishlist,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        backgroundColor: _diWishlist
+                            ? const Color(0xFFFFE4E6)
+                            : AppColors.sky50,
+                        side: BorderSide(
+                          color: _diWishlist ? AppColors.like : AppColors.sky200,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
+                      child: Icon(
+                        _diWishlist ? Icons.favorite : Icons.favorite_border,
+                        color: _diWishlist ? AppColors.like : AppColors.ink,
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    key: _simpanBtnKey,
+                    width: 48,
+                    height: 48,
+                    child: OutlinedButton(
+                      onPressed: _toggleSimpan,
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        backgroundColor:
+                            _disimpan ? AppColors.sky100 : AppColors.sky50,
+                        side: BorderSide(
+                          color:
+                              _disimpan ? AppColors.primary : AppColors.sky200,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
+                      child: Icon(
+                        _disimpan ? Icons.bookmark : Icons.bookmark_border,
+                        color: _disimpan ? AppColors.primary : AppColors.ink,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: _chatPenjual,
+                      icon: const Icon(Icons.chat_outlined),
+                      label: const Text('Chat Penjual'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -546,13 +630,5 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
         gambar: buku.galeri.isNotEmpty ? buku.galeri.first : buku.gambar,
       ),
     );
-  }
-
-  Future<void> _bagikan() async {
-    await Clipboard.setData(ClipboardData(
-      text:
-          '${widget.buku.judul} — ${widget.buku.harga} • ${widget.buku.namaToko} (${widget.buku.kios})',
-    ));
-    if (mounted) pesan(context, 'Detail buku disalin.');
   }
 }
