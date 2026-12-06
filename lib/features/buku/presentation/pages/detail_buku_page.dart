@@ -41,6 +41,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
   int _fotoTerpilih = 0;
   String? _fotoTokoUrl;
   String? _jamOperasional;
+  String? _statusOperasional;
   late List<BukuTemuan> _rekomendasi;
 
   @override
@@ -124,6 +125,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
         if (kios.kode.toUpperCase() == kode.toUpperCase()) {
           if (mounted) {
             setState(() {
+              _statusOperasional = kios.statusOperasional;
               if (kios.avatar?.trim().isNotEmpty == true) {
                 _fotoTokoUrl = kios.avatar;
               }
@@ -155,6 +157,27 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
   }
 
   String get _labelKios => _kodeKios.isEmpty ? '' : 'Kios $_kodeKios';
+
+  String get _jamOperasionalTampil => (_jamOperasional ?? '')
+      .replaceFirst(RegExp(r'\s*WIB\s*$', caseSensitive: false), '')
+      .trim();
+
+  String get _labelStatusToko {
+    final jam = _jamOperasionalTampil;
+    return switch (_statusOperasional) {
+      'buka' => jam.isEmpty ? 'Buka hari ini' : 'Buka hari ini ($jam WIB)',
+      'tutup' => 'Tutup',
+      'tutup_sementara' => 'Tutup sementara',
+      _ => jam.isEmpty || jam.toLowerCase() == 'tidak dicantumkan'
+          ? 'Jam operasional: Tidak dicantumkan'
+          : 'Jam operasional: $jam WIB',
+    };
+  }
+
+  Color get _warnaStatusToko =>
+      _statusOperasional == 'tutup' || _statusOperasional == 'tutup_sementara'
+          ? AppColors.like
+          : AppColors.green;
 
   bool get _disimpan =>
       _koleksi?.isBukuTersimpan(widget.buku) ?? _disimpanLokal;
@@ -484,14 +507,13 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
           const Divider(height: 22),
           Row(
             children: [
-              const Icon(Icons.access_time, size: 16, color: AppColors.green),
+              Icon(Icons.access_time, size: 16, color: _warnaStatusToko),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                    _display(_jamOperasional ?? '') == 'Tidak dicantumkan'
-                        ? 'Jam operasional: Tidak dicantumkan'
-                        : 'Buka hari ini ($_jamOperasional WIB)',
-                    style: sans(12, color: AppColors.body)),
+                  _labelStatusToko,
+                  style: sans(12, color: _warnaStatusToko),
+                ),
               ),
             ],
           ),

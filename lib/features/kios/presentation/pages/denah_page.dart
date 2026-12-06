@@ -36,7 +36,8 @@ class _DenahPageState extends State<DenahPage> {
     super.initState();
     _cari = TextEditingController(text: widget.initialQuery);
     _vm = Injection.get<DenahViewModel>();
-    _denahTransform = TransformationController(Matrix4.diagonal3Values(0.12, 0.12, 0.12));
+    _denahTransform =
+        TransformationController(Matrix4.diagonal3Values(0.12, 0.12, 0.12));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _aturUlangZoom();
     });
@@ -56,7 +57,7 @@ class _DenahPageState extends State<DenahPage> {
         builder: (context, _) => Container(
           color: AppColors.pageSoft,
           child: Column(children: [
-            const WilisHeader(title: 'Denah dan Peta Kios'),
+            const WilisHeader(title: 'Denah & Peta Kios'),
             Expanded(
               child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -125,38 +126,39 @@ class _DenahPageState extends State<DenahPage> {
     final buka = _vm.daftarKios.where((k) => k.buka && !k.tersedia).length;
     final menunggu = _vm.daftarKios.where((k) => k.menungguVerifikasi).length;
     return SoftCard(
-        radius: 16,
-        padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-            Text('Ketersediaan Stan',
-                style: sans(14, weight: FontWeight.w700, color: AppColors.ink)),
-            Pill('$tersedia Stan Tersedia',
-                background: AppColors.greenSoft,
-                foreground: AppColors.green,
-                fontSize: 11),
-          ]),
-          const SizedBox(height: 8),
-          Row(children: [
-            Container(
-                width: 9,
-                height: 9,
-                decoration: const BoxDecoration(
-                    color: Color(0xFF10B981), shape: BoxShape.circle)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                '$buka kios buka${menunggu > 0 ? ' • $menunggu menunggu verifikasi' : ''}. Status dimuat dari data terbaru.',
-                style: sans(12, color: AppColors.body),
-              ),
+      radius: 16,
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('Ketersediaan Stan',
+                  style:
+                      sans(14, weight: FontWeight.w700, color: AppColors.ink)),
+              Pill('$tersedia Stan Tersedia',
+                  background: AppColors.greenSoft,
+                  foreground: AppColors.green,
+                  fontSize: 11),
+            ]),
+        const SizedBox(height: 8),
+        Row(children: [
+          Container(
+              width: 9,
+              height: 9,
+              decoration: const BoxDecoration(
+                  color: Color(0xFF10B981), shape: BoxShape.circle)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '$buka kios buka${menunggu > 0 ? ' • $menunggu menunggu verifikasi' : ''}. Status dimuat dari data terbaru.',
+              style: sans(12, color: AppColors.body),
             ),
-          ]),
+          ),
         ]),
-      );
+      ]),
+    );
   }
 
   // ---------- Denah ----------
@@ -185,116 +187,120 @@ class _DenahPageState extends State<DenahPage> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: InteractiveViewer(
-                  transformationController: _denahTransform,
-                  constrained: false,
-                  minScale: 0.08,
-                  maxScale: 3,
-                  boundaryMargin: const EdgeInsets.all(120),
-                  child: SizedBox(
-                    width: 2720,
-                    height: 448,
-                    child: Stack(children: [
-                      Positioned(
-                        left: 100,
-                        top: 380,
-                        width: 2500,
-                        height: 22,
-                        child: CustomPaint(
-                          painter: GarisPutusPainter(),
-                          child: Center(
-                            child: Text(
-                              'Garis Putus Lantai',
-                              style: sans(12,
-                                  weight: FontWeight.w600,
-                                  color: AppColors.muted),
-                            ),
+                transformationController: _denahTransform,
+                constrained: false,
+                minScale: 0.08,
+                maxScale: 3,
+                boundaryMargin: const EdgeInsets.all(120),
+                child: SizedBox(
+                  width: 2720,
+                  height: 448,
+                  child: Stack(children: [
+                    Positioned(
+                      left: 100,
+                      top: 380,
+                      width: 2500,
+                      height: 22,
+                      child: CustomPaint(
+                        painter: GarisPutusPainter(),
+                        child: Center(
+                          child: Text(
+                            'Garis Putus Lantai',
+                            style: sans(12,
+                                weight: FontWeight.w600,
+                                color: AppColors.muted),
                           ),
                         ),
                       ),
-                      Positioned(
-                        left: 100,
-                        top: 60,
-                        width: 78,
-                        height: 118,
-                        child: GestureDetector(
-                          onTap: () => _bukaFasilitas3D('musholla'),
-                          child: const _FasilitasDenah(
-                            label: 'Musholla\nAl-Ikhlas',
-                            highlight: true,
-                          ),
+                    ),
+                    Positioned(
+                      left: 100,
+                      top: 60,
+                      width: 78,
+                      height: 118,
+                      child: GestureDetector(
+                        onTap: () => _bukaFasilitas3D('musholla'),
+                        child: const _FasilitasDenah(
+                          label: 'Musholla\nAl-Ikhlas',
+                          highlight: true,
                         ),
                       ),
-                      Positioned(
-                        left: 180,
-                        top: 60,
-                        width: 60,
-                        height: 40,
-                        child: GestureDetector(
-                          onTap: () => _bukaFasilitas3D('wudhu'),
-                          child: const _FasilitasDenah(
-                            label: 'Wudhu',
-                            highlight: true,
-                          ),
+                    ),
+                    Positioned(
+                      left: 180,
+                      top: 60,
+                      width: 60,
+                      height: 40,
+                      child: GestureDetector(
+                        onTap: () => _bukaFasilitas3D('wudhu'),
+                        child: const _FasilitasDenah(
+                          label: 'Wudhu',
+                          highlight: true,
                         ),
                       ),
-                      Positioned(
-                        left: 240,
-                        top: 60,
-                        width: 60,
-                        height: 40,
-                        child: GestureDetector(
-                          onTap: () => _bukaFasilitas3D('km'),
-                          child: const _FasilitasDenah(
-                            label: 'KM 1',
-                            highlight: true,
-                          ),
+                    ),
+                    Positioned(
+                      left: 240,
+                      top: 60,
+                      width: 60,
+                      height: 40,
+                      child: GestureDetector(
+                        onTap: () => _bukaFasilitas3D('km'),
+                        child: const _FasilitasDenah(
+                          label: 'KM 1',
+                          highlight: true,
                         ),
                       ),
-                      Positioned(
-                        left: 300,
-                        top: 60,
-                        width: 60,
-                        height: 40,
-                        child: GestureDetector(
-                          onTap: () => _bukaFasilitas3D('km'),
-                          child: const _FasilitasDenah(
-                            label: 'KM 2',
-                            highlight: true,
-                          ),
+                    ),
+                    Positioned(
+                      left: 300,
+                      top: 60,
+                      width: 60,
+                      height: 40,
+                      child: GestureDetector(
+                        onTap: () => _bukaFasilitas3D('km'),
+                        child: const _FasilitasDenah(
+                          label: 'KM 2',
+                          highlight: true,
                         ),
                       ),
-                      Positioned(
-                        left: 2600,
-                        top: 380,
-                        width: 72,
-                        height: 62,
-                        child: GestureDetector(
-                          onTap: () => _bukaFasilitas3D('kantor'),
-                          child: const _FasilitasDenah(
-                            label: 'Kantor',
-                            highlight: true,
-                          ),
+                    ),
+                    Positioned(
+                      left: 2600,
+                      top: 380,
+                      width: 72,
+                      height: 62,
+                      child: GestureDetector(
+                        onTap: () => _bukaFasilitas3D('kantor'),
+                        child: const _FasilitasDenah(
+                          label: 'Kantor',
+                          highlight: true,
                         ),
                       ),
-                      for (final posisi in _posisiDenah) _hotspot(posisi),
-                    ]),
-                  ),
+                    ),
+                    for (final posisi in _posisiDenah) _hotspot(posisi),
+                  ]),
                 ),
+              ),
             ),
           ),
           const SizedBox(height: 7),
-          Text('Cubit untuk memperbesar denah; geser & ketuk kios atau fasilitas untuk melihat 3D.',
+          Text(
+              'Cubit untuk memperbesar denah; geser & ketuk kios atau fasilitas untuk melihat 3D.',
               style: sans(10.5, color: AppColors.muted)),
           const SizedBox(height: 12),
           Wrap(spacing: 16, runSpacing: 8, children: [
             _legenda('Kios Terpilih', AppColors.primary, AppColors.primary),
             _legenda('Kios Buka', Colors.white, AppColors.sky200),
             _legenda('Stan Tersedia', AppColors.greenSoft, AppColors.green),
-            _legenda('Tutup / Tutup sementara', AppColors.slate200, AppColors.slate200),
-            _legenda('Fasilitas (3D)', const Color(0xFFE0F7F4), const Color(0xFF5EEAD4)),
+            _legenda('Tutup / Tutup sementara', AppColors.slate200,
+                AppColors.slate200),
+            _legenda('Fasilitas (3D)', const Color(0xFFE0F7F4),
+                const Color(0xFF5EEAD4)),
           ]),
           const SizedBox(height: 6),
-          Text('Ketuk petak dua kali atau tekan "Lihat Model 3D" untuk menjelajahi tampilan 3D.',
+          Text(
+              'Ketuk petak dua kali atau tekan "Lihat Model 3D" untuk menjelajahi tampilan 3D.',
               style: sans(10.5, color: AppColors.muted)),
         ]),
       );
@@ -422,24 +428,30 @@ class _DenahPageState extends State<DenahPage> {
             Positioned.fill(
               child: Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(kios.kode, maxLines: 1, style: sans(13, weight: FontWeight.w800, color: warnaTeks)),
-                  ),
-                  const SizedBox(height: 2),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        kios.tersedia ? 'Tersedia' : kios.nama,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: sans(9, weight: FontWeight.w600, color: warnaTeks),
+                child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(kios.kode,
+                            maxLines: 1,
+                            style: sans(13,
+                                weight: FontWeight.w800, color: warnaTeks)),
                       ),
-                    ),
-                  ),
-                ]),
+                      const SizedBox(height: 2),
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            kios.tersedia ? 'Tersedia' : kios.nama,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: sans(9,
+                                weight: FontWeight.w600, color: warnaTeks),
+                          ),
+                        ),
+                      ),
+                    ]),
               ),
             ),
             if (dipilih && !kios.menungguVerifikasi)
@@ -465,12 +477,21 @@ class _DenahPageState extends State<DenahPage> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFC928),
         borderRadius: BorderRadius.circular(14),
-        boxShadow: const [BoxShadow(color: Color(0x220F172A), blurRadius: 3, offset: Offset(0, 1))],
+        boxShadow: const [
+          BoxShadow(
+              color: Color(0x220F172A), blurRadius: 3, offset: Offset(0, 1))
+        ],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 7, height: 7, decoration: BoxDecoration(color: warnaTitik, shape: BoxShape.circle)),
+        Container(
+            width: 7,
+            height: 7,
+            decoration:
+                BoxDecoration(color: warnaTitik, shape: BoxShape.circle)),
         const SizedBox(width: 4),
-        Text(status, maxLines: 1, style: sans(9, weight: FontWeight.w800, color: AppColors.ink)),
+        Text(status,
+            maxLines: 1,
+            style: sans(9, weight: FontWeight.w800, color: AppColors.ink)),
       ]),
     );
   }
@@ -519,20 +540,31 @@ class _DenahPageState extends State<DenahPage> {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Pill('Kios ${k.kode}', background: AppColors.primary, foreground: Colors.white, fontSize: 12, letterSpacing: 0),
+            Pill('Kios ${k.kode}',
+                background: AppColors.primary,
+                foreground: Colors.white,
+                fontSize: 12,
+                letterSpacing: 0),
             const SizedBox(width: 8),
-            const Pill('Menunggu verifikasi', background: Color(0xFFFFF4D6), foreground: Color(0xFF9A6700), fontSize: 11, letterSpacing: 0),
+            const Pill('Menunggu verifikasi',
+                background: Color(0xFFFFF4D6),
+                foreground: Color(0xFF9A6700),
+                fontSize: 11,
+                letterSpacing: 0),
           ]),
           const SizedBox(height: 12),
           Text('Pengajuan kios sedang diproses', style: serif(20)),
           const SizedBox(height: 6),
-          Text('Kios ini belum tersedia untuk didaftarkan. Informasi toko akan tampil setelah admin menyetujui pengajuan.', style: sans(13, color: AppColors.muted, height: 1.45)),
+          Text(
+              'Kios ini belum tersedia untuk didaftarkan. Informasi toko akan tampil setelah admin menyetujui pengajuan.',
+              style: sans(13, color: AppColors.muted, height: 1.45)),
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
             height: 46,
             child: OutlinedButton.icon(
-              onPressed: () => Viewer3DSheet.showKios(context, kios: k, index: idx),
+              onPressed: () =>
+                  Viewer3DSheet.showKios(context, kios: k, index: idx),
               icon: const Icon(Icons.view_in_ar_outlined, size: 19),
               label: const Text('Lihat Model 3D Stan'),
             ),
@@ -550,19 +582,30 @@ class _DenahPageState extends State<DenahPage> {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Pill('Kios ${k.kode}', background: AppColors.primary, foreground: Colors.white, fontSize: 12, letterSpacing: 0),
+            Pill('Kios ${k.kode}',
+                background: AppColors.primary,
+                foreground: Colors.white,
+                fontSize: 12,
+                letterSpacing: 0),
             const SizedBox(width: 8),
-            const Pill('Tersedia untuk didaftarkan', background: AppColors.greenSoft, foreground: AppColors.green, fontSize: 11, letterSpacing: 0),
+            const Pill('Tersedia untuk didaftarkan',
+                background: AppColors.greenSoft,
+                foreground: AppColors.green,
+                fontSize: 11,
+                letterSpacing: 0),
           ]),
           const SizedBox(height: 12),
           Text('Stan ini belum memiliki toko', style: serif(20)),
           const SizedBox(height: 6),
-          Text('Pengunjung dapat mengajukan nomor ${k.kode} melalui Akun → Toko Saya.', style: sans(13, color: AppColors.muted, height: 1.45)),
+          Text(
+              'Pengunjung dapat mengajukan nomor ${k.kode} melalui Akun → Toko Saya.',
+              style: sans(13, color: AppColors.muted, height: 1.45)),
           const SizedBox(height: 14),
           PrimaryButton(
             text: 'Lihat Model 3D Stan',
             icon: Icons.view_in_ar_outlined,
-            onPressed: () => Viewer3DSheet.showKios(context, kios: k, index: idx),
+            onPressed: () =>
+                Viewer3DSheet.showKios(context, kios: k, index: idx),
           ),
         ]),
       );
@@ -590,8 +633,10 @@ class _DenahPageState extends State<DenahPage> {
                 Pill(
                   k.labelStatus,
                   icon: Icons.schedule,
-                  background: k.buka ? AppColors.greenSoft : const Color(0xFFFEE2E2),
-                  foreground: k.buka ? AppColors.green : const Color(0xFFB91C1C),
+                  background:
+                      k.buka ? AppColors.greenSoft : const Color(0xFFFEE2E2),
+                  foreground:
+                      k.buka ? AppColors.green : const Color(0xFFB91C1C),
                   fontSize: 11.5,
                   letterSpacing: 0,
                 ),
@@ -623,7 +668,8 @@ class _DenahPageState extends State<DenahPage> {
             decoration: const BoxDecoration(
               color: AppColors.sky100,
               shape: BoxShape.circle,
-              border: Border.fromBorderSide(BorderSide(color: AppColors.sky200)),
+              border:
+                  Border.fromBorderSide(BorderSide(color: AppColors.sky200)),
             ),
             clipBehavior: Clip.antiAlias,
             child: k.avatar != null && k.avatar!.isNotEmpty
@@ -644,13 +690,17 @@ class _DenahPageState extends State<DenahPage> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(k.nama, style: serif(24, height: 1.2)),
               const SizedBox(height: 7),
               Row(children: [
-                const Icon(Icons.person_outline, size: 18, color: AppColors.primary),
+                const Icon(Icons.person_outline,
+                    size: 18, color: AppColors.primary),
                 const SizedBox(width: 8),
-                Expanded(child: Text(k.pemilik, style: sans(12.5, color: AppColors.body, height: 1.4))),
+                Expanded(
+                    child: Text(k.pemilik,
+                        style: sans(12.5, color: AppColors.body, height: 1.4))),
               ]),
             ]),
           ),
@@ -750,8 +800,8 @@ class _DenahPageState extends State<DenahPage> {
               icon: const Icon(Icons.store_outlined, size: 18),
               label: Text(
                 'Lihat Profil Toko',
-                style: sans(13,
-                    weight: FontWeight.w700, color: AppColors.primary),
+                style:
+                    sans(13, weight: FontWeight.w700, color: AppColors.primary),
               ),
             ),
           ),
@@ -794,8 +844,7 @@ class _DenahPageState extends State<DenahPage> {
       );
     }
     if (_vm.errorBukuKios != null) {
-      return Text(_vm.errorBukuKios!,
-          style: sans(12, color: AppColors.muted));
+      return Text(_vm.errorBukuKios!, style: sans(12, color: AppColors.muted));
     }
     if (_vm.bukuKios.isEmpty) {
       return Text('Belum ada buku yang terdaftar di kios ini.',
@@ -828,7 +877,8 @@ class _DenahPageState extends State<DenahPage> {
         ...buku.fotoTambahanUrls,
       ],
       info: buku.jumlah > 0 ? 'Stok ${buku.jumlah} tersedia' : 'Stok habis',
-      stokTersedia: buku.jumlah > 0 ? '${formatRibuan(buku.jumlah)} Buku' : 'Stok habis',
+      stokTersedia:
+          buku.jumlah > 0 ? '${formatRibuan(buku.jumlah)} Buku' : 'Stok habis',
       judul: buku.judul,
       penulis: buku.penulis,
       harga: buku.harga > 0
@@ -870,38 +920,49 @@ class _DenahPageState extends State<DenahPage> {
           borderRadius: BorderRadius.circular(14),
           onTap: () => _bukaDetailBuku(buku),
           child: Container(
-          width: 112,
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.sky200),
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: SizedBox(
-                width: 100,
-                height: 108,
-                child: BukuCover(
-                  source: buku.coverUrl ?? '',
-                  fallbackAsset: 'assets/images/kategori_8.png',
+            width: 112,
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.sky200),
+            ),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(
+                  width: 100,
+                  height: 108,
+                  child: BukuCover(
+                    source: buku.coverUrl ?? '',
+                    fallbackAsset: 'assets/images/kategori_8.png',
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(buku.judul, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: sans(12, weight: FontWeight.w700, color: AppColors.ink)),
-            Text(buku.penulis, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: sans(10.5, color: AppColors.muted)),
-            const SizedBox(height: 3),
-            Text('Rp ${formatRibuan(buku.harga)}', maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: sans(10.5, weight: FontWeight.w700, color: AppColors.primaryDark)),
-            Text(buku.jumlah > 0 ? 'Stok: ${buku.jumlah}' : 'Stok habis',
-                maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: sans(9.5, color: buku.jumlah > 0 ? AppColors.green : AppColors.like)),
-          ]),
+              const SizedBox(height: 6),
+              Text(buku.judul,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      sans(12, weight: FontWeight.w700, color: AppColors.ink)),
+              Text(buku.penulis,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: sans(10.5, color: AppColors.muted)),
+              const SizedBox(height: 3),
+              Text('Rp ${formatRibuan(buku.harga)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: sans(10.5,
+                      weight: FontWeight.w700, color: AppColors.primaryDark)),
+              Text(buku.jumlah > 0 ? 'Stok: ${buku.jumlah}' : 'Stok habis',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: sans(9.5,
+                      color:
+                          buku.jumlah > 0 ? AppColors.green : AppColors.like)),
+            ]),
           ),
         ),
       );
@@ -945,7 +1006,8 @@ class _DenahPageState extends State<DenahPage> {
                         children: [
                           Text(f.nama,
                               style: sans(13,
-                                  weight: FontWeight.w700, color: AppColors.ink)),
+                                  weight: FontWeight.w700,
+                                  color: AppColors.ink)),
                           const SizedBox(height: 2),
                           Text(f.lokasi,
                               style: sans(10.5,
@@ -1055,5 +1117,6 @@ final List<_DenahSlotPosition> _posisiDenah = [
   const _DenahSlotPosition('B-12', 1300, 90, 30, 50),
   const _DenahSlotPosition('B-11', 1300, 140, 30, 50),
   for (var i = 0; i < 22; i++)
-    _DenahSlotPosition("C-${(i + 1).toString().padLeft(2, '0')}", 181 + i * 50.9, 30, 50.9, 30),
+    _DenahSlotPosition("C-${(i + 1).toString().padLeft(2, '0')}",
+        181 + i * 50.9, 30, 50.9, 30),
 ];
