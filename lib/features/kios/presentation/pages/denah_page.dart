@@ -37,6 +37,7 @@ class _DenahPageState extends State<DenahPage> {
     _cari = TextEditingController(text: widget.initialQuery);
     _vm = Injection.get<DenahViewModel>();
     _denahTransform = TransformationController(Matrix4.diagonal3Values(0.12, 0.12, 0.12));
+    _vm.clearTerpilih();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _aturUlangZoom();
     });
@@ -353,7 +354,7 @@ class _DenahPageState extends State<DenahPage> {
             () => Viewer3DSheet.showMarket(
               context,
               daftarKios: _vm.daftarKios,
-              selectedKode: _vm.kiosTerpilih.kode,
+              selectedKode: _vm.kiosTerpilih?.kode ?? '',
             ),
           ),
         ]),
@@ -542,8 +543,23 @@ class _DenahPageState extends State<DenahPage> {
   }
 
   // ---------- Detail kios ----------
-  Widget _detail(Kios k) {
-    final idx = _vm.terpilih;
+  Widget _detail(Kios? kios) {
+    if (kios == null) {
+      return Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: AppColors.outlineSoft),
+        ),
+        child: Text(
+          'Pilih petak kios pada denah untuk melihat informasi tokonya.',
+          style: sans(13, color: AppColors.muted),
+        ),
+      );
+    }
+    final k = kios;
+    final idx = _vm.terpilih!;
     if (k.menungguVerifikasi) {
       return Container(
         padding: const EdgeInsets.all(18),
@@ -924,7 +940,7 @@ class _DenahPageState extends State<DenahPage> {
   }
 
   void _bukaDetailBuku(Buku buku) {
-    final kios = _vm.kiosTerpilih;
+    final kios = _vm.kiosTerpilih!;
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => DetailBukuPage(
         buku: _ubahKeBukuTemuan(buku, kios),

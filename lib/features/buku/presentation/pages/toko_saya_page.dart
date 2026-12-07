@@ -571,7 +571,9 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
           crossAxisCount: 2,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
-          mainAxisExtent: widget.hanyaLihat ? 278 : 366,
+          // Profil Toko memakai ukuran kartu katalog umum; Toko Saya tetap
+          // lebih tinggi untuk menyediakan ruang tombol Edit dan Hapus.
+          mainAxisExtent: widget.hanyaLihat ? 270 : 366,
         ),
         itemBuilder: (context, index) => _kartuBuku(buku[index]),
       );
@@ -587,7 +589,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
-            height: 165,
+            height: widget.hanyaLihat ? 140 : 165,
             width: double.infinity,
             child: DecoratedBox(
               decoration: BoxDecoration(

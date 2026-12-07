@@ -23,7 +23,7 @@ class DenahViewModel extends ChangeNotifier {
   String? errorBukuKios;
   int _permintaanBuku = 0;
 
-  int _terpilih = 3; // Slot keempat pada denah
+  int? _terpilih;
   bool _tidakDitemukan = false;
   final Set<String> _disimpan = {};
 
@@ -45,7 +45,9 @@ class DenahViewModel extends ChangeNotifier {
       daftarKios = hasil;
       kiosTersinkron = true;
       kiosGagalDimuat = false;
-      if (_terpilih >= daftarKios.length) _terpilih = 0;
+      if (_terpilih != null && _terpilih! >= daftarKios.length) {
+        _terpilih = null;
+      }
       notifyListeners();
       muatBukuKios();
     } catch (_) {
@@ -55,9 +57,10 @@ class DenahViewModel extends ChangeNotifier {
     }
   }
 
-  int get terpilih => _terpilih;
+  int? get terpilih => _terpilih;
   bool get tidakDitemukan => _tidakDitemukan;
-  Kios get kiosTerpilih => daftarKios[_terpilih];
+  Kios? get kiosTerpilih =>
+      _terpilih == null ? null : daftarKios[_terpilih!];
   bool isDisimpan(String kode) =>
       koleksiPribadi?.isKiosTersimpan(kode) ?? _disimpan.contains(kode);
 
@@ -68,6 +71,12 @@ class DenahViewModel extends ChangeNotifier {
       notifyListeners();
       muatBukuKios();
     }
+  }
+
+  void clearTerpilih() {
+    _terpilih = null;
+    _tidakDitemukan = false;
+    muatBukuKios();
   }
 
   void cariKios(String teks) {
@@ -89,6 +98,14 @@ class DenahViewModel extends ChangeNotifier {
 
   Future<void> muatBukuKios() async {
     final kios = kiosTerpilih;
+    if (kios == null) {
+      _permintaanBuku++;
+      bukuKios = const [];
+      memuatBukuKios = false;
+      errorBukuKios = null;
+      notifyListeners();
+      return;
+    }
     final permintaan = ++_permintaanBuku;
     if (kios.tersedia || kios.menungguVerifikasi) {
       bukuKios = const [];
