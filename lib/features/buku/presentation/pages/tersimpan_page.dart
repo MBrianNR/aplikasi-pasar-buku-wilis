@@ -101,7 +101,7 @@ class _TersimpanPageState extends State<TersimpanPage> {
           return Scaffold(
             backgroundColor: AppColors.pageSoft,
             appBar: AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.glassFill,
               foregroundColor: AppColors.ink,
               elevation: 0,
               scrolledUnderElevation: 0,
@@ -120,13 +120,13 @@ class _TersimpanPageState extends State<TersimpanPage> {
                 child: Container(
                   decoration: const BoxDecoration(
                     border: Border(
-                        bottom: BorderSide(color: AppColors.slate200)),
+                        bottom: BorderSide(color: AppColors.outlineSoft)),
                   ),
                   child: TabBar(
-                    labelColor: AppColors.primary,
+                    labelColor: AppColors.primaryDark,
                     unselectedLabelColor: AppColors.muted,
                     indicatorColor: AppColors.primary,
-                    indicatorWeight: 2.5,
+                    indicatorWeight: 3,
                     labelStyle: sans(13.5, weight: FontWeight.w700),
                     tabs: [
                       Tab(text: 'Buku (${bukuList.length})'),
@@ -147,12 +147,12 @@ class _TersimpanPageState extends State<TersimpanPage> {
                       decoration: InputDecoration(
                         hintText: 'Cari di daftar tersimpan...',
                         hintStyle: sans(13.5, color: const Color(0xFF94A3B8)),
-                        prefixIcon: const Icon(Icons.search,
-                            size: 20, color: AppColors.muted),
+                        prefixIcon: const Icon(Icons.search_rounded,
+                            size: 20, color: AppColors.primary),
                         suffixIcon: _cari.text.isEmpty
                             ? null
                             : IconButton(
-                                icon: const Icon(Icons.cancel,
+                                icon: const Icon(Icons.cancel_rounded,
                                     size: 18, color: AppColors.border),
                                 onPressed: () {
                                   _cari.clear();
@@ -160,17 +160,17 @@ class _TersimpanPageState extends State<TersimpanPage> {
                                 },
                               ),
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: AppColors.surfaceCard,
                         isDense: true,
                         contentPadding:
-                            const EdgeInsets.symmetric(vertical: 11),
+                            const EdgeInsets.symmetric(vertical: 12),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: AppColors.sky200),
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: const BorderSide(color: AppColors.outlineSoft),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: AppColors.sky200),
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: const BorderSide(color: AppColors.outlineSoft),
                         ),
                       ),
                     ),

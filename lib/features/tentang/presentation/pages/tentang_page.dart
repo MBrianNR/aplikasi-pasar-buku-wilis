@@ -46,93 +46,108 @@ class _TentangPageState extends State<TentangPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-        const WilisHeader(title: 'Tentang'),
-        Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
-            _hero(),
-            const SizedBox(height: 16),
-            _kutipan(),
-            const SizedBox(height: 16),
-            _sejarah(),
-            const SizedBox(height: 24),
-            const SectionTitle(icon: Icons.location_on_outlined, text: 'Lokasi dan Operasional'),
-            const SizedBox(height: 12),
-            _lokasi(),
-            const SizedBox(height: 24),
-            const SectionTitle(icon: Icons.stairs_outlined, text: 'Fasilitas Pengunjung'),
-            const SizedBox(height: 12),
-            _fasilitas(),
-            const SizedBox(height: 24),
-            const SectionTitle(icon: Icons.help_outline, text: 'Pertanyaan Sering Ditanyakan (FAQ)'),
-            const SizedBox(height: 12),
-            for (var i = 0; i < _faqList.length; i++) Padding(padding: const EdgeInsets.only(bottom: 10), child: _faq(i)),
-            const SizedBox(height: 26),
-            _penutup(),
-          ]),
-        ),
-      ]);
+  Widget build(BuildContext context) {
+    final bawahAman = 110 + MediaQuery.paddingOf(context).bottom;
+    return Column(children: [
+      const WilisHeader(title: 'Tentang'),
+      Expanded(
+        child: ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, bawahAman), children: [
+          _hero(),
+          const SizedBox(height: 16),
+          _kutipan(),
+          const SizedBox(height: 16),
+          _sejarah(),
+          const SizedBox(height: 24),
+          const SectionTitle(icon: Icons.location_on_outlined, text: 'Lokasi dan Operasional'),
+          const SizedBox(height: 12),
+          _lokasi(),
+          const SizedBox(height: 24),
+          const SectionTitle(icon: Icons.stairs_outlined, text: 'Fasilitas Pengunjung'),
+          const SizedBox(height: 12),
+          _fasilitas(),
+          const SizedBox(height: 24),
+          const SectionTitle(icon: Icons.help_outline, text: 'Pertanyaan Sering Ditanyakan (FAQ)'),
+          const SizedBox(height: 12),
+          for (var i = 0; i < _faqList.length; i++) Padding(padding: const EdgeInsets.only(bottom: 10), child: _faq(i)),
+          const SizedBox(height: 26),
+          _penutup(),
+        ]),
+      ),
+    ]);
+  }
 
-  Widget _hero() => ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: SizedBox(
-          height: 224,
-          width: double.infinity,
-          child: Stack(fit: StackFit.expand, children: [
-            Image.asset('assets/images/hero_tentang.png', fit: BoxFit.cover, alignment: Alignment.topCenter),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0xE6000000)],
-                  stops: [0.25, 1.0],
+  Widget _hero() => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x160F172A),
+              blurRadius: 20,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: SizedBox(
+            height: 230,
+            width: double.infinity,
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset('assets/images/hero_tentang.png', fit: BoxFit.cover, alignment: Alignment.topCenter),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00000000), Color(0xEB000000)],
+                    stops: [0.22, 1.0],
+                  ),
                 ),
               ),
-            ),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                const Pill(
-                  'SEJAK 1980–AN',
-                  icon: Icons.storefront_outlined,
-                  background: AppColors.primary,
-                  foreground: Colors.white,
-                  fontSize: 10.5,
-                  letterSpacing: 0.6,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Suaka Literasi & Memori Kota Malang',
-                  style: sans(20, weight: FontWeight.w600, color: Colors.white, height: 1.2),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Pusat buku antik, referensi akademik, dan naskah bersejarah.',
-                  style: sans(12.5, color: Colors.white.withAlpha(220), height: 1.35),
-                ),
-              ]),
-            ),
-          ]),
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 16,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Pill(
+                    'SEJAK 1980–AN',
+                    icon: Icons.storefront_outlined,
+                    background: AppColors.primary.withValues(alpha: 0.9),
+                    foreground: Colors.white,
+                    borderColor: Colors.white.withValues(alpha: 0.4),
+                    fontSize: 10.5,
+                    letterSpacing: 0.6,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Suaka Literasi & Memori Kota Malang',
+                    style: sans(20, weight: FontWeight.w700, color: Colors.white, height: 1.2),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Pusat buku antik, referensi akademik, dan naskah bersejarah.',
+                    style: sans(12.5, color: Colors.white.withAlpha(225), height: 1.35),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
         ),
       );
 
-  Widget _kutipan() => Container(
-        decoration: BoxDecoration(
-          color: AppColors.sky50,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.sky200),
-        ),
+  Widget _kutipan() => SoftCard(
+        radius: 24,
+        padding: EdgeInsets.zero,
+        color: AppColors.surfaceCard,
+        borderColor: AppColors.outlineSoft,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(24),
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Container(width: 4, color: AppColors.primary),
+              Container(width: 5, color: AppColors.primary),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(
                       '“Buku lawas di Wilis bukan sekadar kertas tua; ia adalah saksi perjalanan pemikiran dan memori sejarah kota Malang.”',
@@ -244,30 +259,43 @@ class _TentangPageState extends State<TentangPage> {
     final buka = _faqBuka == i;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.sky50,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.sky200),
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: buka ? AppColors.sky200 : AppColors.outlineSoft),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(22),
           onTap: () => setState(() => _faqBuka = buka ? null : i),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(15),
             child: Row(children: [
               Expanded(child: Text(f.tanya, style: sans(13.5, weight: FontWeight.w700, color: AppColors.ink))),
-              Icon(buka ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, color: AppColors.primary),
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: buka ? AppColors.surfaceContainerHigh : AppColors.surfaceContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  buka ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: AppColors.primaryDark,
+                ),
+              ),
             ]),
           ),
         ),
         AnimatedSize(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
           child: buka
               ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Divider(height: 1, color: AppColors.sky200),
+                  const Divider(height: 1, color: AppColors.outlineSoft),
                   Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(15),
                     child: Text(f.jawab, style: sans(13, color: AppColors.body, height: 1.5)),
                   ),
                 ])

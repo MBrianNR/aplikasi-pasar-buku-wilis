@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Warna mengikuti desain: biru langit (sky) + aksen hijau & kuning.
+/// Warna mengikuti identitas biru Pasar Buku Wilis dalam sistem permukaan
+/// Stock Android / Google Pixel Android 17 (Material 3 Expressive) + Liquid Glass.
 class AppColors {
   AppColors._();
 
@@ -24,5 +25,16 @@ class AppColors {
   static const amber = Color(0xFFFBBF24);
   static const like = Color(0xFFE11D48);
 
-  static const pageSoft = Colors.white;
+  /// Permukaan tonal Material 3 Expressive bernuansa biru sejuk khas Pixel.
+  static const pageSoft = Color(0xFFF3F7FD);
+  static const surfaceLow = Color(0xFFF9FBFF);
+  static const surfaceCard = Colors.white;
+  static const surfaceContainer = Color(0xFFEAF3FC);
+  static const surfaceContainerHigh = Color(0xFFDCECFB);
+  static const outlineSoft = Color(0xFFD9E6F4);
+
+  /// Lapisan Liquid Glass lembut (transparan + kilau tepi specular).
+  static const glassFill = Color(0xD6FFFFFF);
+  static const glassTint = Color(0xC2EAF4FD);
+  static const glassStroke = Color(0xCFFFFFFF);
 }

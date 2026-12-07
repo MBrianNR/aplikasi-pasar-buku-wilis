@@ -90,22 +90,40 @@ class HalamanMenuAkunPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.pageSoft,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.glassFill,
           surfaceTintColor: Colors.transparent,
-          title: Text(judul, style: sans(18, weight: FontWeight.w700)),
+          title: Text(judul, style: serif(20)),
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
-            Text(_pengantar, style: sans(14, color: AppColors.body, height: 1.6)),
-            const SizedBox(height: 22),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainer,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.outlineSoft),
+              ),
+              child: Text(_pengantar, style: sans(14, color: AppColors.ink, height: 1.55)),
+            ),
+            const SizedBox(height: 14),
             for (var i = 0; i < _bagian.length; i++) ...[
-              Text(_bagian[i].judul, style: sans(15, weight: FontWeight.w800, color: AppColors.ink)),
-              const SizedBox(height: 6),
-              Text(_bagian[i].isi, style: sans(13, color: AppColors.body, height: 1.6)),
-              if (i < _bagian.length - 1) const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceCard,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: AppColors.outlineSoft),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_bagian[i].judul, style: sans(15, weight: FontWeight.w800, color: AppColors.primaryDark)),
+                  const SizedBox(height: 6),
+                  Text(_bagian[i].isi, style: sans(13, color: AppColors.body, height: 1.6)),
+                ]),
+              ),
+              if (i < _bagian.length - 1) const SizedBox(height: 10),
             ],
           ],
         ),

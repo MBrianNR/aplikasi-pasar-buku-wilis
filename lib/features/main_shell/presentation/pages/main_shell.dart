@@ -123,6 +123,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        extendBody: true,
         body: SafeArea(
           bottom: false,
           child: ClipRect(

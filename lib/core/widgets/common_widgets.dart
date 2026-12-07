@@ -23,7 +23,7 @@ class WilisLogo extends StatelessWidget {
       );
 }
 
-/// Header halaman utama: logo + judul serif + ikon simpan & notifikasi.
+/// Header halaman utama bergaya Pixel Android 17 + lapisan Liquid Glass lembut.
 class WilisHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -31,29 +31,151 @@ class WilisHeader extends StatelessWidget {
   const WilisHeader({super.key, required this.title, this.subtitle, this.titleSize = 20});
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(bottom: BorderSide(color: AppColors.slate200)),
-        ),
-        child: Row(children: [
-          const WilisLogo(width: 44),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(title, style: serif(titleSize), maxLines: 1, overflow: TextOverflow.ellipsis),
-              if (subtitle != null)
-                Text(
-                  subtitle!,
-                  style: sans(10, weight: FontWeight.w700, color: AppColors.primary, letterSpacing: 0.8),
+  Widget build(BuildContext context) => ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.86),
+                  AppColors.sky50.withValues(alpha: 0.78),
+                ],
+              ),
+              border: Border(
+                bottom: BorderSide(
+                  color: AppColors.outlineSoft.withValues(alpha: 0.85),
                 ),
+              ),
+            ),
+            child: Row(children: [
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.outlineSoft),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0A0284C7),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const WilisLogo(width: 36),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: serif(titleSize),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Text(
+                          subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sans(
+                            9.5,
+                            weight: FontWeight.w700,
+                            color: AppColors.primary,
+                            letterSpacing: 0.85,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+              const WilisBookmarkButton(),
+              const ChatNotificationsBell(),
             ]),
           ),
-          const WilisBookmarkButton(),
-          const ChatNotificationsBell(),
-        ]),
+        ),
       );
+}
+
+/// Kontainer Liquid Glass lembut (frosted blur opsional + kilau tepi specular).
+class LiquidGlassBox extends StatelessWidget {
+  final Widget child;
+  final double radius;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final bool enableBlur;
+  final double blurSigma;
+  final List<Color>? colors;
+  final Color? borderColor;
+  final List<BoxShadow>? shadows;
+
+  const LiquidGlassBox({
+    super.key,
+    required this.child,
+    this.radius = 24,
+    this.padding,
+    this.margin,
+    this.enableBlur = true,
+    this.blurSigma = 14,
+    this.colors,
+    this.borderColor,
+    this.shadows,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: colors ??
+              [
+                Colors.white.withValues(alpha: 0.82),
+                AppColors.sky50.withValues(alpha: 0.68),
+              ],
+        ),
+        border: Border.all(
+          color: borderColor ?? Colors.white.withValues(alpha: 0.9),
+          width: 1.2,
+        ),
+        boxShadow: shadows ??
+            const [
+              BoxShadow(
+                color: Color(0x0D0284C7),
+                blurRadius: 18,
+                offset: Offset(0, 6),
+              ),
+            ],
+      ),
+      child: child,
+    );
+
+    return Container(
+      margin: margin,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: enableBlur
+            ? BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                child: body,
+              )
+            : body,
+      ),
+    );
+  }
 }
 
 /// Tombol ikon Bookmark pada header yang menampilkan jumlah item tersimpan dan membuka TersimpanPage.
@@ -159,51 +281,73 @@ class WishlistHeartButton extends StatelessWidget {
   }
 }
 
-/// Header halaman form (Masuk / Daftar): tombol kembali + judul.
+/// Header halaman form (Masuk / Daftar) bergaya Pixel M3 dengan kilau Liquid Glass.
 class FormHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   const FormHeader({super.key, required this.title});
 
   @override
-  Size get preferredSize => const Size.fromHeight(56);
+  Size get preferredSize => const Size.fromHeight(60);
 
   @override
-  Widget build(BuildContext context) => Container(
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(bottom: BorderSide(color: AppColors.slate200)),
-        ),
-        child: Row(children: [
-          IconButton(
-            tooltip: 'Kembali',
-            icon: const Icon(Icons.arrow_back, color: AppColors.ink),
-            onPressed: () => Navigator.maybePop(context),
+  Widget build(BuildContext context) => ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            height: 60,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.84),
+              border: Border(
+                bottom: BorderSide(
+                  color: AppColors.outlineSoft.withValues(alpha: 0.85),
+                ),
+              ),
+            ),
+            child: Row(children: [
+              Material(
+                color: AppColors.surfaceContainer,
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Kembali',
+                  icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink, size: 20),
+                  onPressed: () => Navigator.maybePop(context),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(title, style: serif(20, color: AppColors.ink)),
+            ]),
           ),
-          const SizedBox(width: 4),
-          Text(title, style: sans(18, weight: FontWeight.w700, color: AppColors.ink)),
-        ]),
+        ),
       );
 }
 
-/// Judul bagian: ikon kecil + teks serif.
+/// Judul bagian: ikon dalam wadah tonal lembut + teks serif.
 class SectionTitle extends StatelessWidget {
   final IconData icon;
   final String text;
   const SectionTitle({super.key, required this.icon, required this.text});
   @override
   Widget build(BuildContext context) => Row(children: [
-        Icon(icon, color: AppColors.primary, size: 22),
-        const SizedBox(width: 8),
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainer,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: AppColors.primary, size: 18),
+        ),
+        const SizedBox(width: 10),
         Expanded(child: Text(text, style: serif(20, color: AppColors.primaryDark))),
       ]);
 }
 
-/// Label kecil berbentuk pil.
+/// Label kecil berbentuk pil kapsul Material 3.
 class Pill extends StatelessWidget {
   final String text;
   final Color background, foreground;
+  final Color? borderColor;
   final IconData? icon;
   final double fontSize;
   final FontWeight weight;
@@ -213,6 +357,7 @@ class Pill extends StatelessWidget {
     super.key,
     this.background = AppColors.sky100,
     this.foreground = AppColors.primary,
+    this.borderColor,
     this.icon,
     this.fontSize = 11,
     this.weight = FontWeight.w700,
@@ -221,10 +366,14 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(20)),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(999),
+          border: borderColor != null ? Border.all(color: borderColor!, width: 1) : null,
+        ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: fontSize + 3, color: foreground), const SizedBox(width: 4)],
+          if (icon != null) ...[Icon(icon, size: fontSize + 3, color: foreground), const SizedBox(width: 5)],
           Flexible(
             child: Text(
               text,
@@ -236,7 +385,7 @@ class Pill extends StatelessWidget {
       );
 }
 
-/// Kartu lembut biru muda dengan border tipis.
+/// Kartu lembut bergaya Material 3 Expressive + kilau tepi Liquid Glass halus.
 class SoftCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -248,10 +397,10 @@ class SoftCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.color = AppColors.sky50,
-    this.borderColor = AppColors.sky200,
-    this.radius = 20,
-    this.borderWidth = 1,
+    this.color = AppColors.surfaceLow,
+    this.borderColor = AppColors.outlineSoft,
+    this.radius = 24,
+    this.borderWidth = 1.1,
   });
 
   @override
@@ -259,15 +408,29 @@ class SoftCard extends StatelessWidget {
         width: double.infinity,
         padding: padding,
         decoration: BoxDecoration(
-          color: color,
           borderRadius: BorderRadius.circular(radius),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              color,
+              Color.lerp(color, AppColors.surfaceContainer, 0.42) ?? color,
+            ],
+          ),
           border: Border.all(color: borderColor, width: borderWidth),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x080284C7),
+              blurRadius: 14,
+              offset: Offset(0, 4),
+            ),
+          ],
         ),
         child: child,
       );
 }
 
-/// Kotak ikon kecil (latar biru muda).
+/// Kotak ikon tonal Material 3 Expressive (squircle membulat dengan aksen biru).
 class IconBox extends StatelessWidget {
   final IconData? icon;
   final String? letter;
@@ -278,14 +441,22 @@ class IconBox extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: AppColors.sky100, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.surfaceContainerHigh, AppColors.sky50],
+          ),
+          borderRadius: BorderRadius.circular(size * 0.34),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1.1),
+        ),
         child: icon != null
-            ? Icon(icon, color: AppColors.primary, size: size * 0.55)
-            : Text(letter ?? '', style: sans(size * 0.45, weight: FontWeight.w800, color: AppColors.primary)),
+            ? Icon(icon, color: AppColors.primary, size: size * 0.54)
+            : Text(letter ?? '', style: sans(size * 0.44, weight: FontWeight.w800, color: AppColors.primary)),
       );
 }
 
-/// Tombol biru penuh (aksi utama di Denah & Tentang).
+/// Tombol pil penuh bergaya Pixel Android 17 (aksi utama di Denah, Tentang, Auth).
 class PrimaryButton extends StatelessWidget {
   final String text;
   final IconData? icon;
@@ -306,12 +477,25 @@ class PrimaryButton extends StatelessWidget {
       disabledBackgroundColor: AppColors.disabled,
       foregroundColor: Colors.white,
       disabledForegroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      elevation: 0,
+      shape: const StadiumBorder(),
       textStyle: sans(15, weight: FontWeight.w700),
     );
-    return SizedBox(
+    return Container(
       width: double.infinity,
-      height: 48,
+      height: 50,
+      decoration: onPressed == null
+          ? null
+          : BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.24),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
       child: icon == null
           ? FilledButton(onPressed: onPressed, style: style, child: Text(text))
           : FilledButton.icon(
@@ -727,7 +911,7 @@ class AvatarAsset extends StatelessWidget {
       );
 }
 
-/// Bilah navigasi bawah: Beranda, Kategori, Denah, Forum, Tentang, Akun.
+/// Bilah navigasi bawah bergaya Pixel Android 17 (indikator pil M3 + wadah Liquid Glass).
 class WilisBottomNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
@@ -735,65 +919,100 @@ class WilisBottomNav extends StatelessWidget {
   const WilisBottomNav({super.key, required this.index, required this.onTap, this.tabKeys});
 
   static const _item = [
-    (Icons.home_outlined, Icons.home, 'Beranda'),
-    (Icons.menu_book_outlined, Icons.menu_book, 'Kategori'),
-    (Icons.map_outlined, Icons.map, 'Denah'),
-    (Icons.forum_outlined, Icons.forum, 'Forum'),
-    (Icons.info_outline, Icons.info, 'Tentang'),
-    (Icons.person_outline, Icons.person, 'Akun'),
+    (Icons.home_outlined, Icons.home_rounded, 'Beranda'),
+    (Icons.menu_book_outlined, Icons.menu_book_rounded, 'Kategori'),
+    (Icons.map_outlined, Icons.map_rounded, 'Denah'),
+    (Icons.forum_outlined, Icons.forum_rounded, 'Forum'),
+    (Icons.info_outline_rounded, Icons.info_rounded, 'Tentang'),
+    (Icons.person_outline_rounded, Icons.person_rounded, 'Akun'),
   ];
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: AppColors.slate200)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(children: [
-              for (var i = 0; i < _item.length; i++)
-                Expanded(
-                  child: InkWell(
-                    key: (tabKeys != null && i < tabKeys!.length) ? tabKeys![i] : null,
-                    onTap: () => onTap(i),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      AnimatedScale(
-                        scale: i == index ? 1.15 : 1,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutBack,
-                        child: Icon(
-                          i == index ? _item[i].$2 : _item[i].$1,
-                          size: 24,
-                          color: i == index ? AppColors.primary : AppColors.muted,
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+          child: LiquidGlassBox(
+            radius: 28,
+            blurSigma: 18,
+            colors: [
+              Colors.white.withValues(alpha: 0.84),
+              AppColors.sky50.withValues(alpha: 0.78),
+            ],
+            borderColor: Colors.white.withValues(alpha: 0.94),
+            shadows: const [
+              BoxShadow(
+                color: Color(0x180284C7),
+                blurRadius: 24,
+                offset: Offset(0, 8),
+              ),
+              BoxShadow(
+                color: Color(0x0D0F172A),
+                blurRadius: 10,
+                offset: Offset(0, 2),
+              ),
+            ],
+            child: SizedBox(
+              height: 66,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(children: [
+                  for (var i = 0; i < _item.length; i++)
+                    Expanded(
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          key: (tabKeys != null && i < tabKeys!.length) ? tabKeys![i] : null,
+                          borderRadius: BorderRadius.circular(22),
+                          onTap: () => onTap(i),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 280),
+                              curve: Curves.easeOutCubic,
+                              width: i == index ? 44 : 28,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: i == index
+                                    ? AppColors.surfaceContainerHigh
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(999),
+                                border: i == index
+                                    ? Border.all(
+                                        color: AppColors.sky200.withValues(alpha: 0.8),
+                                        width: 1,
+                                      )
+                                    : null,
+                              ),
+                              child: AnimatedScale(
+                                scale: i == index ? 1.08 : 1.0,
+                                duration: const Duration(milliseconds: 280),
+                                curve: Curves.easeOutBack,
+                                child: Icon(
+                                  i == index ? _item[i].$2 : _item[i].$1,
+                                  size: 21,
+                                  color: i == index ? AppColors.primaryDark : AppColors.muted,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _item[i].$3,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: sans(
+                                10,
+                                weight: i == index ? FontWeight.w700 : FontWeight.w500,
+                                color: i == index ? AppColors.primaryDark : AppColors.muted,
+                              ),
+                            ),
+                          ]),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _item[i].$3,
-                        style: sans(
-                          10.5,
-                          weight: i == index ? FontWeight.w700 : FontWeight.w500,
-                          color: i == index ? AppColors.primary : AppColors.muted,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutCubic,
-                        width: i == index ? 22 : 0,
-                        height: 2.5,
-                        decoration: BoxDecoration(
-                          color: i == index ? AppColors.primary : Colors.transparent,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ),
-            ]),
+                    ),
+                ]),
+              ),
+            ),
           ),
         ),
       );

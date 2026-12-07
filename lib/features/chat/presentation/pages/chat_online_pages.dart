@@ -169,21 +169,21 @@ class _ChatNotificationsSheetState extends State<_ChatNotificationsSheet> {
         child: Container(
           height: MediaQuery.sizeOf(context).height * 0.72,
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+            color: AppColors.surfaceLow,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(children: [
             const SizedBox(height: 10),
-            Container(width: 38, height: 4, decoration: BoxDecoration(color: AppColors.slate200, borderRadius: BorderRadius.circular(4))),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.outlineSoft, borderRadius: BorderRadius.circular(4))),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 8, 10),
+              padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
               child: Row(children: [
-                Expanded(child: Text('Notifikasi', style: sans(18, weight: FontWeight.w700, color: AppColors.ink))),
+                Expanded(child: Text('Notifikasi', style: serif(20, color: AppColors.ink))),
                 IconButton(tooltip: 'Asisten rekomendasi buku', onPressed: _openAssistant, icon: const Icon(Icons.auto_awesome, color: AppColors.primary)),
-                IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+                IconButton(tooltip: 'Tutup', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
               ]),
             ),
-            const Divider(height: 1),
+            const Divider(height: 1, color: AppColors.outlineSoft),
             Expanded(child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _error != null

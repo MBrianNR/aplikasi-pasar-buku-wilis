@@ -28,8 +28,8 @@ class AuthField extends StatelessWidget {
     this.onSubmitted,
   });
 
-  static OutlineInputBorder _border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+  static OutlineInputBorder _border(Color c, [double w = 1.1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
         borderSide: BorderSide(color: c, width: w),
       );
 
@@ -47,10 +47,12 @@ class AuthField extends StatelessWidget {
           hintText: hint,
           hintStyle: sans(15, color: const Color(0xFF94A3B8)),
           suffixIcon: suffix,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+          filled: true,
+          fillColor: AppColors.surfaceCard,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
           errorStyle: sans(11.5, color: const Color(0xFFDC2626)),
-          border: _border(AppColors.border),
-          enabledBorder: _border(AppColors.border),
+          border: _border(AppColors.outlineSoft),
+          enabledBorder: _border(AppColors.outlineSoft),
           focusedBorder: _border(AppColors.primary, 1.6),
           errorBorder: _border(const Color(0xFFDC2626)),
           focusedErrorBorder: _border(const Color(0xFFDC2626), 1.6),

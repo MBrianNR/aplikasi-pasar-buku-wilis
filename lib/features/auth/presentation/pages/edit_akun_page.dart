@@ -171,28 +171,52 @@ class _EditAkunPageState extends State<EditAkunPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.pageSoft,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.glassFill,
           surfaceTintColor: Colors.transparent,
-          title: Text('Akun', style: sans(18, weight: FontWeight.w700)),
-          actions: [TextButton(onPressed: _sedangMenyimpan ? null : _simpan, child: Text(_sedangMenyimpan ? 'Mengunggah…' : 'Simpan', style: sans(13, weight: FontWeight.w700, color: AppColors.primaryDark)))],
+          title: Text('Akun', style: serif(20)),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: FilledButton(
+                onPressed: _sedangMenyimpan ? null : _simpan,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.surfaceContainerHigh,
+                  foregroundColor: AppColors.primaryDark,
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                child: Text(
+                  _sedangMenyimpan ? 'Mengunggah…' : 'Simpan',
+                  style: sans(13, weight: FontWeight.w700, color: AppColors.primaryDark),
+                ),
+              ),
+            ),
+          ],
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
           children: [
             Center(
               child: Column(children: [
                 Stack(alignment: Alignment.bottomRight, children: [
-                  ClipOval(
-                    child: _fotoPath != null && _fotoBerubah
-                        ? fotoLokal(_fotoPath!, width: 142, height: 142, fit: BoxFit.cover)
-                        : widget.authVm.currentUser.fotoProfilUrl != null
-                            ? Image.network(widget.authVm.currentUser.fotoProfilUrl!, width: 142, height: 142, fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover))
-                            : _fotoPath != null
-                                ? fotoLokal(_fotoPath!, width: 142, height: 142, fit: BoxFit.cover)
-                                : Image.asset('assets/images/avatar_default.jpg', width: 142, height: 142, fit: BoxFit.cover),
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.sky200, width: 2),
+                    ),
+                    child: ClipOval(
+                      child: _fotoPath != null && _fotoBerubah
+                          ? fotoLokal(_fotoPath!, width: 132, height: 132, fit: BoxFit.cover)
+                          : widget.authVm.currentUser.fotoProfilUrl != null
+                              ? Image.network(widget.authVm.currentUser.fotoProfilUrl!, width: 132, height: 132, fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Image.asset('assets/images/avatar_default.jpg', width: 132, height: 132, fit: BoxFit.cover))
+                              : _fotoPath != null
+                                  ? fotoLokal(_fotoPath!, width: 132, height: 132, fit: BoxFit.cover)
+                                  : Image.asset('assets/images/avatar_default.jpg', width: 132, height: 132, fit: BoxFit.cover),
+                    ),
                   ),
                   Material(
                     color: AppColors.primaryDark,
@@ -201,59 +225,106 @@ class _EditAkunPageState extends State<EditAkunPage> {
                       customBorder: const CircleBorder(),
                       onTap: _pilihFoto,
                       child: const Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Icon(Icons.edit, size: 17, color: Colors.white),
+                        padding: EdgeInsets.all(10),
+                        child: Icon(Icons.edit_rounded, size: 18, color: Colors.white),
                       ),
                     ),
                   ),
                 ]),
-                const SizedBox(height: 18),
-                Text('Format JPG/JPEG/PNG maks 5MB', style: sans(11, color: AppColors.muted)),
+                const SizedBox(height: 14),
+                Text('Format JPG/JPEG/PNG maks 5MB', style: sans(11.5, color: AppColors.muted)),
               ]),
             ),
-            const SizedBox(height: 42),
-            Text('Pengaturan Profil', style: sans(18, weight: FontWeight.w800)),
-            const SizedBox(height: 14),
-            _barisProfil('Nama Lengkap', _nama.text, onTap: () => _ubahTeks(judul: 'Nama Lengkap', nilai: _nama.text, onSimpan: (v) => setState(() => _nama.text = v)), ikon: Icons.edit),
-            _barisProfil('Email', _email.text, onTap: () => _ubahTeks(judul: 'Email', nilai: _email.text, onSimpan: (v) => setState(() => _email.text = v))),
-            _barisProfil('Kata Sandi', 'Atur Kata Sandi', onTap: () => _ubahTeks(judul: 'Kata Sandi Baru', nilai: '', sandi: true, onSimpan: (v) => setState(() => _kataSandi = v)), tautan: true),
-            _barisProfil('Jenis Kelamin', _jenisKelamin, onTap: _pilihJenisKelamin, tautan: true),
-            _barisProfil('Tanggal Lahir', _tanggalLahir, onTap: _pilihTanggalLahir, tautan: true),
-            _barisProfil('No. Telepon', _nomorTelepon, onTap: () => _ubahTeks(judul: 'Nomor Telepon', nilai: _nomorTelepon.startsWith('Masukkan') ? '' : _nomorTelepon, onSimpan: (v) => setState(() => _nomorTelepon = v)), tautan: true),
-            const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Divider()),
-            Row(children: [
-              Expanded(child: Text('Kategori Favorit', style: sans(18, weight: FontWeight.w800))),
-              IconButton(onPressed: _pilihKategori, icon: const Icon(Icons.edit, size: 20, color: AppColors.ink)),
-            ]),
-            Text('Pilih kategori buku yang kamu sukai untuk mendapatkan rekomendasi yang serupa.', style: sans(12, color: AppColors.muted, height: 1.45)),
-            if (_kategoriFavorit.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(spacing: 7, runSpacing: 7, children: [for (final item in _kategoriFavorit) Chip(label: Text(item))]),
-            ],
+            const SizedBox(height: 28),
+            Text('Pengaturan Profil', style: serif(20)),
+            const SizedBox(height: 12),
+            _barisProfil('Nama Lengkap', _nama.text, onTap: () => _ubahTeks(judul: 'Nama Lengkap', nilai: _nama.text, onSimpan: (v) => setState(() => _nama.text = v)), ikon: Icons.edit_outlined, radius: const BorderRadius.vertical(top: Radius.circular(22), bottom: Radius.circular(8))),
+            const SizedBox(height: 3),
+            _barisProfil('Email', _email.text, onTap: () => _ubahTeks(judul: 'Email', nilai: _email.text, onSimpan: (v) => setState(() => _email.text = v)), radius: const BorderRadius.all(Radius.circular(8))),
+            const SizedBox(height: 3),
+            _barisProfil('Kata Sandi', 'Atur Kata Sandi', onTap: () => _ubahTeks(judul: 'Kata Sandi Baru', nilai: '', sandi: true, onSimpan: (v) => setState(() => _kataSandi = v)), tautan: true, radius: const BorderRadius.all(Radius.circular(8))),
+            const SizedBox(height: 3),
+            _barisProfil('Jenis Kelamin', _jenisKelamin, onTap: _pilihJenisKelamin, tautan: true, radius: const BorderRadius.all(Radius.circular(8))),
+            const SizedBox(height: 3),
+            _barisProfil('Tanggal Lahir', _tanggalLahir, onTap: _pilihTanggalLahir, tautan: true, radius: const BorderRadius.all(Radius.circular(8))),
+            const SizedBox(height: 3),
+            _barisProfil('No. Telepon', _nomorTelepon, onTap: () => _ubahTeks(judul: 'Nomor Telepon', nilai: _nomorTelepon.startsWith('Masukkan') ? '' : _nomorTelepon, onSimpan: (v) => setState(() => _nomorTelepon = v)), tautan: true, radius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(22))),
+            const SizedBox(height: 22),
+            SoftCard(
+              radius: 24,
+              color: AppColors.surfaceCard,
+              borderColor: AppColors.outlineSoft,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text('Kategori Favorit', style: serif(19))),
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: const BoxDecoration(
+                      color: AppColors.surfaceContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: _pilihKategori,
+                      icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primaryDark),
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 4),
+                Text('Pilih kategori buku yang kamu sukai untuk mendapatkan rekomendasi yang serupa.', style: sans(12, color: AppColors.muted, height: 1.45)),
+                if (_kategoriFavorit.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(spacing: 7, runSpacing: 7, children: [
+                    for (final item in _kategoriFavorit)
+                      Pill(
+                        item,
+                        background: AppColors.surfaceContainer,
+                        foreground: AppColors.primaryDark,
+                        fontSize: 12,
+                        letterSpacing: 0,
+                      ),
+                  ]),
+                ],
+              ]),
+            ),
           ],
         ),
       );
 
-  Widget _barisProfil(String label, String value, {required VoidCallback onTap, bool tautan = false, IconData? ikon}) =>
-      InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: sans(11, color: AppColors.muted)),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: sans(14, weight: FontWeight.w700, color: AppColors.ink).copyWith(
-                    decoration: tautan ? TextDecoration.underline : TextDecoration.none,
+  Widget _barisProfil(
+    String label,
+    String value, {
+    required VoidCallback onTap,
+    bool tautan = false,
+    IconData? ikon,
+    BorderRadius? radius,
+  }) =>
+      Material(
+        color: AppColors.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius ?? BorderRadius.circular(18),
+          side: const BorderSide(color: AppColors.outlineSoft),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label, style: sans(11, color: AppColors.muted)),
+                  const SizedBox(height: 3),
+                  Text(
+                    value,
+                    style: sans(14, weight: FontWeight.w700, color: tautan ? AppColors.primaryDark : AppColors.ink),
                   ),
-                ),
-              ]),
-            ),
-            if (ikon != null) Icon(ikon, size: 18, color: AppColors.ink),
-          ]),
+                ]),
+              ),
+              Icon(ikon ?? Icons.chevron_right_rounded, size: 19, color: AppColors.muted),
+            ]),
+          ),
         ),
       );
 }

@@ -93,84 +93,83 @@ class _ForumPageState extends State<ForumPage> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: _vm,
-        builder: (context, _) => Container(
-          color: AppColors.pageSoft,
-          child: Column(children: [
-            const WilisHeader(title: 'Forum Diskusi'),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: _vm.muatUlang,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                  children: [
-                    _intro(),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      height: 50,
-                      child: FilledButton.icon(
-                        onPressed: _mulaiTopik,
-                        icon: const Icon(Icons.add_comment_outlined),
-                        label: Text('Memulai Topik Baru',
-                            style: sans(14,
-                                weight: FontWeight.w700, color: Colors.white)),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primaryDark,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
+  Widget build(BuildContext context) {
+    final bawahAman = 110 + MediaQuery.paddingOf(context).bottom;
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) => Container(
+        color: AppColors.pageSoft,
+        child: Column(children: [
+          const WilisHeader(title: 'Forum Diskusi'),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _vm.muatUlang,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, bawahAman),
+                children: [
+                  _intro(),
+                  const SizedBox(height: 14),
+                  PrimaryButton(
+                    text: 'Memulai Topik Baru',
+                    icon: Icons.add_comment_outlined,
+                    color: AppColors.primaryDark,
+                    onPressed: _mulaiTopik,
+                  ),
+                  const SizedBox(height: 22),
+                  if (_vm.errorMuat != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Material(
+                        color: const Color(0xFFFFF7ED),
+                        borderRadius: BorderRadius.circular(18),
+                        child: ListTile(
+                          dense: true,
+                          leading: const Icon(Icons.cloud_off_outlined,
+                              color: AppColors.primary),
+                          title: Text('Belum tersambung ke forum online.',
+                              style: sans(12, color: AppColors.body)),
+                          trailing: TextButton(
+                              onPressed: _vm.muatUlang,
+                              child: const Text('Coba lagi')),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    if (_vm.errorMuat != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Material(
-                          color: const Color(0xFFFFF7ED),
-                          borderRadius: BorderRadius.circular(12),
-                          child: ListTile(
-                            dense: true,
-                            leading: const Icon(Icons.cloud_off_outlined,
-                                color: AppColors.primary),
-                            title: Text('Belum tersambung ke forum online.',
-                                style: sans(12, color: AppColors.body)),
-                            trailing: TextButton(
-                                onPressed: _vm.muatUlang,
-                                child: const Text('Coba lagi')),
-                          ),
-                        ),
+                  if (_vm.sedangMemuat && _vm.posts.isEmpty)
+                    const Padding(
+                        padding: EdgeInsets.all(28),
+                        child: Center(child: CircularProgressIndicator())),
+                  if (!(_vm.sedangMemuat && _vm.posts.isEmpty)) ...[
+                    Row(children: [
+                      Expanded(
+                          child: Text('Topik',
+                              style: serif(21, color: AppColors.ink))),
+                      Pill(
+                        '${_vm.posts.length} topik',
+                        background: AppColors.surfaceContainer,
+                        foreground: AppColors.primaryDark,
+                        fontSize: 11.5,
+                        letterSpacing: 0,
                       ),
-                    if (_vm.sedangMemuat && _vm.posts.isEmpty)
-                      const Padding(
-                          padding: EdgeInsets.all(28),
-                          child: Center(child: CircularProgressIndicator())),
-                    if (!(_vm.sedangMemuat && _vm.posts.isEmpty)) ...[
-                      Row(children: [
-                        Expanded(
-                            child: Text('Topik',
-                                style: serif(20, color: AppColors.ink))),
-                        Text('${_vm.posts.length} topik',
-                            style: sans(12, color: AppColors.muted)),
-                      ]),
-                      const SizedBox(height: 10),
-                      if (_vm.posts.isEmpty)
-                        const _KosongForum()
-                      else
-                        for (final topik in _vm.posts)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _KartuTopik(
-                                topik: topik, onTap: () => _bukaTopik(topik)),
-                          ),
-                    ],
+                    ]),
+                    const SizedBox(height: 12),
+                    if (_vm.posts.isEmpty)
+                      const _KosongForum()
+                    else
+                      for (final topik in _vm.posts)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _KartuTopik(
+                              topik: topik, onTap: () => _bukaTopik(topik)),
+                        ),
                   ],
-                ),
+                ],
               ),
             ),
-          ]),
-        ),
-      );
+          ),
+        ]),
+      ),
+    );
+  }
 
   Future<void> _bukaTopik(PostForum topik) async {
     if (topik.id != null) {
@@ -188,26 +187,32 @@ class _ForumPageState extends State<ForumPage> {
     ));
   }
 
-  Widget _intro() => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.sky200),
-          gradient: const LinearGradient(
-              colors: [Color(0xFFE0F2FE), Color(0xFFF1F9FF)]),
-        ),
+  Widget _intro() => LiquidGlassBox(
+        enableBlur: false,
+        radius: 26,
+        padding: const EdgeInsets.all(18),
+        colors: const [Color(0xFFD9EEFD), Color(0xFFF3F9FF)],
+        borderColor: Colors.white.withValues(alpha: 0.94),
         child: Row(children: [
-          const WilisLogo(width: 46),
-          const SizedBox(width: 12),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.outlineSoft),
+            ),
+            child: const WilisLogo(width: 42),
+          ),
+          const SizedBox(width: 14),
           Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                 Text('Ruang Diskusi Wilis',
                     style: serif(19, color: AppColors.primaryDark)),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text('Tanya, berbagi temuan, dan diskusikan buku bersama.',
-                    style: sans(12, color: AppColors.body)),
+                    style: sans(12.5, color: AppColors.body, height: 1.4)),
               ])),
         ]),
       );
@@ -219,61 +224,83 @@ class _KartuTopik extends StatelessWidget {
   const _KartuTopik({required this.topik, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.slate200)),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                _ForumAvatar(path: topik.avatar, size: 38),
-                const SizedBox(width: 9),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(topik.nama,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: sans(13,
-                              weight: FontWeight.w700, color: AppColors.ink)),
-                      Text(topik.waktu,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: sans(11, color: AppColors.muted)),
-                    ])),
-                const Icon(Icons.chevron_right, color: AppColors.muted),
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x090284C7),
+              blurRadius: 14,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Material(
+          color: AppColors.surfaceCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: const BorderSide(color: AppColors.outlineSoft),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child:
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  _ForumAvatar(path: topik.avatar, size: 40),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                        Text(topik.nama,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: sans(13.5,
+                                weight: FontWeight.w700, color: AppColors.ink)),
+                        Text(topik.waktu,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: sans(11, color: AppColors.muted)),
+                      ])),
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: const BoxDecoration(
+                      color: AppColors.surfaceContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.chevron_right_rounded, size: 19, color: AppColors.primaryDark),
+                  ),
+                ]),
+                const SizedBox(height: 12),
+                Text(topik.judul.isEmpty ? 'Diskusi baru' : topik.judul,
+                    style:
+                        sans(16, weight: FontWeight.w800, color: AppColors.ink)),
+                const SizedBox(height: 5),
+                Text(topik.isi,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: sans(13, height: 1.45, color: AppColors.body)),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Pill(
+                    '${topik.komentar} balasan',
+                    icon: Icons.chat_bubble_outline_rounded,
+                    background: AppColors.surfaceContainer,
+                    foreground: AppColors.primaryDark,
+                    fontSize: 11.5,
+                    letterSpacing: 0,
+                  ),
+                  const Spacer(),
+                  Text('Lihat diskusi ›',
+                      style: sans(12.5,
+                          weight: FontWeight.w700, color: AppColors.primary)),
+                ]),
               ]),
-              const SizedBox(height: 12),
-              Text(topik.judul.isEmpty ? 'Diskusi baru' : topik.judul,
-                  style:
-                      sans(16, weight: FontWeight.w800, color: AppColors.ink)),
-              const SizedBox(height: 5),
-              Text(topik.isi,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: sans(13, height: 1.45, color: AppColors.body)),
-              const SizedBox(height: 12),
-              Row(children: [
-                const Icon(Icons.chat_bubble_outline,
-                    size: 16, color: AppColors.primary),
-                const SizedBox(width: 6),
-                Text('${topik.komentar} balasan',
-                    style: sans(12,
-                        weight: FontWeight.w600, color: AppColors.primary)),
-                const Spacer(),
-                Text('Lihat diskusi',
-                    style: sans(12,
-                        weight: FontWeight.w700, color: AppColors.primary)),
-              ]),
-            ]),
+            ),
           ),
         ),
       );
@@ -317,32 +344,32 @@ class _HalamanTopikState extends State<_HalamanTopik> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFFAF8FF),
+        backgroundColor: AppColors.pageSoft,
         appBar: AppBar(
             title: const Text('Diskusi Topik'),
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.glassFill,
             foregroundColor: AppColors.ink),
         body: Column(children: [
           Expanded(
               child: ListView(padding: const EdgeInsets.all(16), children: [
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.slate200)),
+                  color: AppColors.surfaceCard,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.outlineSoft)),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(children: [
-                      _ForumAvatar(path: widget.topik.avatar, size: 38),
-                      const SizedBox(width: 9),
+                      _ForumAvatar(path: widget.topik.avatar, size: 40),
+                      const SizedBox(width: 10),
                       Expanded(
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                             Text(widget.topik.nama,
-                                style: sans(13,
+                                style: sans(13.5,
                                     weight: FontWeight.w700,
                                     color: AppColors.ink)),
                             Text(widget.topik.waktu,
@@ -354,7 +381,7 @@ class _HalamanTopikState extends State<_HalamanTopik> {
                         widget.topik.judul.isEmpty
                             ? 'Diskusi'
                             : widget.topik.judul,
-                        style: sans(16,
+                        style: sans(17,
                             weight: FontWeight.w800, color: AppColors.ink)),
                     const SizedBox(height: 8),
                     Text(widget.topik.isi,
@@ -369,8 +396,9 @@ class _HalamanTopikState extends State<_HalamanTopik> {
               Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14)),
+                      color: AppColors.surfaceCard,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: AppColors.outlineSoft)),
                   child: Text(
                       'Belum ada balasan. Jadilah yang pertama menanggapi topik ini.',
                       style: sans(13, color: AppColors.muted)))
@@ -380,15 +408,10 @@ class _HalamanTopikState extends State<_HalamanTopik> {
           SafeArea(
               top: false,
               child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                decoration: const BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                          color: Color(0x12000000),
-                          blurRadius: 10,
-                          offset: Offset(0, -2))
-                    ]),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                decoration: BoxDecoration(
+                    color: AppColors.glassFill,
+                    border: const Border(top: BorderSide(color: AppColors.outlineSoft))),
                 child: Row(children: [
                   Expanded(
                       child: TextField(
@@ -399,17 +422,17 @@ class _HalamanTopikState extends State<_HalamanTopik> {
                     decoration: InputDecoration(
                         hintText: 'Tulis balasan...',
                         filled: true,
-                        fillColor: AppColors.slate100,
+                        fillColor: AppColors.surfaceContainer,
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 11),
+                            horizontal: 18, vertical: 12),
                         border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
                             borderSide: BorderSide.none)),
                   )),
                   const SizedBox(width: 8),
                   SizedBox(
-                      width: 44,
-                      height: 44,
+                      width: 46,
+                      height: 46,
                       child: FilledButton(
                         onPressed: _mengirim ? null : _kirim,
                         style: FilledButton.styleFrom(
@@ -422,7 +445,7 @@ class _HalamanTopikState extends State<_HalamanTopik> {
                                 height: 18,
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2, color: Colors.white))
-                            : const Icon(Icons.send, size: 19),
+                            : const Icon(Icons.send_rounded, size: 19),
                       )),
                 ]),
               )),
@@ -435,12 +458,12 @@ class _KartuBalasan extends StatelessWidget {
   const _KartuBalasan({required this.balasan});
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 9),
-        padding: const EdgeInsets.all(13),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: AppColors.slate200)),
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.outlineSoft)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _ForumAvatar(path: balasan.avatar, size: 36),
           const SizedBox(width: 10),
@@ -538,8 +561,8 @@ class _FormTopikBaruState extends State<_FormTopikBaru> {
           padding: EdgeInsets.fromLTRB(
               18, 14, 18, 18 + MediaQuery.viewInsetsOf(context).bottom),
           decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+              color: AppColors.surfaceLow,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
           child: SingleChildScrollView(
               child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -550,7 +573,7 @@ class _FormTopikBaruState extends State<_FormTopikBaru> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                            color: AppColors.slate200,
+                            color: AppColors.outlineSoft,
                             borderRadius: BorderRadius.circular(4)))),
                 const SizedBox(height: 16),
                 Text('Memulai Topik Baru',
@@ -573,10 +596,10 @@ class _FormTopikBaruState extends State<_FormTopikBaru> {
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => setState(() {}),
                     decoration: _dekorasi('Ceritakan topik diskusimu')),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 SizedBox(
                     width: double.infinity,
-                    height: 46,
+                    height: 50,
                     child: FilledButton.icon(
                       onPressed:
                           _judul.text.trim().isEmpty || _isi.text.trim().isEmpty
@@ -587,12 +610,11 @@ class _FormTopikBaruState extends State<_FormTopikBaru> {
                                   }),
                       icon: const Icon(Icons.add_comment_outlined),
                       label: Text('Mulai Topik',
-                          style: sans(14,
+                          style: sans(14.5,
                               weight: FontWeight.w700, color: Colors.white)),
                       style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primaryDark,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(13))),
+                          shape: const StadiumBorder()),
                     )),
               ])),
         ),
@@ -601,17 +623,17 @@ class _FormTopikBaruState extends State<_FormTopikBaru> {
   InputDecoration _dekorasi(String hint) => InputDecoration(
         hintText: hint,
         filled: true,
-        fillColor: AppColors.sky50,
+        fillColor: AppColors.surfaceCard,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
-            borderSide: const BorderSide(color: AppColors.sky200)),
+            borderRadius: BorderRadius.circular(18),
+            borderSide: const BorderSide(color: AppColors.outlineSoft)),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
-            borderSide: const BorderSide(color: AppColors.sky200)),
+            borderRadius: BorderRadius.circular(18),
+            borderSide: const BorderSide(color: AppColors.outlineSoft)),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.4)),
+            borderRadius: BorderRadius.circular(18),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
       );
 }

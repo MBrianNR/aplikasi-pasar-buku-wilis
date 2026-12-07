@@ -79,8 +79,8 @@ class _WishlistPageState extends State<WishlistPage> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            color: AppColors.surfaceLow,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -194,7 +194,7 @@ class _WishlistPageState extends State<WishlistPage> {
         return Scaffold(
           backgroundColor: AppColors.pageSoft,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.glassFill,
             foregroundColor: AppColors.ink,
             elevation: 0,
             scrolledUnderElevation: 0,
@@ -213,7 +213,8 @@ class _WishlistPageState extends State<WishlistPage> {
             onPressed: _bukaTambahCatatanSheet,
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
-            icon: const Icon(Icons.add),
+            shape: const StadiumBorder(),
+            icon: const Icon(Icons.add_rounded),
             label: Text('Catat Buku Impian',
                 style: sans(13.5, weight: FontWeight.w700, color: Colors.white)),
           ),

@@ -179,20 +179,8 @@ class _LoginPageState extends State<LoginPage> {
                         child: Text('Lupa Kata Sandi', style: sans(12.5, weight: FontWeight.w700, color: AppColors.primaryDark)),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primaryDark.withAlpha(60),
-                            blurRadius: 12,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
-                      ),
-                      child: PrimaryButton(text: 'Masuk', color: AppColors.primaryDark, onPressed: _masuk),
-                    ),
+                    const SizedBox(height: 6),
+                    PrimaryButton(text: 'Masuk', color: AppColors.primaryDark, onPressed: _masuk),
                     const SizedBox(height: 18),
                     Row(children: [
                       const Expanded(child: Divider()),
@@ -300,8 +288,8 @@ class _TombolSosial extends StatelessWidget {
     required this.onTap,
     required this.leading,
     required this.text,
-    this.height = 48,
-    this.radius = 14,
+    this.height = 50,
+    this.radius = 999,
   });
 
   @override
@@ -310,7 +298,8 @@ class _TombolSosial extends StatelessWidget {
         child: OutlinedButton(
           onPressed: onTap,
           style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: AppColors.slate200),
+            backgroundColor: AppColors.surfaceCard,
+            side: const BorderSide(color: AppColors.outlineSoft),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
             foregroundColor: AppColors.ink,
           ),

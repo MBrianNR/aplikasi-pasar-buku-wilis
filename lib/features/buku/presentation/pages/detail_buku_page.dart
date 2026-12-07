@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
@@ -40,18 +42,17 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
   bool _wishlistLokal = false;
   int _fotoTerpilih = 0;
   String? _fotoTokoUrl;
-  String? _jamOperasional;
-  String? _statusOperasional;
   late List<BukuTemuan> _rekomendasi;
 
   @override
   void initState() {
     super.initState();
     _fotoTokoUrl = widget.buku.fotoTokoUrl;
-    _jamOperasional = widget.buku.jamBuka;
     _rekomendasi = widget.rekomendasi;
     _muatRekomendasi();
-    _muatInfoToko();
+    if (_fotoTokoUrl?.trim().isNotEmpty != true) {
+      _muatFotoToko();
+    }
   }
 
   Future<void> _muatRekomendasi() async {
@@ -116,29 +117,21 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     );
   }
 
-  Future<void> _muatInfoToko() async {
+  Future<void> _muatFotoToko() async {
     final kode = _kodeKios;
     if (kode.isEmpty) return;
     try {
       final daftar = await Injection.get<GetDaftarKiosUseCase>().refresh();
       for (final kios in daftar) {
         if (kios.kode.toUpperCase() == kode.toUpperCase()) {
-          if (mounted) {
-            setState(() {
-              _statusOperasional = kios.statusOperasional;
-              if (kios.avatar?.trim().isNotEmpty == true) {
-                _fotoTokoUrl = kios.avatar;
-              }
-              if (kios.jamOperasional?.trim().isNotEmpty == true) {
-                _jamOperasional = kios.jamOperasional;
-              }
-            });
+          if (mounted && kios.avatar?.trim().isNotEmpty == true) {
+            setState(() => _fotoTokoUrl = kios.avatar);
           }
           return;
         }
       }
     } catch (_) {
-      // Informasi awal tetap ditampilkan jika data kios gagal dimuat.
+      // Detail buku tetap dapat dibuka meski foto toko gagal dimuat.
     }
   }
 
@@ -157,27 +150,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
   }
 
   String get _labelKios => _kodeKios.isEmpty ? '' : 'Kios $_kodeKios';
-
-  String get _jamOperasionalTampil => (_jamOperasional ?? '')
-      .replaceFirst(RegExp(r'\s*WIB\s*$', caseSensitive: false), '')
-      .trim();
-
-  String get _labelStatusToko {
-    final jam = _jamOperasionalTampil;
-    return switch (_statusOperasional) {
-      'buka' => jam.isEmpty ? 'Buka hari ini' : 'Buka hari ini ($jam WIB)',
-      'tutup' => 'Tutup',
-      'tutup_sementara' => 'Tutup sementara',
-      _ => jam.isEmpty || jam.toLowerCase() == 'tidak dicantumkan'
-          ? 'Jam operasional: Tidak dicantumkan'
-          : 'Jam operasional: $jam WIB',
-    };
-  }
-
-  Color get _warnaStatusToko =>
-      _statusOperasional == 'tutup' || _statusOperasional == 'tutup_sementara'
-          ? AppColors.like
-          : AppColors.green;
 
   bool get _disimpan =>
       _koleksi?.isBukuTersimpan(widget.buku) ?? _disimpanLokal;
@@ -223,18 +195,14 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.pageSoft,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.glassFill,
         foregroundColor: AppColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        title: Column(
-          children: [
-            Text('Detail Buku', style: sans(16, weight: FontWeight.w700)),
-          ],
-        ),
+        title: Text('Detail Buku', style: serif(19)),
       ),
       body: Column(
         children: [
@@ -258,88 +226,92 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
               ],
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.07),
-                    blurRadius: 12,
-                    offset: const Offset(0, -3),
+          ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.86),
+                  border: Border(
+                    top: BorderSide(color: AppColors.outlineSoft.withValues(alpha: 0.9)),
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  SizedBox(
-                    key: _wishlistBtnKey,
-                    width: 48,
-                    height: 48,
-                    child: OutlinedButton(
-                      onPressed: _toggleWishlist,
-                      style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        backgroundColor: _diWishlist
-                            ? const Color(0xFFFFE4E6)
-                            : AppColors.sky50,
-                        side: BorderSide(
-                          color: _diWishlist ? AppColors.like : AppColors.sky200,
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0D0284C7),
+                      blurRadius: 16,
+                      offset: Offset(0, -4),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          key: _wishlistBtnKey,
+                          width: 48,
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: _toggleWishlist,
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              backgroundColor: _diWishlist
+                                  ? const Color(0xFFFFE4E6)
+                                  : AppColors.surfaceContainer,
+                              side: BorderSide(
+                                color: _diWishlist ? AppColors.like : AppColors.outlineSoft,
+                              ),
+                              shape: const CircleBorder(),
+                            ),
+                            child: Icon(
+                              _diWishlist ? Icons.favorite : Icons.favorite_border,
+                              color: _diWishlist ? AppColors.like : AppColors.ink,
+                            ),
+                          ),
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(13),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          key: _simpanBtnKey,
+                          width: 48,
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: _toggleSimpan,
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              backgroundColor: _disimpan
+                                  ? AppColors.sky100
+                                  : AppColors.surfaceContainer,
+                              side: BorderSide(
+                                color: _disimpan ? AppColors.primary : AppColors.outlineSoft,
+                              ),
+                              shape: const CircleBorder(),
+                            ),
+                            child: Icon(
+                              _disimpan ? Icons.bookmark : Icons.bookmark_border,
+                              color: _disimpan ? AppColors.primary : AppColors.ink,
+                            ),
+                          ),
                         ),
-                      ),
-                      child: Icon(
-                        _diWishlist ? Icons.favorite : Icons.favorite_border,
-                        color: _diWishlist ? AppColors.like : AppColors.ink,
-                      ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: _chatPenjual,
+                            icon: const Icon(Icons.chat_outlined),
+                            label: const Text('Chat Penjual'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              minimumSize: const Size.fromHeight(48),
+                              shape: const StadiumBorder(),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    key: _simpanBtnKey,
-                    width: 48,
-                    height: 48,
-                    child: OutlinedButton(
-                      onPressed: _toggleSimpan,
-                      style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        backgroundColor:
-                            _disimpan ? AppColors.sky100 : AppColors.sky50,
-                        side: BorderSide(
-                          color:
-                              _disimpan ? AppColors.primary : AppColors.sky200,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                      ),
-                      child: Icon(
-                        _disimpan ? Icons.bookmark : Icons.bookmark_border,
-                        color: _disimpan ? AppColors.primary : AppColors.ink,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _chatPenjual,
-                      icon: const Icon(Icons.chat_outlined),
-                      label: const Text('Chat Penjual'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -507,30 +479,31 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
           const Divider(height: 22),
           Row(
             children: [
-              Icon(Icons.access_time, size: 16, color: _warnaStatusToko),
+              const Icon(Icons.access_time, size: 16, color: AppColors.green),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  _labelStatusToko,
-                  style: sans(12, color: _warnaStatusToko),
-                ),
+                    _display(buku.jamBuka) == 'Tidak dicantumkan'
+                        ? 'Jam operasional: Tidak dicantumkan'
+                        : 'Buka hari ini (${buku.jamBuka} WIB)',
+                    style: sans(12, color: AppColors.body)),
               ),
             ],
           ),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            height: 42,
+            height: 44,
             child: OutlinedButton.icon(
               onPressed: _kunjungiKios,
               icon: const Icon(Icons.explore_outlined, size: 17),
               label: Text('Profil Toko',
                   style: sans(12.5, weight: FontWeight.w700)),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                foregroundColor: AppColors.primaryDark,
+                backgroundColor: AppColors.surfaceLow,
+                side: const BorderSide(color: AppColors.sky200),
+                shape: const StadiumBorder(),
               ),
             ),
           ),
@@ -654,22 +627,26 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
           ),
         ),
         child: Material(
-          color: Colors.white,
+          color: AppColors.surfaceCard,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: AppColors.slate200),
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: AppColors.outlineSoft),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
+                height: 148,
                 width: double.infinity,
-                height: 150,
-                child: ColoredBox(
-                  color: Colors.white,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(7, 7, 7, 0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceLow,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    padding: const EdgeInsets.all(6),
                     child: Center(
                       child: AspectRatio(
                         aspectRatio: 3 / 4,
@@ -778,18 +755,18 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
 
   Widget _card(
           {required Widget child,
-          EdgeInsets padding = const EdgeInsets.all(14)}) =>
+          EdgeInsets padding = const EdgeInsets.all(16)}) =>
       Container(
         padding: padding,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.sky200),
-          boxShadow: [
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.outlineSoft),
+          boxShadow: const [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.025),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: Color(0x090284C7),
+              blurRadius: 14,
+              offset: Offset(0, 4),
             ),
           ],
         ),
@@ -832,7 +809,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
                 'status': kiosTerpilih.menungguVerifikasi ? 'pending' : 'buka',
                 'status_operasional': kiosTerpilih.statusOperasional,
                 'foto_toko_url': kiosTerpilih.avatar,
-                'jam_operasional': kiosTerpilih.jamOperasional,
               },
             ),
           ),

@@ -42,9 +42,9 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
   Widget build(BuildContext context) {
     final k = widget.kategori;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.pageSoft,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.glassFill,
         foregroundColor: AppColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -137,10 +137,10 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
         .toList();
 
     return Material(
-      color: Colors.white,
+      color: AppColors.surfaceCard,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.slate200),
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: AppColors.outlineSoft),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -158,10 +158,14 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: ColoredBox(
-                      color: Colors.white,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(7, 7, 7, 0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceLow,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        padding: const EdgeInsets.all(6),
                         child: Center(
                           child: AspectRatio(
                             aspectRatio: 3 / 4,

@@ -295,7 +295,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.pageSoft,
         body: SafeArea(
           child: Column(children: [
             _header(),
@@ -306,7 +306,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
                   children: [
                     _profilToko(),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     if (!widget.hanyaLihat) SizedBox(
                       height: 48,
                       child: FilledButton.icon(
@@ -322,7 +322,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
                         label: Text('+ Tambah Buku Baru', style: sans(15, weight: FontWeight.w700, color: Colors.white)),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primaryDark,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                          shape: const StadiumBorder(),
                         ),
                       ),
                     ),
@@ -357,23 +357,36 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
       );
 
   Widget _header() => Container(
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: AppColors.slate200))),
+        height: 58,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: const BoxDecoration(
+          color: AppColors.glassFill,
+          border: Border(bottom: BorderSide(color: AppColors.outlineSoft)),
+        ),
         child: Row(children: [
-          IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, color: AppColors.primaryDark)),
-          Expanded(child: Text(widget.hanyaLihat ? 'Profil Toko' : 'Toko Saya', textAlign: TextAlign.center, style: sans(17, weight: FontWeight.w700))),
+          Material(
+            color: AppColors.surfaceContainer,
+            shape: const CircleBorder(),
+            child: IconButton(
+              onPressed: () => Navigator.maybePop(context),
+              icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primaryDark, size: 20),
+            ),
+          ),
+          Expanded(child: Text(widget.hanyaLihat ? 'Profil Toko' : 'Toko Saya', textAlign: TextAlign.center, style: serif(19))),
           const WilisBookmarkButton(),
           const ChatNotificationsBell(),
         ]),
       );
 
   Widget _profilToko() => Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.sky200),
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.outlineSoft),
+          boxShadow: const [
+            BoxShadow(color: Color(0x090284C7), blurRadius: 12, offset: Offset(0, 4)),
+          ],
         ),
         child: Row(children: [
           CircleAvatar(
@@ -436,12 +449,12 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
       );
 
   Widget _pencarian() => Container(
-        height: 46,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.sky200),
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppColors.outlineSoft),
         ),
         child: Row(children: [
           const Icon(Icons.search, size: 20, color: AppColors.primaryDark),
@@ -509,18 +522,21 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   Widget _kartuBuku(Buku buku) => GestureDetector(
         onTap: widget.hanyaLihat ? () => _bukaDetailBuku(buku) : null,
         child: Container(
-        padding: EdgeInsets.all(widget.hanyaLihat ? 6 : 9),
+        padding: EdgeInsets.all(widget.hanyaLihat ? 7 : 10),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: AppColors.slate200),
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.outlineSoft),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
             height: 165,
             width: double.infinity,
-            child: ColoredBox(
-              color: Colors.white,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLow,
+                borderRadius: BorderRadius.circular(15),
+              ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
                 child: Center(

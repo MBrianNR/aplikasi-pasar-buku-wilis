@@ -146,139 +146,199 @@ class _BerandaPageState extends State<BerandaPage> {
         ),
       );
 
-  Widget _isi() => Column(children: [
-        const WilisHeader(
-            title: 'Pasar Buku Wilis',
-            subtitle: 'MALANG • SEJAK 1980-AN',
-            titleSize: 18),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            children: [
-              _hero(),
-              const SizedBox(height: 16),
-              _pencarian(),
-              const SizedBox(height: 24),
-              _judulKategori(),
-              const SizedBox(height: 12),
-              _kategoriUnggulan(),
-              const SizedBox(height: 28),
-              Text('Temuan Istimewa Hari Ini',
-                  style:
-                      sans(18, weight: FontWeight.w700, color: AppColors.ink)),
-              const SizedBox(height: 2),
-              Text('Kurasi langsung dari tumpukan kios Wilis',
-                  style: sans(12.5, color: AppColors.muted)),
-              const SizedBox(height: 14),
-              _temuan(),
-            ],
-          ),
+  Widget _isi() {
+    final bawahAman = 110 + MediaQuery.paddingOf(context).bottom;
+    return Column(children: [
+      const WilisHeader(
+          title: 'Pasar Buku Wilis',
+          subtitle: 'MALANG • SEJAK 1980-AN',
+          titleSize: 18),
+      Expanded(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, bawahAman),
+          children: [
+            _hero(),
+            const SizedBox(height: 16),
+            _pencarian(),
+            const SizedBox(height: 24),
+            _judulKategori(),
+            const SizedBox(height: 12),
+            _kategoriUnggulan(),
+            const SizedBox(height: 28),
+            Text('Temuan Istimewa Hari Ini',
+                style: sans(18, weight: FontWeight.w800, color: AppColors.ink)),
+            const SizedBox(height: 2),
+            Text('Kurasi langsung dari tumpukan kios Wilis',
+                style: sans(12.5, color: AppColors.muted)),
+            const SizedBox(height: 14),
+            _temuan(),
+          ],
         ),
-      ]);
+      ),
+    ]);
+  }
 
   Widget _hero() => Container(
-        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.sky200),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.92), width: 1.4),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFE6F4FD), Color(0xFFF4FAFF)],
+            colors: [Color(0xFFD6EEFC), Color(0xFFEDF6FE), Color(0xFFFFFFFF)],
           ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x140284C7),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+            ),
+          ],
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Pill(
-            'Cagar Literasi Malang',
-            icon: Icons.check_circle,
-            background: Color(0xFFCDE8F8),
-            foreground: AppColors.primaryDark,
-            fontSize: 12,
-            weight: FontWeight.w600,
-            letterSpacing: 0,
-          ),
-          const SizedBox(height: 14),
-          Text('Temukan Harta Karun\nPustaka Nusantara',
-              style: serif(24, height: 1.25)),
-          const SizedBox(height: 10),
-          Text(
-            'Lebih dari 60 kios buku antik, literatur langka, dan buku teks tersambung langsung dengan penjual Wilis.',
-            style: sans(13.5, color: AppColors.body, height: 1.5),
-          ),
-          const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColors.sky200),
-          const SizedBox(height: 12),
-          Row(children: [
-            Container(
-              width: 9,
-              height: 9,
+        clipBehavior: Clip.antiAlias,
+        child: Stack(children: [
+          Positioned(
+            right: -28,
+            top: -28,
+            child: Container(
+              width: 130,
+              height: 130,
               decoration: BoxDecoration(
-                color: _denahVm.kiosTersinkron
-                    ? const Color(0xFF10B981)
-                    : AppColors.slate200,
                 shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [
+                  AppColors.sky400.withValues(alpha: 0.24),
+                  AppColors.sky400.withValues(alpha: 0.0),
+                ]),
               ),
             ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                _denahVm.kiosTersinkron
-                    ? '$_jumlahKiosBukaHariIni Kios Buka Hari Ini'
-                    : _denahVm.kiosGagalDimuat
-                        ? 'Data kios belum tersedia'
-                        : 'Memuat status kios...',
-                style:
-                    sans(12.5, weight: FontWeight.w700, color: AppColors.ink),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+          ),
+          Positioned(
+            left: -20,
+            bottom: -36,
+            child: Container(
+              width: 110,
+              height: 110,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [
+                  AppColors.primary.withValues(alpha: 0.14),
+                  AppColors.primary.withValues(alpha: 0.0),
+                ]),
               ),
             ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                _denahVm.kiosGagalDimuat && _denahVm.kiosTersinkron
-                    ? 'Data terakhir; gagal menyinkronkan'
-                    : 'Status kios diperbarui otomatis',
-                textAlign: TextAlign.right,
-                style: sans(10.5, color: AppColors.muted),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Pill(
+                'Cagar Literasi Malang',
+                icon: Icons.verified_rounded,
+                background: Colors.white.withValues(alpha: 0.78),
+                foreground: AppColors.primaryDark,
+                borderColor: Colors.white.withValues(alpha: 0.95),
+                fontSize: 12,
+                weight: FontWeight.w700,
+                letterSpacing: 0,
               ),
-            ),
-          ]),
+              const SizedBox(height: 14),
+              Text('Temukan Harta Karun\nPustaka Nusantara',
+                  style: serif(25, height: 1.22)),
+              const SizedBox(height: 10),
+              Text(
+                'Lebih dari 60 kios buku antik, literatur langka, dan buku teks tersambung langsung dengan penjual Wilis.',
+                style: sans(13.5, color: AppColors.body, height: 1.5),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+                ),
+                child: Row(children: [
+                  Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: _denahVm.kiosTersinkron
+                          ? const Color(0xFF10B981)
+                          : AppColors.slate200,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      _denahVm.kiosTersinkron
+                          ? '$_jumlahKiosBukaHariIni Kios Buka Hari Ini'
+                          : _denahVm.kiosGagalDimuat
+                              ? 'Data kios belum tersedia'
+                              : 'Memuat status kios...',
+                      style: sans(12.5, weight: FontWeight.w700, color: AppColors.ink),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      _denahVm.kiosGagalDimuat && _denahVm.kiosTersinkron
+                          ? 'Data terakhir; gagal menyinkronkan'
+                          : 'Diperbarui otomatis',
+                      textAlign: TextAlign.right,
+                      style: sans(10.5, color: AppColors.muted),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
         ]),
       );
 
-  Widget _pencarian() => Row(children: [
-        Expanded(
-          child: TextField(
-            controller: _cari,
-            onChanged: (_) => setState(() {}),
-            style: sans(14, color: AppColors.ink),
-            decoration: InputDecoration(
-              hintText: 'Cari judul, pengarang, komik, atau kaset...',
-              hintStyle: sans(13.5, color: const Color(0xFF94A3B8)),
-              prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppColors.sky200),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppColors.sky200),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide:
-                    const BorderSide(color: AppColors.primary, width: 1.5),
-              ),
+  Widget _pencarian() => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0D0284C7),
+              blurRadius: 16,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: TextField(
+          controller: _cari,
+          onChanged: (_) => setState(() {}),
+          style: sans(14, color: AppColors.ink),
+          decoration: InputDecoration(
+            hintText: 'Cari judul, pengarang, komik, atau kaset...',
+            hintStyle: sans(13.5, color: const Color(0xFF94A3B8)),
+            prefixIcon: const Padding(
+              padding: EdgeInsets.only(left: 8),
+              child: Icon(Icons.search_rounded, color: AppColors.primary),
+            ),
+            filled: true,
+            fillColor: AppColors.surfaceCard,
+            contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(999),
+              borderSide: const BorderSide(color: AppColors.outlineSoft),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(999),
+              borderSide: const BorderSide(color: AppColors.outlineSoft),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(999),
+              borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
             ),
           ),
         ),
-      ]);
+      );
 
   Widget _judulKategori() => Row(children: [
         Expanded(
@@ -288,7 +348,7 @@ class _BerandaPageState extends State<BerandaPage> {
             children: [
               Text(
                 'Kategori Pilihan',
-                style: sans(18, weight: FontWeight.w700, color: AppColors.ink),
+                style: sans(18, weight: FontWeight.w800, color: AppColors.ink),
               ),
               Text(
                 '${_kategoriRingkasList.length} Lorong Tematik',
@@ -298,68 +358,99 @@ class _BerandaPageState extends State<BerandaPage> {
           ),
         ),
         const SizedBox(width: 8),
-        GestureDetector(
-          onTap: () => widget.onNavigate(NavTab.kategori),
-          child: Text(
-            'Lihat Semua ›',
-            style: sans(13, weight: FontWeight.w700, color: AppColors.primary),
+        Material(
+          color: AppColors.surfaceContainer,
+          borderRadius: BorderRadius.circular(999),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: () => widget.onNavigate(NavTab.kategori),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Text(
+                'Lihat Semua ›',
+                style: sans(12, weight: FontWeight.w700, color: AppColors.primaryDark),
+              ),
+            ),
           ),
         ),
       ]);
 
-  Widget _kategoriUnggulan() => GestureDetector(
-        onTap: () => widget.onNavigate(NavTab.kategori),
-        child: SoftCard(
-          color: const Color(0xFFEFF7FD),
-          padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Pill(
-                    'PALING BANYAK DICARI',
-                    background: AppColors.sky200,
-                    foreground: AppColors.primaryDark,
-                    fontSize: 10,
-                    letterSpacing: 0.6,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Novel & Sastra Klasik',
-                    style: sans(18, weight: FontWeight.w700, color: AppColors.ink),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Pramoedya, Mochtar Lubis, Rosihan Anwar',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: sans(12.5, color: AppColors.muted),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    _teksUnggulan(),
-                    style: sans(13, weight: FontWeight.w700, color: AppColors.primary),
-                  ),
-                ],
+  Widget _kategoriUnggulan() => Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(26),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(26),
+          onTap: () => widget.onNavigate(NavTab.kategori),
+          child: SoftCard(
+            radius: 26,
+            color: AppColors.surfaceCard,
+            borderColor: AppColors.sky200.withValues(alpha: 0.75),
+            padding: const EdgeInsets.all(18),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Pill(
+                      'PALING BANYAK DICARI',
+                      background: AppColors.surfaceContainerHigh,
+                      foreground: AppColors.primaryDark,
+                      borderColor: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 10,
+                      letterSpacing: 0.6,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Novel & Sastra Klasik',
+                      style: sans(18, weight: FontWeight.w800, color: AppColors.ink),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Pramoedya, Mochtar Lubis, Rosihan Anwar',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: sans(12.5, color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text(
+                        _teksUnggulan(),
+                        style: sans(13, weight: FontWeight.w700, color: AppColors.primary),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward_rounded, size: 15, color: AppColors.primary),
+                    ]),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.sky100,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.sky200),
+              const SizedBox(width: 12),
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.surfaceContainerHigh, Colors.white],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1.3),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x140284C7),
+                      blurRadius: 12,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.menu_book_rounded,
+                  color: AppColors.primaryDark,
+                  size: 26,
+                ),
               ),
-              child: const Icon(
-                Icons.menu_book_outlined,
-                color: AppColors.primary,
-                size: 26,
-              ),
-            ),
-          ]),
+            ]),
+          ),
         ),
       );
 
@@ -391,114 +482,129 @@ class _BerandaPageState extends State<BerandaPage> {
     );
   }
 
-  Widget _kartuBuku(BukuTemuan b) => GestureDetector(
-        onTap: () => _bukaDetailBuku(b),
+  Widget _kartuBuku(BukuTemuan b) => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0A0284C7),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
         child: Material(
-          color: Colors.white,
+          color: AppColors.surfaceCard,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: AppColors.slate200),
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: AppColors.outlineSoft),
           ),
           clipBehavior: Clip.antiAlias,
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(
-              width: double.infinity,
-              height: 150,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: ColoredBox(
-                      color: Colors.white,
+          child: InkWell(
+            onTap: () => _bukaDetailBuku(b),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: double.infinity,
+                height: 148,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-                        child: Center(
-                          child: AspectRatio(
-                            aspectRatio: 3 / 4,
-                            child: BukuCover(
-                              source: b.gambarUrl ?? b.gambar,
-                              fallbackAsset: b.gambar,
-                              fit: BoxFit.contain,
+                        padding: const EdgeInsets.fromLTRB(7, 7, 7, 0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceLow,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          padding: const EdgeInsets.all(6),
+                          child: Center(
+                            child: AspectRatio(
+                              aspectRatio: 3 / 4,
+                              child: BukuCover(
+                                source: b.gambarUrl ?? b.gambar,
+                                fallbackAsset: b.gambar,
+                                fit: BoxFit.contain,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: WishlistHeartButton(buku: b),
-                  ),
-                ],
+                    Positioned(
+                      top: 10,
+                      right: 10,
+                      child: WishlistHeartButton(buku: b),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(9, 5, 9, 6),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Pill(
-                        b.kategori.isEmpty ? 'Koleksi Buku' : b.kategori,
-                        fontSize: 9,
-                        letterSpacing: 0,
-                        weight: FontWeight.w500,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        b.judul,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: sans(12.5,
-                            weight: FontWeight.w700,
-                            color: AppColors.ink,
-                            height: 1.15),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(b.penulis,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: sans(10.5, color: AppColors.muted)),
-                      const SizedBox(height: 5),
-                      Text(
-                        b.harga,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: sans(12.5,
-                            weight: FontWeight.w700,
-                            color: AppColors.primary),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(children: [
-                        Icon(
-                          Icons.circle,
-                          size: 6,
-                          color: b.stokTersedia.toLowerCase().contains('habis')
-                              ? Colors.deepOrange
-                              : AppColors.green,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Pill(
+                          b.kategori.isEmpty ? 'Koleksi Buku' : b.kategori,
+                          fontSize: 9,
+                          letterSpacing: 0,
+                          weight: FontWeight.w600,
                         ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            b.stokTersedia == 'Stok habis'
-                                ? b.stokTersedia
-                                : 'Stok: ${b.stokTersedia}',
+                        const SizedBox(height: 4),
+                        Text(
+                          b.judul,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: sans(12.5,
+                              weight: FontWeight.w700,
+                              color: AppColors.ink,
+                              height: 1.15),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(b.penulis,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: sans(
-                              9,
-                              color: b.stokTersedia.toLowerCase().contains('habis')
-                                  ? Colors.deepOrange
-                                  : AppColors.green,
+                            style: sans(10.5, color: AppColors.muted)),
+                        const SizedBox(height: 5),
+                        Text(
+                          b.harga,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sans(12.5,
+                              weight: FontWeight.w800,
+                              color: AppColors.primary),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(children: [
+                          Icon(
+                            Icons.circle,
+                            size: 6,
+                            color: b.stokTersedia.toLowerCase().contains('habis')
+                                ? Colors.deepOrange
+                                : AppColors.green,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              b.stokTersedia == 'Stok habis'
+                                  ? b.stokTersedia
+                                  : 'Stok: ${b.stokTersedia}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: sans(
+                                9,
+                                color: b.stokTersedia.toLowerCase().contains('habis')
+                                    ? Colors.deepOrange
+                                    : AppColors.green,
+                              ),
                             ),
                           ),
-                        ),
+                        ]),
                       ]),
-                    ]),
+                ),
               ),
-            ),
-          ]),
+            ]),
+          ),
         ),
       );
 }
