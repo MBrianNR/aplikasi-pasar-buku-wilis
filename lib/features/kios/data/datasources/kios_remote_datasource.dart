@@ -33,7 +33,10 @@ class KiosRemoteDataSourceImpl implements KiosRemoteDataSource {
     return rows.whereType<Map>().map((row) {
       final json = Map<String, dynamic>.from(row);
       final status = json['status']?.toString().toLowerCase();
-      final statusOperasional = json['status_operasional']?.toString().toLowerCase() ??
+      // status_efektif = status_operasional + jam buka/tutup (WIB) yang dihitung backend
+      final statusOperasional = (json['status_efektif'] ?? json['status_operasional'])
+              ?.toString()
+              .toLowerCase() ??
           (status == 'tutup' ? 'tutup_sementara' : 'buka');
       final spesialisasi = json['spesialisasi'];
       return Kios(
@@ -42,6 +45,8 @@ class KiosRemoteDataSourceImpl implements KiosRemoteDataSource {
         pemilik: json['pemilik']?.toString() ?? '',
         avatar: json['foto_toko_url']?.toString(),
         jamOperasional: json['jam_operasional']?.toString(),
+        jamBuka: json['jam_buka']?.toString(),
+        jamTutup: json['jam_tutup']?.toString(),
         spesialisasi: spesialisasi is List
             ? spesialisasi.map((item) => item.toString()).toList()
             : const [],

@@ -40,6 +40,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   String _tahun = 'Belum dicantumkan';
   String _whatsapp = 'Belum dicantumkan';
   String _statusKios = 'Buka';
+  String _statusServer = 'buka'; // buka | tutup_sementara | tutup | di_luar_jam
   String _jamBuka = 'Senin - Minggu: 08.30 - 18.00 WIB';
   String? _fotoPath;
   String? _fotoUrl;
@@ -56,12 +57,18 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
     _nomorKios = 'Kios $_kiosId'.trim();
     _tahun = widget.kios['tahun_berdiri']?.toString() ?? _tahun;
     _whatsapp = widget.kios['whatsapp']?.toString() ?? _whatsapp;
-    _statusKios = switch (widget.kios['status_operasional'] ?? widget.kios['status']) {
-      'tutup' => 'Tutup',
+    final statusAwal = (widget.kios['status_operasional'] ?? widget.kios['status'])?.toString();
+    _statusServer = switch (statusAwal) {
+      'tutup' || 'di_luar_jam' || 'tutup_sementara' => statusAwal!,
+      _ => 'buka',
+    };
+    _statusKios = switch (_statusServer) {
+      'tutup' || 'di_luar_jam' => 'Tutup',
       'tutup_sementara' => 'Tutup Sementara',
       _ => 'Buka',
     };
-    _jamBuka = widget.kios['jam_operasional']?.toString() ?? _jamBuka;
+    _jamBuka = widget.kios['jam_operasional']?.toString() ??
+        (widget.hanyaLihat ? 'Tidak dicantumkan' : _jamBuka);
     _fotoUrl = widget.kios['foto_toko_url']?.toString();
     _stokVm = Injection.get<StokKategoriViewModel>();
     if (widget.hanyaLihat) {
@@ -163,6 +170,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
         jamBuka: _jamBuka,
         ringkasan: buku.deskripsi ?? 'Tidak dicantumkan',
         fotoTokoUrl: _fotoUrl,
+        statusToko: _statusServer,
       );
 
   void _bukaDetailBuku(Buku buku) {
@@ -231,11 +239,16 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
         _pemilik = kiosTersimpan['pemilik']?.toString() ?? profil.pemilik;
         _tahun = kiosTersimpan['tahun_berdiri']?.toString() ?? 'Belum dicantumkan';
         _whatsapp = kiosTersimpan['whatsapp']?.toString() ?? profil.whatsapp;
-        _statusKios = kiosTersimpan['status_operasional']?.toString() == 'tutup'
-            ? 'Tutup'
-            : kiosTersimpan['status_operasional']?.toString() == 'tutup_sementara'
-                ? 'Tutup Sementara'
-                : 'Buka';
+        _statusServer = switch (kiosTersimpan['status_operasional']?.toString()) {
+          'tutup' => 'tutup',
+          'tutup_sementara' => 'tutup_sementara',
+          _ => 'buka',
+        };
+        _statusKios = switch (_statusServer) {
+          'tutup' => 'Tutup',
+          'tutup_sementara' => 'Tutup Sementara',
+          _ => 'Buka',
+        };
         _jamBuka = kiosTersimpan['jam_operasional']?.toString() ?? profil.jam;
         _fotoUrl = fotoUrl;
         _fotoPath = null;
@@ -423,7 +436,12 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 7, children: [
                 Text(_namaToko, style: sans(16, weight: FontWeight.w700)),
-                Pill('Kios $_statusKios', background: const Color(0xFFE8FFF4), foreground: AppColors.green, fontSize: 10),
+                Pill(
+                  'Kios $_statusKios',
+                  background: _statusKios == 'Buka' ? const Color(0xFFE8FFF4) : const Color(0xFFFEE2E2),
+                  foreground: _statusKios == 'Buka' ? AppColors.green : const Color(0xFFB91C1C),
+                  fontSize: 10,
+                ),
               ]),
               const SizedBox(height: 8),
               Text('$_nomorKios • $_pemilik', style: sans(11, color: AppColors.muted)),

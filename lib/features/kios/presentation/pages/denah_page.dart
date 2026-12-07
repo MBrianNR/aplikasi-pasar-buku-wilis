@@ -718,6 +718,14 @@ class _DenahPageState extends State<DenahPage> {
                 const SizedBox(width: 6),
                 Expanded(child: Text(k.pemilik, style: sans(12.5, color: AppColors.body, height: 1.4))),
               ]),
+              if (k.rentangJam != null) ...[
+                const SizedBox(height: 4),
+                Row(children: [
+                  const Icon(Icons.schedule, size: 18, color: AppColors.primary),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text('Jam buka ${k.rentangJam} WIB', style: sans(12.5, color: AppColors.body, height: 1.4))),
+                ]),
+              ],
             ]),
           ),
         ]),
@@ -806,6 +814,7 @@ class _DenahPageState extends State<DenahPage> {
                     'pemilik': k.pemilik,
                     'status': k.menungguVerifikasi ? 'pending' : 'buka',
                     'status_operasional': k.statusOperasional,
+                    'jam_operasional': k.jamOperasional,
                     'foto_toko_url': k.avatar,
                   },
                 ),
@@ -907,7 +916,7 @@ class _DenahPageState extends State<DenahPage> {
       namaToko: kios.nama,
       pemilikToko: kios.pemilik,
       lokasiToko: 'Kios ${kios.kode}',
-      jamBuka: 'Tidak dicantumkan',
+      jamBuka: kios.rentangJam ?? 'Tidak dicantumkan',
       ringkasan: buku.deskripsi ?? 'Tidak dicantumkan',
       fotoTokoUrl: kios.avatar,
     );

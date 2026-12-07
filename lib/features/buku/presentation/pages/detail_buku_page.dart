@@ -12,11 +12,9 @@ import '../../../chat/domain/entities/produk_chat.dart';
 import '../../../chat/presentation/pages/chat_kios_page.dart';
 import '../../../kios/domain/entities/kios.dart';
 import '../../../kios/domain/usecases/get_daftar_kios_usecase.dart';
-import '../../../kios/presentation/pages/denah_page.dart';
 import '../../domain/entities/buku_temuan.dart';
 import '../viewmodels/koleksi_pribadi_viewmodel.dart';
 import '../../domain/usecases/get_buku_list_usecase.dart';
-import 'toko_saya_page.dart';
 import '../widgets/buku_cover.dart';
 
 class DetailBukuPage extends StatefulWidget {
@@ -42,6 +40,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
   bool _wishlistLokal = false;
   int _fotoTerpilih = 0;
   String? _fotoTokoUrl;
+  Kios? _kiosToko; // data kios dari backend (jam buka/tutup + status saat ini)
   late List<BukuTemuan> _rekomendasi;
 
   @override
@@ -50,9 +49,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     _fotoTokoUrl = widget.buku.fotoTokoUrl;
     _rekomendasi = widget.rekomendasi;
     _muatRekomendasi();
-    if (_fotoTokoUrl?.trim().isNotEmpty != true) {
-      _muatFotoToko();
-    }
+    _muatInfoToko();
   }
 
   Future<void> _muatRekomendasi() async {
@@ -117,22 +114,76 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
     );
   }
 
-  Future<void> _muatFotoToko() async {
+  /// Ambil foto, jam buka/tutup, dan status buka/tutup toko dari backend.
+  Future<void> _muatInfoToko() async {
     final kode = _kodeKios;
     if (kode.isEmpty) return;
     try {
       final daftar = await Injection.get<GetDaftarKiosUseCase>().refresh();
       for (final kios in daftar) {
         if (kios.kode.toUpperCase() == kode.toUpperCase()) {
-          if (mounted && kios.avatar?.trim().isNotEmpty == true) {
-            setState(() => _fotoTokoUrl = kios.avatar);
-          }
+          if (!mounted) return;
+          setState(() {
+            _kiosToko = kios;
+            if (_fotoTokoUrl?.trim().isNotEmpty != true &&
+                kios.avatar?.trim().isNotEmpty == true) {
+              _fotoTokoUrl = kios.avatar;
+            }
+          });
           return;
         }
       }
     } catch (_) {
-      // Detail buku tetap dapat dibuka meski foto toko gagal dimuat.
+      // Detail buku tetap dapat dibuka meski info toko gagal dimuat.
     }
+  }
+
+  /// Status toko: data terbaru dari backend, atau status yang dibawa dari halaman
+  /// sebelumnya (mis. Profil Toko) supaya tampilannya sama sejak awal dibuka.
+  String? get _statusToko => _kiosToko?.statusOperasional ?? widget.buku.statusToko;
+
+  /// Ambil rentang jam saja ("08.30 - 17.00") dari teks jam operasional,
+  /// sehingga akhiran "WIB" tidak tertulis dua kali.
+  String? get _rentangJamToko {
+    final dariBackend = _kiosToko?.rentangJam;
+    if (dariBackend != null) return dariBackend;
+    final teks = widget.buku.jamBuka.trim();
+    if (_display(teks) == 'Tidak dicantumkan') return null;
+    final cocok = RegExp(r'(\d{1,2})[.:](\d{2})\s*[-–—]\s*(\d{1,2})[.:](\d{2})')
+        .firstMatch(teks);
+    if (cocok != null) {
+      return '${cocok[1]}.${cocok[2]} - ${cocok[3]}.${cocok[4]}';
+    }
+    final tanpaWib = teks.replaceAll(RegExp(r'\s*WIB\s*', caseSensitive: false), ' ').trim();
+    return tanpaWib.isEmpty ? null : tanpaWib;
+  }
+
+  String get _teksJamToko {
+    final rentang = _rentangJamToko;
+    final status = _statusToko;
+    if (rentang == null) {
+      return switch (status) {
+        'tutup' => 'Tutup',
+        'tutup_sementara' => 'Tutup sementara',
+        'di_luar_jam' => 'Sedang tutup',
+        _ => 'Jam operasional: Tidak dicantumkan',
+      };
+    }
+    return switch (status) {
+      'tutup' => 'Tutup (jam operasional $rentang WIB)',
+      'tutup_sementara' => 'Tutup sementara (jam operasional $rentang WIB)',
+      'di_luar_jam' => _kiosToko?.jamBukaTampil != null
+          ? 'Sedang tutup, buka pukul ${_kiosToko!.jamBukaTampil} WIB'
+          : 'Sedang tutup (jam operasional $rentang WIB)',
+      _ => 'Buka hari ini ($rentang WIB)',
+    };
+  }
+
+  /// Hijau kalau toko buka, merah kalau tutup / tutup sementara.
+  Color get _warnaJamToko {
+    final status = _statusToko;
+    if (status == null) return AppColors.green;
+    return status == 'buka' ? AppColors.green : const Color(0xFFB91C1C);
   }
 
   String get _kodeKios {
@@ -479,33 +530,14 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
           const Divider(height: 22),
           Row(
             children: [
-              const Icon(Icons.access_time, size: 16, color: AppColors.green),
+              Icon(Icons.access_time, size: 16, color: _warnaJamToko),
               const SizedBox(width: 7),
               Expanded(
-                child: Text(
-                    _display(buku.jamBuka) == 'Tidak dicantumkan'
-                        ? 'Jam operasional: Tidak dicantumkan'
-                        : 'Buka hari ini (${buku.jamBuka} WIB)',
-                    style: sans(12, color: AppColors.body)),
+                child: Text(_teksJamToko,
+                    style: sans(12,
+                        weight: FontWeight.w600, color: _warnaJamToko)),
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: OutlinedButton.icon(
-              onPressed: _kunjungiKios,
-              icon: const Icon(Icons.explore_outlined, size: 17),
-              label: Text('Profil Toko',
-                  style: sans(12.5, weight: FontWeight.w700)),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryDark,
-                backgroundColor: AppColors.surfaceLow,
-                side: const BorderSide(color: AppColors.sky200),
-                shape: const StadiumBorder(),
-              ),
-            ),
           ),
         ],
       ),
@@ -781,51 +813,6 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
         ),
         child: Text(text, style: sans(10, color: Colors.white)),
       );
-
-  Future<void> _kunjungiKios() async {
-    final kode = widget.buku.kios
-        .replaceFirst(RegExp(r'^Kios\s*', caseSensitive: false), '')
-        .trim();
-    try {
-      final daftar = await Injection.get<GetDaftarKiosUseCase>().refresh();
-      Kios? kios;
-      for (final item in daftar) {
-        if (item.kode.toUpperCase() == kode.toUpperCase()) {
-          kios = item;
-          break;
-        }
-      }
-      final kiosTerpilih = kios;
-      if (kiosTerpilih != null && mounted) {
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => TokoSayaPage(
-              hanyaLihat: true,
-              kios: {
-                'id': kiosTerpilih.kode,
-                'nama': kiosTerpilih.nama,
-                'pemilik': kiosTerpilih.pemilik,
-                'status': kiosTerpilih.menungguVerifikasi ? 'pending' : 'buka',
-                'status_operasional': kiosTerpilih.statusOperasional,
-                'foto_toko_url': kiosTerpilih.avatar,
-              },
-            ),
-          ),
-        );
-        return;
-      }
-    } catch (_) {
-      // Jika profil gagal dimuat, tetap arahkan pelanggan ke denah kios.
-    }
-    if (!mounted) return;
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => DenahPage(initialQuery: kode),
-      ),
-    );
-  }
 
   void _chatPenjual() {
     final buku = widget.buku;

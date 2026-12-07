@@ -23,6 +23,9 @@ class BukuTemuan {
   final String catatanToko;
   final String fotoPenjual;
   final String? fotoTokoUrl;
+  // Status operasional toko dari backend: buka | tutup_sementara | tutup | di_luar_jam.
+  // Dipakai supaya detail buku langsung menampilkan status yang sama dengan profil toko.
+  final String? statusToko;
   final List<String> galeri;
 
   const BukuTemuan({
@@ -51,6 +54,7 @@ class BukuTemuan {
         'Silakan tanyakan ketersediaan dan kondisi buku langsung kepada penjual.',
     this.fotoPenjual = 'assets/images/avatar_default.jpg',
     this.fotoTokoUrl,
+    this.statusToko,
     this.galeri = const [],
   });
 }
