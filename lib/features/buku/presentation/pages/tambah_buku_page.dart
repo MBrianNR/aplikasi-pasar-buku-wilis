@@ -40,10 +40,10 @@ class _TambahBukuPageState extends State<TambahBukuPage> {
   bool get _modeEdit => widget.buku != null;
 
   static const _kategoriBuku = [
-    'Novel & Sastra',
     'Buku Pelajaran',
-    'Kuliah',
-    'Kamus',
+    'Novel & Sastra',
+    'Buku Kuliah & Referensi Akademik',
+    'Kamus & Bahasa',
     'Komik',
     'Agama & Kitab',
     'Majalah',

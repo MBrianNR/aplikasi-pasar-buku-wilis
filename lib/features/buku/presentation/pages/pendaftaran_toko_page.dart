@@ -12,8 +12,8 @@ import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import 'toko_saya_page.dart';
 
 const _spesialisasiToko = <String>[
-  'Buku Pelajaran', 'Novel & Sastra', 'Buku Langka & Antik', 'Agama & Kitab',
-  'Komik', 'Kuliah', 'Kamus', 'Majalah',
+  'Buku Pelajaran', 'Novel & Sastra', 'Buku Kuliah & Referensi Akademik',
+  'Kamus & Bahasa', 'Komik', 'Agama & Kitab', 'Majalah', 'Buku Langka & Antik',
 ];
 
 /// Mengarahkan pemilik akun: pengajuan baru, status verifikasi, atau Toko Saya.

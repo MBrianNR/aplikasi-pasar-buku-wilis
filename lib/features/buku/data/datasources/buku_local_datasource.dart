@@ -11,10 +11,10 @@ class BukuLocalDataSourceImpl implements BukuLocalDataSource {
   static const _kategoriRingkas = [
     KategoriRingkas('Buku Pelajaran', 'SD, SMP, SMA &...', '1.820 eks', 0,
         kategoriApi: ['Buku Pelajaran']),
-    KategoriRingkas('Kuliah & Teknik', 'Kedokteran, Hukum,...', '940 eks', 1,
-        kategoriApi: ['Kuliah']),
-    KategoriRingkas('Kamus Bahasa', 'Belanda, Jawa Kuno,...', '430 eks', 2,
-        kategoriApi: ['Kamus']),
+    KategoriRingkas('Buku Kuliah & Referensi Akademik', 'Kedokteran, Hukum,...', '940 eks', 1,
+        kategoriApi: ['Buku Kuliah & Referensi Akademik']),
+    KategoriRingkas('Kamus & Bahasa', 'Belanda, Jawa Kuno,...', '430 eks', 2,
+        kategoriApi: ['Kamus & Bahasa']),
     KategoriRingkas(
         'Komik & Manga', 'Tatank, Petruk, Kungfu...', '1.150 eks', 3,
         kategoriApi: ['Komik']),
@@ -31,9 +31,9 @@ class BukuLocalDataSourceImpl implements BukuLocalDataSource {
     KategoriTematik(
       label: 'KLASIK',
       jumlah: '2.410+ Buku',
-      nama: 'Novel & Sastra Klasik',
+      nama: 'Novel & Sastra',
       deskripsi:
-          'Pramoedya Ananta Toer, Mochtar Lubis, Balai Pustaka, & novel roman...',
+          'Novel klasik, sastra Indonesia, cerita fiksi, dan karya pengarang Nusantara...',
       lorong: 'Lorong Blok A & B',
       gambar: 'assets/images/kategori_1.png',
       kategoriApi: ['Novel & Sastra'],
@@ -41,9 +41,9 @@ class BukuLocalDataSourceImpl implements BukuLocalDataSource {
     KategoriTematik(
       label: 'STUDI',
       jumlah: '1.820+ Buku',
-      nama: 'Buku Pelajaran Sekolah',
+      nama: 'Buku Pelajaran',
       deskripsi:
-          'SD, SMP, SMA, Kurikulum Merdeka hingga edisi buku paket lawas yang...',
+          'Buku pelajaran SD, SMP, SMA/SMK, buku paket, dan materi belajar...',
       lorong: 'Lorong Blok B',
       gambar: 'assets/images/kategori_2.png',
       kategoriApi: ['Buku Pelajaran'],
@@ -51,29 +51,29 @@ class BukuLocalDataSourceImpl implements BukuLocalDataSource {
     KategoriTematik(
       label: 'AKADEMIK',
       jumlah: '940+ Buku',
-      nama: 'Buku Kuliah & Teknik',
+      nama: 'Buku Kuliah & Referensi Akademik',
       deskripsi:
-          'Kedokteran, Hukum perdata-pidana, Ekonomi makro, Teknik mesin, sipil,...',
+          'Buku perkuliahan, referensi jurusan, penelitian, dan ilmu terapan...',
       lorong: 'Lorong Blok A',
       gambar: 'assets/images/kategori_3.png',
-      kategoriApi: ['Kuliah'],
+      kategoriApi: ['Buku Kuliah & Referensi Akademik'],
     ),
     KategoriTematik(
       label: 'LEKSIKON',
       jumlah: '430+ Buku',
-      nama: 'Kamus & Bahasa Asing',
+      nama: 'Kamus & Bahasa',
       deskripsi:
-          'Kamus Belanda-Indonesia, Bausastra Jawa Kuna, Oxford lawas, tata bahasa...',
+          'Kamus bahasa Indonesia dan asing, tesaurus, serta buku tata bahasa...',
       lorong: 'Lorong Blok C',
       gambar: 'assets/images/kategori_4.png',
-      kategoriApi: ['Kamus'],
+      kategoriApi: ['Kamus & Bahasa'],
     ),
     KategoriTematik(
       label: 'POPULER',
       jumlah: '1.150+ Buku',
-      nama: 'Komik & Manga Nostalgia',
+      nama: 'Komik',
       deskripsi:
-          'Karya Tatang S, Petruk Gareng, Kung Fu Boy, Doraemon terbitan jadul,...',
+          'Komik Indonesia, manga, cerita bergambar, dan komik anak...',
       lorong: 'Lorong Blok B',
       gambar: 'assets/images/kategori_5.png',
       kategoriApi: ['Komik'],
@@ -81,9 +81,9 @@ class BukuLocalDataSourceImpl implements BukuLocalDataSource {
     KategoriTematik(
       label: 'PESANTREN',
       jumlah: '610+ Buku',
-      nama: 'Kitab Kuning & Religi',
+      nama: 'Agama & Kitab',
       deskripsi:
-          'Filsafat Islam, Tasawuf Al-Ghazali, Nahwu-Shorof, kitab gandul pegon...',
+          'Al-Qur’an, kitab keagamaan, fikih, tafsir, dan buku kajian agama...',
       lorong: 'Lorong Blok A & C',
       gambar: 'assets/images/kategori_6.png',
       kategoriApi: ['Agama & Kitab'],
@@ -91,9 +91,9 @@ class BukuLocalDataSourceImpl implements BukuLocalDataSource {
     KategoriTematik(
       label: 'PERIODIK',
       jumlah: '320+ Koleksi',
-      nama: 'Majalah Antik & Kliping',
+      nama: 'Majalah',
       deskripsi:
-          'Majalah Tempo dekade 70–80an, Star Weekly, Intisari edisi perdana, &...',
+          'Majalah umum, ilmu pengetahuan, hiburan, serta terbitan berkala lama...',
       lorong: 'Lorong Blok C',
       gambar: 'assets/images/kategori_7.png',
       kategoriApi: ['Majalah'],
@@ -102,9 +102,9 @@ class BukuLocalDataSourceImpl implements BukuLocalDataSource {
     KategoriTematik(
       label: 'LANGKA',
       jumlah: '180+ Koleksi',
-      nama: 'Naskah Sejarah Nusantara',
+      nama: 'Buku Langka & Antik',
       deskripsi:
-          'Babad Tanah Jawi, arsip masa kolonial Malang, dokumen peta kuno, &...',
+          'Buku edisi lama, cetakan terbatas, naskah, dan koleksi bernilai sejarah...',
       lorong: 'Lorong Blok C Kolektor',
       gambar: 'assets/images/kategori_8.png',
       kategoriApi: ['Buku Langka & Antik'],

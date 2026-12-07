@@ -13,6 +13,7 @@ import '../../../chat/presentation/pages/chat_kios_page.dart';
 import '../../../kios/domain/entities/kios.dart';
 import '../../../kios/domain/usecases/get_daftar_kios_usecase.dart';
 import '../../domain/entities/buku_temuan.dart';
+import 'toko_saya_page.dart';
 import '../viewmodels/koleksi_pribadi_viewmodel.dart';
 import '../../domain/usecases/get_buku_list_usecase.dart';
 import '../widgets/buku_cover.dart';
@@ -539,9 +540,58 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            height: 42,
+            child: OutlinedButton.icon(
+              onPressed: _kunjungiKios,
+              icon: const Icon(Icons.explore_outlined, size: 17),
+              label: Text('Profil Toko',
+                  style: sans(12.5, weight: FontWeight.w700)),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _kunjungiKios() async {
+    final kode = _kodeKios;
+    if (kode.isEmpty) return;
+    Kios? kios = _kiosToko;
+    try {
+      final daftar = await Injection.get<GetDaftarKiosUseCase>().refresh();
+      for (final item in daftar) {
+        if (item.kode.toUpperCase() == kode.toUpperCase()) {
+          kios = item;
+          break;
+        }
+      }
+    } catch (_) {
+      // Gunakan data kios yang sudah dimuat atau informasi dari buku sebagai fallback.
+    }
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => TokoSayaPage(
+        hanyaLihat: true,
+        kios: {
+          'id': kios?.kode ?? kode,
+          'nama': kios?.nama ?? widget.buku.namaToko,
+          'pemilik': kios?.pemilik ?? widget.buku.pemilikToko,
+          'status': kios?.menungguVerifikasi == true ? 'pending' : 'buka',
+          'status_operasional': kios?.statusOperasional ?? _statusToko ?? 'buka',
+          'foto_toko_url': kios?.avatar ?? _fotoTokoUrl,
+          'jam_operasional': kios?.jamOperasional ?? widget.buku.jamBuka,
+        },
+      ),
+    ));
   }
 
   Widget _avatarTokoFallback() => ColoredBox(

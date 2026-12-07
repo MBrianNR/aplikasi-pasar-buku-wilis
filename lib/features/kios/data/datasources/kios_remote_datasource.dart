@@ -33,8 +33,9 @@ class KiosRemoteDataSourceImpl implements KiosRemoteDataSource {
     return rows.whereType<Map>().map((row) {
       final json = Map<String, dynamic>.from(row);
       final status = json['status']?.toString().toLowerCase();
-      // status_efektif = status_operasional + jam buka/tutup (WIB) yang dihitung backend
-      final statusOperasional = (json['status_efektif'] ?? json['status_operasional'])
+      // Status yang dipilih pemilik/admin menjadi acuan label kios di aplikasi.
+      // status_efektif hanya menyatakan kios berada di luar jam operasional.
+      final statusOperasional = (json['status_operasional'] ?? json['status_efektif'])
               ?.toString()
               .toLowerCase() ??
           (status == 'tutup' ? 'tutup_sementara' : 'buka');

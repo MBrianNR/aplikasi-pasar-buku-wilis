@@ -28,13 +28,14 @@ class _EditAkunPageState extends State<EditAkunPage> {
   late Set<String> _kategoriFavorit;
 
   static const _kategori = [
-    'Novel & Sastra',
     'Buku Pelajaran',
-    'Kuliah & Teknik',
+    'Novel & Sastra',
+    'Buku Kuliah & Referensi Akademik',
     'Kamus & Bahasa',
-    'Komik & Manga',
-    'Agama & Filsafat',
-    'Majalah Antik',
+    'Komik',
+    'Agama & Kitab',
+    'Buku Langka & Antik',
+    'Majalah',
   ];
 
   @override

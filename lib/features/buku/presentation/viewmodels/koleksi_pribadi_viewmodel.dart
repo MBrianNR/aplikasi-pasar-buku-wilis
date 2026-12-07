@@ -308,7 +308,7 @@ class KoleksiPribadiViewModel extends ChangeNotifier {
         penulis: m['penulis']?.toString() ?? '',
         harga: m['harga']?.toString() ?? '',
         kios: m['kios']?.toString() ?? '',
-        kategori: m['kategori']?.toString() ?? 'Novel & Sastra Klasik',
+        kategori: m['kategori']?.toString() ?? 'Novel & Sastra',
         penerbit: m['penerbit']?.toString() ?? 'Tidak dicantumkan',
         tahunTerbit: m['tahunTerbit']?.toString() ?? 'Tidak dicantumkan',
         jumlahHalaman: m['jumlahHalaman']?.toString() ?? 'Tidak dicantumkan',

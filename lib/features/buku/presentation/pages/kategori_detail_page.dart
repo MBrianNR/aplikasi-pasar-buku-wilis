@@ -79,7 +79,6 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
     }
 
     final buku = stok.bukuUntuk(k.kategoriApi);
-    final eksemplar = buku.fold<int>(0, (s, b) => s + b.jumlah);
 
     return ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -87,20 +86,11 @@ class _KategoriDetailPageState extends State<KategoriDetailPage> {
           Text(k.deskripsi,
               style: sans(12.5, color: AppColors.muted, height: 1.4)),
           const SizedBox(height: 10),
-          Row(children: [
-            Pill('${buku.length} judul • ${formatRibuan(eksemplar)} eks',
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Pill('${buku.length} judul buku',
                 fontSize: 10.5, letterSpacing: 0),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                k.lorong,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: sans(11.5,
-                    weight: FontWeight.w700, color: AppColors.primary),
-              ),
-            ),
-          ]),
+          ),
           const SizedBox(height: 6),
           Text('Kategori di web admin: ${k.kategoriApi.join(', ')}',
               style: sans(11.5, color: AppColors.muted)),

@@ -37,7 +37,7 @@ class BukuTemuan {
     required this.penulis,
     required this.harga,
     required this.kios,
-    this.kategori = 'Novel & Sastra Klasik',
+    this.kategori = 'Novel & Sastra',
     this.penerbit = 'Tidak dicantumkan',
     this.tahunTerbit = 'Tidak dicantumkan',
     this.jumlahHalaman = 'Tidak dicantumkan',

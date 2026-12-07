@@ -401,7 +401,7 @@ class _BerandaPageState extends State<BerandaPage> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Novel & Sastra Klasik',
+                      'Novel & Sastra',
                       style: sans(18, weight: FontWeight.w800, color: AppColors.ink),
                     ),
                     const SizedBox(height: 4),

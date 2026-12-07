@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common_widgets.dart';
 import '../../domain/entities/kategori.dart';
 import '../../domain/usecases/get_kategori_tematik_usecase.dart';
@@ -19,11 +18,6 @@ class KategoriPage extends StatefulWidget {
 }
 
 class _KategoriPageState extends State<KategoriPage> {
-  static const _tab = ['Semua', 'Paling Populer', 'Buku Langka/Koleksi'];
-  static const _populer = {'KLASIK', 'STUDI', 'POPULER', 'PESANTREN'};
-  static const _langka = {'AKADEMIK', 'PERIODIK', 'LANGKA', 'PESANTREN'};
-
-  int _tabAktif = 0;
   late final StokKategoriViewModel _stokVm;
   late final List<KategoriTematik> _kategoriTematikList;
 
@@ -42,8 +36,10 @@ class _KategoriPageState extends State<KategoriPage> {
   }
 
   String _jumlah(KategoriTematik k) {
-    final n = _stokVm.jumlah(k.kategoriApi);
-    return n == null ? k.jumlah : '${formatRibuan(n)} ${k.satuan}';
+    if (!_stokVm.termuat) {
+      return _stokVm.error == null ? 'Memuat...' : 'Data tidak tersedia';
+    }
+    return '${_stokVm.bukuUntuk(k.kategoriApi).length} Buku';
   }
 
   List<KategoriTematik> get _kategoriDariKatalog {
@@ -77,17 +73,7 @@ class _KategoriPageState extends State<KategoriPage> {
     return hasil;
   }
 
-  List<KategoriTematik> get _daftar {
-    final kategori = _kategoriDariKatalog;
-    switch (_tabAktif) {
-      case 1:
-        return kategori.where((k) => _populer.contains(k.label)).toList();
-      case 2:
-        return kategori.where((k) => _langka.contains(k.label)).toList();
-      default:
-        return kategori;
-    }
-  }
+  List<KategoriTematik> get _daftar => _kategoriDariKatalog;
 
   @override
   Widget build(BuildContext context) =>
@@ -118,8 +104,6 @@ class _KategoriPageState extends State<KategoriPage> {
             'Pilah berdasarkan tema, selusuri lorong kios pedagang pasar buku legendaris.',
             style: sans(13.5, color: AppColors.body, height: 1.45),
           ),
-          const SizedBox(height: 16),
-          _tabChips(),
           const SizedBox(height: 24),
           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             Expanded(child: Text('Kategori Tematik', style: serif(22))),
@@ -148,53 +132,6 @@ class _KategoriPageState extends State<KategoriPage> {
     ]);
   }
 
-  Widget _tabChips() => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(children: [
-          for (var i = 0; i < _tab.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(999),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: () => setState(() => _tabAktif = i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: i == _tabAktif ? AppColors.primary : AppColors.surfaceCard,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: i == _tabAktif ? AppColors.primary : AppColors.outlineSoft,
-                      ),
-                      boxShadow: i == _tabAktif
-                          ? [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.22),
-                                blurRadius: 10,
-                                offset: const Offset(0, 3),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Text(
-                      _tab[i],
-                      style: sans(
-                        13,
-                        weight: FontWeight.w700,
-                        color: i == _tabAktif ? Colors.white : AppColors.body,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ]),
-      );
-
   Widget _kartuKategori(KategoriTematik k) => Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
@@ -217,27 +154,7 @@ class _KategoriPageState extends State<KategoriPage> {
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => KategoriDetailPage(kategori: k))),
             child: Padding(
               padding: const EdgeInsets.all(13),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Stack(children: [
-                  RoundedAsset(k.gambar, width: 96, height: 98, radius: 16),
-                  Positioned(
-                    left: 6,
-                    top: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.86),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: Colors.white, width: 1),
-                      ),
-                      child: Text(
-                        k.label,
-                        style: sans(8.5, weight: FontWeight.w800, color: AppColors.ink, letterSpacing: 0.4),
-                      ),
-                    ),
-                  ),
-                ]),
-                const SizedBox(width: 14),
+              child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
@@ -257,19 +174,6 @@ class _KategoriPageState extends State<KategoriPage> {
                     Text(k.nama, style: sans(15, weight: FontWeight.w700, color: AppColors.ink)),
                     const SizedBox(height: 2),
                     Text(k.deskripsi, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(11.5, color: AppColors.muted)),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      const Icon(Icons.apartment_outlined, size: 15, color: AppColors.primary),
-                      const SizedBox(width: 5),
-                      Expanded(
-                        child: Text(
-                          k.lorong,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: sans(11.5, weight: FontWeight.w700, color: AppColors.primary),
-                        ),
-                      ),
-                    ]),
                   ]),
                 ),
               ]),
