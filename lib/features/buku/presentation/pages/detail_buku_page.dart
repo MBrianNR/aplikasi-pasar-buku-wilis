@@ -589,6 +589,7 @@ class _DetailBukuPageState extends State<DetailBukuPage> {
           'status_operasional': kios?.statusOperasional ?? _statusToko ?? 'buka',
           'foto_toko_url': kios?.avatar ?? _fotoTokoUrl,
           'jam_operasional': kios?.jamOperasional ?? widget.buku.jamBuka,
+          'spesialisasi': kios?.spesialisasi ?? const <String>[],
         },
       ),
     ));

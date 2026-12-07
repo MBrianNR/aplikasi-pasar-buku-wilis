@@ -39,7 +39,7 @@ class _KategoriPageState extends State<KategoriPage> {
     if (!_stokVm.termuat) {
       return _stokVm.error == null ? 'Memuat...' : 'Data tidak tersedia';
     }
-    return '${_stokVm.bukuUntuk(k.kategoriApi).length} Buku';
+    return '${_stokVm.bukuUntuk(k.kategoriApi).length} judul buku';
   }
 
   List<KategoriTematik> get _kategoriDariKatalog {

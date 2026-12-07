@@ -816,6 +816,7 @@ class _DenahPageState extends State<DenahPage> {
                     'status_operasional': k.statusOperasional,
                     'jam_operasional': k.jamOperasional,
                     'foto_toko_url': k.avatar,
+                    'spesialisasi': k.spesialisasi,
                   },
                 ),
               )),

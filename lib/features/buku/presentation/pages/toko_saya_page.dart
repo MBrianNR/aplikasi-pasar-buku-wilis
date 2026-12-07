@@ -456,12 +456,9 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
               ]),
               const SizedBox(height: 8),
               Text('$_nomorKios • $_pemilik', style: sans(11, color: AppColors.muted)),
-              const SizedBox(height: 7),
-              Text('Koleksi & Spesialisasi',
-                  style: sans(10, weight: FontWeight.w700, color: AppColors.muted)),
-              const SizedBox(height: 4),
+              const SizedBox(height: 5),
               if (_spesialisasi.isEmpty)
-                Text('Belum diatur', style: sans(10, color: AppColors.muted))
+                const SizedBox.shrink()
               else
                 Wrap(
                   spacing: 5,
@@ -487,7 +484,11 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
               Row(children: [
                 ListenableBuilder(
                   listenable: _stokVm,
-                  builder: (context, _) => Text('▣ ${_bukuToko.length} Buku', style: sans(11, color: AppColors.primary)),
+                  builder: (context, _) => Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.menu_book_outlined, size: 13, color: AppColors.primary),
+                    const SizedBox(width: 4),
+                    Text('${_bukuToko.length} Buku', style: sans(11, color: AppColors.primary)),
+                  ]),
                 ),
                 if (!widget.hanyaLihat) ...[
                   const Spacer(),
