@@ -14,9 +14,10 @@ import '../../domain/entities/buku.dart';
 import '../../domain/entities/buku_temuan.dart';
 import '../../domain/entities/kategori.dart';
 import '../../domain/usecases/get_buku_temuan_usecase.dart';
-import '../../domain/usecases/get_kategori_ringkas_usecase.dart';
+import '../../domain/usecases/get_kategori_tematik_usecase.dart';
 import '../viewmodels/stok_kategori_viewmodel.dart';
 import '../widgets/buku_cover.dart';
+import 'kategori_detail_page.dart';
 import 'detail_buku_page.dart';
 
 /// Beranda: sambutan, kategori pilihan, pencarian, dan temuan istimewa hari ini.
@@ -32,7 +33,7 @@ class _BerandaPageState extends State<BerandaPage> {
   late final StokKategoriViewModel _stokVm;
   late final DenahViewModel _denahVm;
   Timer? _timerStatusKios;
-  late final List<KategoriRingkas> _kategoriRingkasList;
+  late final List<KategoriTematik> _kategoriPilihanList;
   late final List<BukuTemuan> _bukuTemuanList;
 
   @override
@@ -40,7 +41,7 @@ class _BerandaPageState extends State<BerandaPage> {
     super.initState();
     _stokVm = Injection.get<StokKategoriViewModel>();
     _denahVm = Injection.get<DenahViewModel>();
-    _kategoriRingkasList = Injection.get<GetKategoriRingkasUseCase>().execute();
+    _kategoriPilihanList = Injection.get<GetKategoriTematikUseCase>().execute();
     _bukuTemuanList = Injection.get<GetBukuTemuanUseCase>().execute();
     _stokVm.mulaiPantau();
     _timerStatusKios = Timer.periodic(
@@ -64,11 +65,17 @@ class _BerandaPageState extends State<BerandaPage> {
           !kios.menungguVerifikasi)
       .length;
 
-  String _teksUnggulan() {
-    final n = _stokVm.jumlah(const ['Novel & Sastra']);
-    return n == null
-        ? '2.410+ Buku Tersedia'
-        : '${formatRibuan(n)} Buku Tersedia';
+  int _jumlahJudulKategori(KategoriTematik kategori) =>
+      _stokVm.bukuUntuk(kategori.kategoriApi).length;
+
+  KategoriTematik? get _kategoriPalingBanyak {
+    if (!_stokVm.termuat) return null;
+    final kategoriBerisi = _kategoriPilihanList
+        .where((kategori) => _jumlahJudulKategori(kategori) > 0)
+        .toList()
+      ..sort((a, b) =>
+          _jumlahJudulKategori(b).compareTo(_jumlahJudulKategori(a)));
+    return kategoriBerisi.isEmpty ? null : kategoriBerisi.first;
   }
 
   List<BukuTemuan> get _hasil {
@@ -351,7 +358,7 @@ class _BerandaPageState extends State<BerandaPage> {
                 style: sans(18, weight: FontWeight.w800, color: AppColors.ink),
               ),
               Text(
-                '${_kategoriRingkasList.length} Lorong Tematik',
+                '${_kategoriPilihanList.length} Kategori Buku',
                 style: sans(12.5, color: AppColors.muted),
               ),
             ],
@@ -375,12 +382,33 @@ class _BerandaPageState extends State<BerandaPage> {
         ),
       ]);
 
-  Widget _kategoriUnggulan() => Material(
+  Widget _kategoriUnggulan() {
+    final kategori = _kategoriPalingBanyak;
+    final jumlahJudul = kategori == null ? 0 : _jumlahJudulKategori(kategori);
+    final nama = kategori?.nama ??
+        (_stokVm.termuat ? 'Belum ada buku' : 'Memuat kategori...');
+    final deskripsi = kategori?.deskripsi ??
+        (_stokVm.termuat
+            ? 'Kategori akan tampil di sini setelah buku tersedia di katalog.'
+            : 'Mengambil jumlah buku dari katalog...');
+    final jumlah = !_stokVm.termuat
+        ? 'Memuat...'
+        : '$jumlahJudul Buku Tersedia';
+
+    return Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(26),
         child: InkWell(
           borderRadius: BorderRadius.circular(26),
-          onTap: () => widget.onNavigate(NavTab.kategori),
+          onTap: () {
+            if (kategori == null) {
+              widget.onNavigate(NavTab.kategori);
+              return;
+            }
+            Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => KategoriDetailPage(kategori: kategori),
+            ));
+          },
           child: SoftCard(
             radius: 26,
             color: AppColors.surfaceCard,
@@ -392,7 +420,7 @@ class _BerandaPageState extends State<BerandaPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Pill(
-                      'PALING BANYAK DICARI',
+                      kategori == null ? 'KATEGORI PILIHAN' : 'PALING BANYAK BUKU',
                       background: AppColors.surfaceContainerHigh,
                       foreground: AppColors.primaryDark,
                       borderColor: Colors.white.withValues(alpha: 0.9),
@@ -401,12 +429,12 @@ class _BerandaPageState extends State<BerandaPage> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Novel & Sastra',
+                      nama,
                       style: sans(18, weight: FontWeight.w800, color: AppColors.ink),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Pramoedya, Mochtar Lubis, Rosihan Anwar',
+                      deskripsi,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: sans(12.5, color: AppColors.muted),
@@ -414,7 +442,7 @@ class _BerandaPageState extends State<BerandaPage> {
                     const SizedBox(height: 10),
                     Row(mainAxisSize: MainAxisSize.min, children: [
                       Text(
-                        _teksUnggulan(),
+                        jumlah,
                         style: sans(13, weight: FontWeight.w700, color: AppColors.primary),
                       ),
                       const SizedBox(width: 4),
@@ -453,6 +481,7 @@ class _BerandaPageState extends State<BerandaPage> {
           ),
         ),
       );
+  }
 
   Widget _temuan() {
     final data = _hasil;

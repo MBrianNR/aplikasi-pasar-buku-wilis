@@ -42,6 +42,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
   String _statusKios = 'Buka';
   String _statusServer = 'buka'; // buka | tutup_sementara | tutup | di_luar_jam
   String _jamBuka = 'Senin - Minggu: 08.30 - 18.00 WIB';
+  late List<String> _spesialisasi;
   String? _fotoPath;
   String? _fotoUrl;
   List<Buku> _bukuPublik = const [];
@@ -69,6 +70,10 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
     };
     _jamBuka = widget.kios['jam_operasional']?.toString() ??
         (widget.hanyaLihat ? 'Tidak dicantumkan' : _jamBuka);
+    final spesialisasiAwal = widget.kios['spesialisasi'];
+    _spesialisasi = spesialisasiAwal is List
+        ? spesialisasiAwal.map((item) => item.toString()).toList()
+        : const [];
     _fotoUrl = widget.kios['foto_toko_url']?.toString();
     _stokVm = Injection.get<StokKategoriViewModel>();
     if (widget.hanyaLihat) {
@@ -198,6 +203,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
             whatsapp: _whatsapp,
             status: _statusKios,
             jam: _jamBuka,
+            spesialisasi: _spesialisasi,
             fotoPath: _fotoPath,
             fotoUrl: _fotoUrl,
           ),
@@ -230,6 +236,7 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
         'status_operasional': statusServer,
         'tahun_berdiri': int.tryParse(profil.tahun.trim()),
         'jam_operasional': profil.jam,
+        'spesialisasi': profil.spesialisasi,
       });
       if (!mounted) return;
       setState(() {
@@ -250,6 +257,10 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
           _ => 'Buka',
         };
         _jamBuka = kiosTersimpan['jam_operasional']?.toString() ?? profil.jam;
+        final spesialisasiTersimpan = kiosTersimpan['spesialisasi'];
+        _spesialisasi = spesialisasiTersimpan is List
+            ? spesialisasiTersimpan.map((item) => item.toString()).toList()
+            : profil.spesialisasi;
         _fotoUrl = fotoUrl;
         _fotoPath = null;
       });
@@ -445,6 +456,33 @@ class _TokoSayaPageState extends State<TokoSayaPage> {
               ]),
               const SizedBox(height: 8),
               Text('$_nomorKios • $_pemilik', style: sans(11, color: AppColors.muted)),
+              const SizedBox(height: 7),
+              Text('Koleksi & Spesialisasi',
+                  style: sans(10, weight: FontWeight.w700, color: AppColors.muted)),
+              const SizedBox(height: 4),
+              if (_spesialisasi.isEmpty)
+                Text('Belum diatur', style: sans(10, color: AppColors.muted))
+              else
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 4,
+                  children: _spesialisasi.map((kategori) => Container(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width - 150,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      kategori,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: sans(9, weight: FontWeight.w600, color: AppColors.primaryDark),
+                    ),
+                  )).toList(),
+                ),
               const SizedBox(height: 5),
               Row(children: [
                 ListenableBuilder(

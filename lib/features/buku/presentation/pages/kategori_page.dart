@@ -125,8 +125,6 @@ class _KategoriPageState extends State<KategoriPage> {
               ),
             ),
           for (final k in daftar) Padding(padding: const EdgeInsets.only(bottom: 12), child: _kartuKategori(k)),
-          const SizedBox(height: 12),
-          _catatan(),
         ]),
       ),
     ]);
@@ -182,30 +180,5 @@ class _KategoriPageState extends State<KategoriPage> {
         ),
       );
 
-  Widget _catatan() => SoftCard(
-        radius: 24,
-        padding: const EdgeInsets.all(18),
-        child: Stack(children: [
-          const Positioned(right: 0, top: 0, child: Icon(Icons.format_quote, size: 36, color: AppColors.sky200)),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Icon(Icons.format_quote, size: 20, color: AppColors.primary),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  'CATATAN PEDAGANG WILIS',
-                  style: sans(11.5, weight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.8),
-                ),
-              ),
-            ]),
-            const SizedBox(height: 10),
-            Text(
-              '"Setiap lorong punya rahasianya sendiri. Kalau tidak menemukan judul yang kamu cari di etalase depan, mintalah penjual untuk merogoh tumpukan bagian belakang."',
-              style: sans(13.5, color: AppColors.body, height: 1.5).copyWith(fontStyle: FontStyle.italic),
-            ),
-            const SizedBox(height: 10),
-            Text('— Pak De Kios 14, Sesepuh Wilis', style: sans(12.5, weight: FontWeight.w700, color: AppColors.primaryDark)),
-          ]),
-        ]),
-      );
+
 }

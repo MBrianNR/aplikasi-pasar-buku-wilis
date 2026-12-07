@@ -14,6 +14,7 @@ class ProfilTokoData {
   final String whatsapp;
   final String status;
   final String jam;
+  final List<String> spesialisasi;
   final String? fotoPath;
   final String? fotoUrl;
 
@@ -25,6 +26,7 @@ class ProfilTokoData {
     required this.whatsapp,
     required this.status,
     required this.jam,
+    required this.spesialisasi,
     this.fotoPath,
     this.fotoUrl,
   });
@@ -39,6 +41,17 @@ class EditProfilTokoPage extends StatefulWidget {
 }
 
 class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
+  static const _kategoriToko = <String>[
+    'Buku Pelajaran',
+    'Novel & Sastra',
+    'Buku Kuliah & Referensi Akademik',
+    'Kamus & Bahasa',
+    'Komik',
+    'Agama & Kitab',
+    'Majalah',
+    'Buku Langka & Antik',
+  ];
+
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nama;
   late final TextEditingController _pemilik;
@@ -47,6 +60,7 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
   late final TextEditingController _whatsapp;
   late final TextEditingController _jam;
   late String _status;
+  late Set<String> _spesialisasi;
   String? _fotoPath;
 
   @override
@@ -60,6 +74,9 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
     _whatsapp = TextEditingController(text: profil.whatsapp);
     _jam = TextEditingController(text: profil.jam);
     _status = profil.status;
+    _spesialisasi = profil.spesialisasi
+        .where(_kategoriToko.contains)
+        .toSet();
     _fotoPath = profil.fotoPath;
   }
 
@@ -82,6 +99,10 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
 
   void _simpan() {
     if (!_formKey.currentState!.validate()) return;
+    if (_spesialisasi.isEmpty) {
+      pesan(context, 'Pilih minimal satu kategori buku.');
+      return;
+    }
     Navigator.pop(
       context,
       ProfilTokoData(
@@ -92,6 +113,9 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
         whatsapp: _whatsapp.text.trim(),
         status: _status,
         jam: _jam.text.trim(),
+        spesialisasi: _kategoriToko
+            .where(_spesialisasi.contains)
+            .toList(growable: false),
         fotoPath: _fotoPath,
       ),
     );
@@ -300,6 +324,27 @@ class _EditProfilTokoPageState extends State<EditProfilTokoPage> {
           ),
           const SizedBox(height: 14),
           _field('Jam Buka', _jam, wajib: true),
+          const SizedBox(height: 18),
+          _judulBagian(Icons.menu_book_outlined, 'Koleksi & Kategori'),
+          const SizedBox(height: 8),
+          Text('Kategori buku yang dijual (pilih minimal 1)',
+              style: sans(11, weight: FontWeight.w600, color: AppColors.body)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 7,
+            runSpacing: 2,
+            children: _kategoriToko.map((kategori) => FilterChip(
+              label: Text(kategori),
+              selected: _spesialisasi.contains(kategori),
+              onSelected: (selected) => setState(() {
+                if (selected) {
+                  _spesialisasi.add(kategori);
+                } else {
+                  _spesialisasi.remove(kategori);
+                }
+              }),
+            )).toList(),
+          ),
         ]),
       );
 
